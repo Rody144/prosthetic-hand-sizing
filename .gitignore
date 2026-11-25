@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Outputs and local data
+results/*.csv
+data/raw/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
