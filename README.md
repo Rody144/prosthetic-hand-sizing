@@ -1,5 +1,9 @@
 # Prosthetic Hand Sizing
 
+[![tests](https://github.com/Rody144/prosthetic-hand-sizing/actions/workflows/tests.yml/badge.svg)](https://github.com/Rody144/prosthetic-hand-sizing/actions/workflows/tests.yml)
+![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)
+![License: MIT](https://img.shields.io/badge/license-MIT-green)
+
 Measure a child's hand from one phone photo and get the numbers needed to scale a 3D-printed e-NABLE prosthetic hand. No tape measure or clinic visit is needed, only a phone and a bank/ID card.
 
 ![Example result](docs/images/example_1.jpg)
