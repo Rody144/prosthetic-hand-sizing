@@ -8,7 +8,14 @@ venv/
 results/*.csv
 data/raw/
 
+# Personal notes (not published)
+notes/
+
 # OS / editor
 .DS_Store
 Thumbs.db
 .vscode/
+
+# raw outputs (only blurred images in docs/ are published)
+results/
+*.egg-info/
