@@ -6,14 +6,13 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    # mediapipe 0.10.14 (legacy Hands API) has wheels for Windows, same as my dev machine
+    runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.11"
-      - name: System libs for OpenCV
-        run: sudo apt-get update && sudo apt-get install -y libgl1
       - name: Install
         run: |
           pip install -r requirements.txt
