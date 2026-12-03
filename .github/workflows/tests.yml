@@ -6,7 +6,7 @@ on:
 
 jobs:
   test:
-    # mediapipe 0.10.14 (legacy Hands API) has wheels for Windows, same as my dev machine
+    # same OS as my dev machine
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v5
