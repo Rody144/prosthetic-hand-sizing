@@ -8,6 +8,18 @@ import numpy as np
 from hand_sizing.a4 import REFERENCES
 from hand_sizing.pipeline import MeasureError, measure_photo
 
+# The free Space runs on ZeroGPU, which won't start unless one function is
+# marked @spaces.GPU. The measuring itself is light and runs on the CPU, so
+# this one is only there to satisfy that check.
+try:
+    import spaces
+
+    @spaces.GPU
+    def _gpu_placeholder():
+        pass
+except ImportError:  # running locally
+    pass
+
 REF_CHOICES = {
     "Bank / ID card (85.6 × 54 mm)": REFERENCES["card"],
     "A4 paper (297 × 210 mm)": REFERENCES["a4"],
