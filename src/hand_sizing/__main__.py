@@ -5,13 +5,10 @@ import sys
 from pathlib import Path
 
 import cv2
-import numpy as np
 
-from .a4 import detect_reference, image_to_mm_transform, parse_reference, pixels_to_mm
-from .hand import detect_hand
-from .measure import measure_hand, scaling_percent
-from .outline import palm_edges
-from .report import annotate, append_csv
+from .a4 import parse_reference
+from .pipeline import MeasureError, measure_photo
+from .report import append_csv
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -37,9 +34,6 @@ def main(argv: list[str] | None = None) -> int:
         ref_size = parse_reference(args.ref)
     except ValueError as e:
         parser.error(str(e))
-    # a card is small in the photo, so accept smaller shapes for it
-    min_area = 0.05 if ref_size[1] >= 200 else 0.003
-
     # PowerShell/cmd don't expand *.jpg like bash does, so do it here
     paths = []
     for p in args.images:
@@ -63,53 +57,32 @@ def main(argv: list[str] | None = None) -> int:
             failed += 1
             continue
 
-        corners = detect_reference(image, ref_size, min_area_ratio=min_area)
-        if corners is None:
-            print(f"{path.name}: reference ({args.ref}) not found")
+        try:
+            r = measure_photo(image, ref_size, args.design_width)
+        except MeasureError as e:
+            print(f"{path.name}: {e}")
             failed += 1
             continue
-
-        hand = detect_hand(image)
-        if hand is None:
-            print(f"{path.name}: no hand found")
-            failed += 1
-            continue
-
-        transform = image_to_mm_transform(corners, ref_size)
-        m = measure_hand(pixels_to_mm(hand.landmarks_px, transform))
-
-        edges = palm_edges(image, hand.landmarks_px)
-        palm_mm = None
-        if edges is not None:
-            e = pixels_to_mm(np.array(edges), transform)
-            palm_mm = float(np.linalg.norm(e[0] - e[1]))
-
-        # scale from the skin width when we have it (that's what the device has to fit)
-        width_for_scale = palm_mm if palm_mm is not None else m.knuckle_width_mm
-        scale = scaling_percent(width_for_scale, args.design_width) if args.design_width else None
 
         args.out.mkdir(parents=True, exist_ok=True)
-        cv2.imwrite(
-            str(args.out / f"{path.stem}_annotated.jpg"),
-            annotate(image, corners, hand, m, scale, edges, palm_mm),
-        )
+        cv2.imwrite(str(args.out / f"{path.stem}_annotated.jpg"), r.annotated)
         append_csv(
             args.out / "measurements.csv",
             {
                 "image": path.name,
-                "hand": hand.handedness,
-                "hand_length_mm": round(m.hand_length_mm, 1),
-                "knuckle_width_mm": round(m.knuckle_width_mm, 1),
-                "palm_width_mm": round(palm_mm, 1) if palm_mm is not None else "",
-                "scale_percent": round(scale, 1) if scale is not None else "",
+                "hand": r.handedness,
+                "hand_length_mm": round(r.hand_length_mm, 1),
+                "knuckle_width_mm": round(r.knuckle_width_mm, 1),
+                "palm_width_mm": round(r.palm_width_mm, 1) if r.palm_width_mm is not None else "",
+                "scale_percent": round(r.scale_percent, 1) if r.scale_percent is not None else "",
             },
         )
 
-        summary = f"{path.name}: length {m.hand_length_mm:.1f} mm, knuckle width {m.knuckle_width_mm:.1f} mm"
-        if palm_mm is not None:
-            summary += f", palm width (skin) {palm_mm:.1f} mm"
-        if scale is not None:
-            summary += f", print at {scale:.0f}%"
+        summary = f"{path.name}: length {r.hand_length_mm:.1f} mm, knuckle width {r.knuckle_width_mm:.1f} mm"
+        if r.palm_width_mm is not None:
+            summary += f", palm width (skin) {r.palm_width_mm:.1f} mm"
+        if r.scale_percent is not None:
+            summary += f", print at {r.scale_percent:.0f}%"
         print(summary)
 
     return 1 if failed else 0

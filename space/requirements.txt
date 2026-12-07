@@ -1,0 +1,5 @@
+gradio==5.50.0
+mediapipe==0.10.21
+opencv-python-headless>=4.8
+numpy<2
+hand-sizing @ git+https://github.com/Rody144/prosthetic-hand-sizing
