@@ -7,7 +7,7 @@
 
 Measure a child's hand from one phone photo and get the numbers needed to scale a 3D-printed e-NABLE prosthetic hand. No tape measure or clinic visit is needed, only a phone and a bank/ID card.
 
-**Try it in your browser:** [huggingface.co/spaces/Rody144/prosthetic-hand-sizing](https://huggingface.co/spaces/Rody144/prosthetic-hand-sizing). Upload a photo of a hand next to a card and get the measurements. The web demo code is in `space/`.
+**Try it in your browser:** [huggingface.co/spaces/Rody144/prosthetic-hand-sizing](https://huggingface.co/spaces/Rody144/prosthetic-hand-sizing). Upload a photo of a hand next to a card and get the measurements, in English or Arabic. The web demo code is in `space/`.
 
 ![Example result](docs/images/example_1.jpg)
 

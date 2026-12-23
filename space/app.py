@@ -7,6 +7,7 @@ import numpy as np
 
 from hand_sizing.a4 import REFERENCES
 from hand_sizing.pipeline import MeasureError, measure_photo
+from texts import TEXTS
 
 # The free Space runs on ZeroGPU, which won't start unless one function is
 # marked @spaces.GPU. The measuring itself is light and runs on the CPU, so
@@ -20,77 +21,100 @@ try:
 except ImportError:  # running locally
     pass
 
-REF_CHOICES = {
-    "Bank / ID card (85.6 × 54 mm)": REFERENCES["card"],
-    "A4 paper (297 × 210 mm)": REFERENCES["a4"],
-}
+LANGUAGES = [("English", "en"), ("العربية", "ar")]
 
-TIPS = """
-**For a good result**
-- Hand flat on a plain table, fingers a little apart.
-- The card next to the hand (not under it), all 4 corners visible.
-- Photo from straight above, in good light.
-- A plain card works better than one with a sticker or a photo on it.
+# Arabic reads right to left, so flip the whole page
+SET_DIRECTION = "(lang) => { document.querySelector('.gradio-container').dir = lang === 'ar' ? 'rtl' : 'ltr'; return lang; }"
+CSS = """
+[dir=rtl] .prose, [dir=rtl] .prose *, [dir=rtl] label, [dir=rtl] .block { direction: rtl; text-align: right; }
+[dir=rtl] label { gap: 0.5rem; }
+bdi { white-space: nowrap; }
 """
 
-HELP = {
-    "reference not found": "Couldn't find the card/paper. Make sure all 4 corners are visible and it isn't touching the photo's edge.",
-    "no hand found": "Couldn't find a hand. Try a flat, open hand with all 5 fingers visible.",
-}
+
+def ref_choices(lang):
+    return [(TEXTS[lang]["card"], "card"), (TEXTS[lang]["a4"], "a4")]
 
 
-def run(photo, ref_name, design_width):
+def run(photo, ref, design_width, lang="en"):
+    t = TEXTS[lang]
     if photo is None:
-        return None, "Upload a photo first."
+        return None, t["no_photo"]
 
     # gradio gives RGB, opencv works in BGR
     image = cv2.cvtColor(np.asarray(photo), cv2.COLOR_RGB2BGR)
     width = design_width if design_width and design_width > 0 else None
 
     try:
-        r = measure_photo(image, REF_CHOICES[ref_name], width)
+        r = measure_photo(image, REFERENCES[ref], width)
     except MeasureError as e:
-        return None, HELP.get(str(e), str(e))
+        return None, t["errors"].get(str(e), str(e))
 
+    # keep "85.7 mm" in one piece inside right-to-left text
+    mm = lambda v: f"<bdi>{v:.1f} {t['mm']}</bdi>"
     rows = [
-        f"| Hand | {r.handedness} |",
-        f"| Hand length (wrist → middle fingertip) | **{r.hand_length_mm:.1f} mm** |",
-        f"| Knuckle width (joint centres) | {r.knuckle_width_mm:.1f} mm |",
-        f"| Palm width (skin to skin) | **{r.palm_width_mm:.1f} mm** |",
+        f"| {t['hand']} | {t[r.handedness]} |",
+        f"| {t['length']} | **{mm(r.hand_length_mm)}** |",
+        f"| {t['knuckles']} | {mm(r.knuckle_width_mm)} |",
+        f"| {t['palm']} | **{mm(r.palm_width_mm)}** |",
     ]
     if r.scale_percent is not None:
-        rows.append(f"| Suggested print scale | **{r.scale_percent:.0f}%** |")
-    warning = ""
+        rows.append(f"| {t['scale']} | **{r.scale_percent:.0f}%** |")
+
+    text = ""
     if r.problems:
-        warning = f"### ⚠️ Don't use this result\nRetake the photo: {'; '.join(r.problems)}.\n\n"
-    table = warning + "| | |\n|---|---|\n" + "\n".join(rows)
+        reasons = "\n".join(f"- {t['problems'].get(p, p)}" for p in r.problems)
+        text = f"### ⚠️ {t['dont_use']}\n{t['retake']}\n{reasons}\n\n"
+    text += "| | |\n|---|---|\n" + "\n".join(rows)
     if width is None:
-        table += "\n\nEnter the design's 100% palm width to get a suggested print scale."
-    table += "\n\n*Checked on 220 photos of 110 adult hands: palm width and hand length are each off by about 3% on average. Card reading was only checked on drawn cards. Not tested on children beyond one volunteer. It's a prototype, not a medical device.*"
+        text += f"\n\n{t['need_width']}"
+    text += f"\n\n*{t['note']}*"
 
-    return cv2.cvtColor(r.annotated, cv2.COLOR_BGR2RGB), table
+    return cv2.cvtColor(r.annotated, cv2.COLOR_BGR2RGB), text
 
+
+def set_language(lang):
+    t = TEXTS[lang]
+    return (
+        t["intro"],
+        gr.update(label=t["photo"], placeholder=t["upload"]),
+        gr.update(label=t["what_ref"], choices=ref_choices(lang)),
+        gr.update(label=t["design"]),
+        gr.update(value=t["measure"]),
+        t["tips"],
+        # clear the old result, its text is in the other language
+        gr.update(label=t["result"], value=None),
+        "",
+    )
+
+
+def visitor_language(request: gr.Request):
+    # start in Arabic when the browser is set to Arabic
+    wanted = (request.headers.get("accept-language") or "").lower() if request else ""
+    return "ar" if wanted.startswith("ar") else "en"
+
+
+en = TEXTS["en"]
 
 # delete uploaded photos every hour (they're only needed for the measurement)
-with gr.Blocks(title="Prosthetic Hand Sizing", delete_cache=(3600, 3600)) as demo:
-    gr.Markdown(
-        "# Prosthetic Hand Sizing\n"
-        "Measure a hand from **one phone photo** with a bank card or A4 sheet beside it, "
-        "to help scale 3D-printed e-NABLE prosthetic hands. "
-        "[Code on GitHub](https://github.com/Rody144/prosthetic-hand-sizing)\n\n"
-        "Photos are only used for the measurement and are deleted automatically within an hour. Anything printed on the card is blurred in the result."
-    )
+with gr.Blocks(title="Prosthetic Hand Sizing", css=CSS, delete_cache=(3600, 3600)) as demo:
+    lang = gr.Radio(LANGUAGES, value="en", label="Language / اللغة")
+    intro = gr.Markdown(en["intro"])
     with gr.Row():
         with gr.Column():
-            photo = gr.Image(label="Photo of the hand + card", type="numpy", sources=["upload", "webcam"])
-            ref = gr.Radio(list(REF_CHOICES), value=list(REF_CHOICES)[0], label="What's next to the hand?")
-            design = gr.Number(label="Design width at 100% scale, mm (optional)", value=None)
-            go = gr.Button("Measure", variant="primary")
-            gr.Markdown(TIPS)
+            photo = gr.Image(label=en["photo"], type="numpy", sources=["upload", "webcam"], placeholder=en["upload"])
+            ref = gr.Radio(ref_choices("en"), value="card", label=en["what_ref"])
+            design = gr.Number(label=en["design"], value=None)
+            go = gr.Button(en["measure"], variant="primary")
+            tips = gr.Markdown(en["tips"])
         with gr.Column():
-            out_img = gr.Image(label="Result")
+            out_img = gr.Image(label=en["result"])
             out_txt = gr.Markdown()
-    go.click(run, [photo, ref, design], [out_img, out_txt])
+
+    go.click(run, [photo, ref, design, lang], [out_img, out_txt])
+    page = [intro, photo, ref, design, go, tips, out_img, out_txt]
+    lang.change(set_language, lang, page, js=SET_DIRECTION, api_name=False)
+    demo.load(visitor_language, None, lang, api_name=False)
 
 if __name__ == "__main__":
     demo.launch()
