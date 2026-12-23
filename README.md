@@ -65,16 +65,20 @@ I ran the tool on a public set of hand photos from the Universities of Kent, Sou
 
 The photos above don't have a card, so I drew cards with rounded corners on them and on table backgrounds, turned and tilted, where I know the exact size. Some are plain, some have a chip and numbers, and some look like an ID card with a portrait and a white band. Then I measured a line next to each card.
 
-The old version looked for one clean shape, and that broke on printed cards: it often took the portrait for the whole card, so the hand came out more than twice too big. These are the results on 269 new pictures that I didn't use while fixing it:
+The old version looked for one clean shape, and that broke on printed cards: it often took the portrait for the whole card, so the hand came out more than twice too big. These are the results on 240 new pictures that I didn't use while fixing it:
 
 | | Right (within 3%) | Wrong (over 10% off) | Not found |
 |---|---|---|---|
-| Tables, before | 96 of 180 | 29 | 53 |
-| **Tables, now** | **171 of 180** | **0** | **7** |
-| Busy background with rulers and mirrors, before | 0 of 89 | 27 | 61 |
-| **Busy background, now** | **82 of 89** | **0** | **2** |
+| Tables, before | 64 of 120 | 25 | 31 |
+| **Tables, now** | **116 of 120** | **1** | **1** |
+| White card on a white table, before | 12 of 60 | 15 | 32 |
+| **White card on a white table, now** | **54 of 60** | **1** | **5** |
+| Busy background with rulers and mirrors, before | 1 of 60 | 14 | 45 |
+| **Busy background, now** | **55 of 60** | **1** | **1** |
 
-The rest were 3 to 10% off. In 90 photos with no card at all, it still "found" one in 1. A4 paper was found in 100 of 100 drawn pictures (91 before).
+The rest were 3 to 10% off. In 60 photos with no card at all, it still "found" one in 1. A4 paper was found in 100 of 100 drawn pictures (91 before).
+
+A white card on a white table is still the hardest. A table with a different colour works better.
 
 These are drawings, not photos of real cards, so check that the green outline sits on the card.
 
@@ -102,16 +106,16 @@ The hand belongs to a 13-year-old volunteer (with parental consent). I compared 
 
 | Photo | Hand length | Knuckle width (joint centres) | Palm width (skin) |
 |---|---|---|---|
-| 1 | 173.9 mm | 59.5 mm | 82.1 mm |
-| 2 | 188.5 mm | 64.5 mm | 89.1 mm |
-| 3 | 179.6 mm | 60.3 mm | 83.2 mm |
+| 1 | 174.0 mm | 59.3 mm | 81.9 mm |
+| 2 | 188.3 mm | 64.5 mm | 89.1 mm |
+| 3 | 178.6 mm | 60.0 mm | 82.8 mm |
 | **Ruler** | **165 mm** | – | **85 mm** |
 
 What I learned:
 
-- **An early match was luck.** The first version gave 165.9 mm here, almost the same as the ruler. It had two mistakes that cancelled out: the fingertip was too short and the card corners were off. With both fixed, photos 1 and 3 average 176.8 mm, about 7% more than the ruler. I don't know yet how much of that is the tool and how much is where I put the ruler on the wrist. The back of the hand is also closer to the camera than the card, which makes it look a bit bigger. I need to measure again.
+- **An early match was luck.** The first version gave 165.9 mm here, almost the same as the ruler. It had two mistakes that cancelled out: the fingertip was too short and the card corners were off. With both fixed, photos 1 and 3 average 176.3 mm, about 7% more than the ruler. I don't know yet how much of that is the tool and how much is where I put the ruler on the wrist. The back of the hand is also closer to the camera than the card, which makes it look a bit bigger. I need to measure again.
 - **Photo 2 shows why the reference matters.** The card I used has a printed sticker that doesn't reach its edges. In photo 2 the tool found the sticker instead of the card, so it thought the card was smaller and the hand came out too big. A plain bank card avoids this.
-- **Width needed a correction.** MediaPipe gives the *centre* of each knuckle, about 25 mm narrower than the skin-to-skin width a ruler measures. I first looked for the skin edge by colour, which came out about 11% short here. With the 1.38 factor, photos 1 and 3 average 82.7 mm against 85 mm, about 3% short.
+- **Width needed a correction.** MediaPipe gives the *centre* of each knuckle, about 25 mm narrower than the skin-to-skin width a ruler measures. I first looked for the skin edge by colour, which came out about 11% short here. With the 1.38 factor, photos 1 and 3 average 82.4 mm against 85 mm, about 3% short.
 
 | Photo 1 | Photo 2 (sticker problem) | Photo 3 |
 |---|---|---|

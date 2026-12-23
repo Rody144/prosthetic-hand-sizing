@@ -7,7 +7,10 @@ import cv2
 import numpy as np
 
 SHAPE_TOLERANCE = 0.17  # how far long/short may be off (the phone is never exactly level)
-CLEAR_EDGE = 12  # colour change (LAB) that counts as a clear edge
+# colour change (LAB) that counts as an edge: a white card on a white table only
+# gives a faint one, on a busy background it has to be clear
+FAINT_EDGE, CLEAR_EDGE = 6, 12
+BOOST = 3  # contrast added before looking for lines
 LINES_PER_DIRECTION = 100
 PER_DIRECTION = 300
 KEEP = 100
@@ -36,6 +39,9 @@ def _straight_edges(lab: np.ndarray, min_length: float) -> np.ndarray:
     # n x 4 (x1, y1, x2, y2), from brightness and both colour channels
     # at half size the table texture fades and a side stays in one piece
     half = cv2.resize(lab, None, fx=0.5, fy=0.5, interpolation=cv2.INTER_AREA)
+    # more contrast, or the edge of a white card on a white table is missed
+    half = half.astype(np.float32)
+    half = np.clip((half - cv2.GaussianBlur(half, (0, 0), 15)) * BOOST + 128, 0, 255).astype(np.uint8)
     detector = cv2.createLineSegmentDetector()
     found = [detector.detect(channel)[0] for channel in cv2.split(half)]
     found = [f[:, 0] for f in found if f is not None]
@@ -51,7 +57,7 @@ def _edge_map(lab: np.ndarray) -> np.ndarray:
     for channel in cv2.split(lab):
         dx, dy = cv2.Scharr(channel, cv2.CV_32F, 1, 0), cv2.Scharr(channel, cv2.CV_32F, 0, 1)
         strength = np.maximum(strength, np.abs(dx) + np.abs(dy))
-    return cv2.dilate(np.minimum(strength / (32 * CLEAR_EDGE), 1), np.ones((3, 3), np.uint8))
+    return cv2.dilate(np.minimum(strength / (32 * FAINT_EDGE), 1), np.ones((3, 3), np.uint8))
 
 
 def find_rectangles(lab: np.ndarray, ratio: float, shortest: float, longest: float) -> list[np.ndarray]:
@@ -135,8 +141,16 @@ def find_rectangles(lab: np.ndarray, ratio: float, shortest: float, longest: flo
     return kept
 
 
-def edge_support(lab: np.ndarray, corners: np.ndarray) -> np.ndarray:
-    # for each side, 0..1: how much of it has a clear colour change right across it
+def edge_needed(lab: np.ndarray) -> float:
+    # how much the colour changes in most of the photo, so how much an edge has to stand out
+    across = np.linalg.norm(lab[:, 4:] - lab[:, :-4], axis=2)
+    down = np.linalg.norm(lab[4:] - lab[:-4], axis=2)
+    usual = np.percentile(np.maximum(across[4:], down[:, 4:]), 75)
+    return float(np.clip(usual, FAINT_EDGE, CLEAR_EDGE))
+
+
+def edge_support(lab: np.ndarray, corners: np.ndarray, needed: float) -> np.ndarray:
+    # for each side, 0..1: how much of it has a colour change right across it
     t = np.linspace(0.1, 0.9, 60)[:, None]
     support = []
     for a, b in zip(corners.astype(np.float64), np.roll(corners, -1, axis=0).astype(np.float64)):
@@ -146,5 +160,5 @@ def edge_support(lab: np.ndarray, corners: np.ndarray) -> np.ndarray:
             for d in (-2, 2)
         )
         change = np.linalg.norm(outer - inner, axis=-1)
-        support.append(np.minimum(change / CLEAR_EDGE, 1).mean())
+        support.append(np.minimum(change / needed, 1).mean())
     return np.array(support)

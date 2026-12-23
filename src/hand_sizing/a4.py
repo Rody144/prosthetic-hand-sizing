@@ -5,7 +5,7 @@
 import cv2
 import numpy as np
 
-from .rectangles import edge_support, find_rectangles, long_to_short, order_corners, side_lengths
+from .rectangles import edge_needed, edge_support, find_rectangles, long_to_short, order_corners, side_lengths
 
 A4_WIDTH_MM = 210.0
 A4_HEIGHT_MM = 297.0
@@ -105,8 +105,10 @@ def detect_reference(
         if long < 100:  # a hand may lie on a sheet of paper, but not on a card
             hand_outline = cv2.convexHull(hand_px.astype(np.float32) * f)
 
+    needed = edge_needed(lab_float)
+
     def score(corners: np.ndarray) -> float:
-        sides = edge_support(lab_float, corners)
+        sides = edge_support(lab_float, corners, needed)
         off = abs(np.log(long_to_short(corners) / ratio))
         return float((sides.min() + sides.mean()) / 2 - 1.5 * max(0.0, off - 0.03))
 

@@ -105,3 +105,12 @@ def test_card_of_impossible_size_is_ignored():
     img, hand = id_card_photo()
     hand[0], hand[12] = (800, 890), (800, -700)
     assert detect_reference(img, parse_reference("card"), 0.003, hand) is None
+
+
+def test_white_card_on_a_white_table():
+    img = np.full((900, 1200, 3), 226, np.uint8)
+    img[600:762, 100:357] = 238
+    _, hand = id_card_photo()
+    found = detect_reference(img, parse_reference("card"), 0.003, hand)
+    assert found is not None
+    assert np.abs(found - [[100, 600], [357, 600], [357, 762], [100, 762]]).max() < 2.5
