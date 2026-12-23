@@ -2,4 +2,4 @@ gradio==5.50.0
 mediapipe==0.10.21
 opencv-python-headless>=4.8
 numpy<2
-hand-sizing @ git+https://github.com/Rody144/prosthetic-hand-sizing@54b5588b451d20d224847cb5d49dae5d1e82d8cd
+hand-sizing @ git+https://github.com/Rody144/prosthetic-hand-sizing@8b9f7e2e909dc021fb01e6d7be8109e4cecba7c0
