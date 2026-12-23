@@ -7,6 +7,7 @@ from pathlib import Path
 import cv2
 
 from .a4 import parse_reference
+from .designs import PHOENIX, scale_for
 from .pipeline import MeasureError, measure_photo
 from .report import append_csv
 
@@ -23,6 +24,11 @@ def main(argv: list[str] | None = None) -> int:
         help="palm width (mm, skin to skin) the prosthesis design fits at 100%% scale",
     )
     parser.add_argument(
+        "--design",
+        choices=["phoenix"],
+        help="suggest the print scale for a known design (measure the unaffected hand)",
+    )
+    parser.add_argument(
         "--ref",
         default="a4",
         help="reference object in the photo: a4, card (bank/ID card), or WxH in mm",
@@ -30,6 +36,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out", type=Path, default=Path("results"), help="output folder")
     args = parser.parse_args(argv)
 
+    if args.design and args.design_width:
+        parser.error("use --design or --design-width, not both")
     try:
         ref_size = parse_reference(args.ref)
     except ValueError as e:
@@ -64,6 +72,11 @@ def main(argv: list[str] | None = None) -> int:
             failed += 1
             continue
 
+        scale = r.scale_percent
+        phoenix = scale_for(PHOENIX, r.palm_width_mm, r.hand_length_mm) if args.design and not r.problems else None
+        if phoenix:
+            scale = phoenix.percent
+
         args.out.mkdir(parents=True, exist_ok=True)
         cv2.imwrite(str(args.out / f"{path.stem}_annotated.jpg"), r.annotated)
         append_csv(
@@ -74,16 +87,18 @@ def main(argv: list[str] | None = None) -> int:
                 "hand_length_mm": round(r.hand_length_mm, 1),
                 "knuckle_width_mm": round(r.knuckle_width_mm, 1),
                 "palm_width_mm": round(r.palm_width_mm, 1),
-                "scale_percent": round(r.scale_percent, 1) if r.scale_percent is not None else "",
+                "scale_percent": round(scale, 1) if scale is not None else "",
                 "warning": "; ".join(r.problems),
             },
         )
 
         summary = f"{path.name}: length {r.hand_length_mm:.1f} mm, knuckle width {r.knuckle_width_mm:.1f} mm"
         summary += f", palm width (skin) {r.palm_width_mm:.1f} mm"
-        if r.scale_percent is not None:
-            summary += f", print at {r.scale_percent:.0f}%"
+        if scale is not None:
+            summary += f", print at {scale:.0f}%"
         print(summary)
+        if phoenix:
+            print(f"  {PHOENIX.name}: {phoenix.by_width:.0f}% by width, {phoenix.by_length:.0f}% by length. Files: {PHOENIX.url}")
         if r.problems:
             print(f"  WARNING: {'; '.join(r.problems)}. Retake the photo.")
 

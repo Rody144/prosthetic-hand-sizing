@@ -26,10 +26,24 @@ The idea: a parent takes one photo of the child's hand next to any standard card
    - Hand length: wrist to the end of the middle finger. MediaPipe's fingertip point sits on the nail, so the tool goes 4.1% further (measured on the same photos).
    - Knuckle width: index knuckle to little-finger knuckle (joint centres).
    - Palm width (skin): knuckle width × 1.38. The factor comes from 220 hand photos with known widths (see below).
-5. **Suggest a print scale.** Palm width ÷ the width the design fits at 100%.
+5. **Suggest a print scale.** Palm width ÷ the width the design fits at 100%. For the UnLimbited Phoenix hand this is built in (see below).
 6. **Protect privacy.** Anything printed on the card (names, schools, numbers) is blurred in the output image automatically.
 
 Output: an annotated image and a row in `results/measurements.csv`.
+
+## Sizing a Phoenix hand
+
+The [UnLimbited Phoenix](https://www.thingiverse.com/thing:1674320) is one of the e-NABLE hands. In [e-NABLE's sizing sheet](https://docs.google.com/spreadsheets/d/1IjFFsixev8calLYXdrMhQTfqHhbnV1HBrCFz7GV39ok), at 100% it fits a hand 65 mm wide and 135 mm long. The tool compares both with the photo and suggests a scale:
+
+- The width decides, rounded up to the next 5%. e-NABLE says extra length isn't a problem, but a device that's too narrow is.
+- If the width and the length ask for very different sizes, the demo says so.
+- If the measurement looks wrong, it doesn't suggest a scale.
+
+Photograph the **unaffected** hand (that's what e-NABLE measures too), and print the design for the other side. The design's own Customizer page makes the scaled files.
+
+e-NABLE also says that sizing from two measurements is less reliable than their visual method, so treat the number as a starting point and have someone experienced check it. I haven't printed or fitted a hand with it yet.
+
+The Phoenix is by Team UnLimbited (CC BY-NC 4.0). Its files aren't included here.
 
 ## Test on 220 photos
 
@@ -106,11 +120,13 @@ pip install -r requirements.txt
 pip install -e .
 
 python -m hand_sizing photo.jpg --ref card
+python -m hand_sizing photo.jpg --ref card --design phoenix
 python -m hand_sizing photo.jpg --ref a4 --design-width 70
 ```
 
 - `--ref`: `card` (bank/ID card), `a4`, or a custom size like `148x210` (mm).
-- `--design-width`: the palm width (mm, skin to skin) the prosthetic design fits at 100%. When given, the tool prints the suggested scale.
+- `--design phoenix`: suggests the scale for the UnLimbited Phoenix hand.
+- `--design-width`: for any other design, the palm width (mm, skin to skin) the prosthetic design fits at 100%. When given, the tool prints the suggested scale.
 
 Run the tests with `pytest`.
 
@@ -127,7 +143,7 @@ Run the tests with `pytest`.
 - Hand length was about 7% longer than the ruler on the one child I tested, and I haven't explained that yet.
 - If something covers the fingertips, the length can be wrong and the tool usually won't notice.
 - The hand has thickness, so it sits slightly above the table plane the card defines (it can look a few percent bigger in a close photo).
-- The design width for 100% scale depends on the specific e-NABLE model.
+- Only the Phoenix size is built in. For other designs you need to know the width they fit at 100%.
 
 ## Next steps
 

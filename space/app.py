@@ -6,6 +6,7 @@ import gradio as gr
 import numpy as np
 
 from hand_sizing.a4 import REFERENCES
+from hand_sizing.designs import PHOENIX, scale_for
 from hand_sizing.pipeline import MeasureError, measure_photo
 from texts import TEXTS
 
@@ -36,14 +37,18 @@ def ref_choices(lang):
     return [(TEXTS[lang]["card"], "card"), (TEXTS[lang]["a4"], "a4")]
 
 
-def run(photo, ref, design_width, lang="en"):
+def design_choices(lang):
+    return [(TEXTS[lang]["phoenix"], "phoenix"), (TEXTS[lang]["other_design"], "other")]
+
+
+def run(photo, ref, design="phoenix", design_width=None, lang="en"):
     t = TEXTS[lang]
     if photo is None:
         return None, t["no_photo"]
 
     # gradio gives RGB, opencv works in BGR
     image = cv2.cvtColor(np.asarray(photo), cv2.COLOR_RGB2BGR)
-    width = design_width if design_width and design_width > 0 else None
+    width = design_width if design == "other" and design_width and design_width > 0 else None
 
     try:
         r = measure_photo(image, REFERENCES[ref], width)
@@ -58,16 +63,26 @@ def run(photo, ref, design_width, lang="en"):
         f"| {t['knuckles']} | {mm(r.knuckle_width_mm)} |",
         f"| {t['palm']} | **{mm(r.palm_width_mm)}** |",
     ]
-    if r.scale_percent is not None:
+    # no print size from a measurement that looks wrong
+    after = ""
+    if not r.problems and design == "phoenix":
+        s = scale_for(PHOENIX, r.palm_width_mm, r.hand_length_mm)
+        rows.append(f"| {t['scale']} | **{s.percent}%** |")
+        after = t["print_it"].format(percent=s.percent, width=s.by_width, length=s.by_length)
+        if s.far_apart:
+            after += "\n\n" + t["far_apart"]
+    elif not r.problems and width:
         rows.append(f"| {t['scale']} | **{r.scale_percent:.0f}%** |")
+    elif not r.problems:
+        after = t["need_width"]
 
     text = ""
     if r.problems:
         reasons = "\n".join(f"- {t['problems'].get(p, p)}" for p in r.problems)
         text = f"### ⚠️ {t['dont_use']}\n{t['retake']}\n{reasons}\n\n"
     text += "| | |\n|---|---|\n" + "\n".join(rows)
-    if width is None:
-        text += f"\n\n{t['need_width']}"
+    if after:
+        text += f"\n\n{after}"
     text += f"\n\n*{t['note']}*"
 
     return cv2.cvtColor(r.annotated, cv2.COLOR_BGR2RGB), text
@@ -79,6 +94,7 @@ def set_language(lang):
         t["intro"],
         gr.update(label=t["photo"], placeholder=t["upload"]),
         gr.update(label=t["what_ref"], choices=ref_choices(lang)),
+        gr.update(label=t["what_design"], choices=design_choices(lang)),
         gr.update(label=t["design"]),
         gr.update(value=t["measure"]),
         t["tips"],
@@ -104,15 +120,17 @@ with gr.Blocks(title="Prosthetic Hand Sizing", css=CSS, delete_cache=(3600, 3600
         with gr.Column():
             photo = gr.Image(label=en["photo"], type="numpy", sources=["upload", "webcam"], placeholder=en["upload"])
             ref = gr.Radio(ref_choices("en"), value="card", label=en["what_ref"])
-            design = gr.Number(label=en["design"], value=None)
+            design = gr.Radio(design_choices("en"), value="phoenix", label=en["what_design"])
+            design_width = gr.Number(label=en["design"], value=None, visible=False)
             go = gr.Button(en["measure"], variant="primary")
             tips = gr.Markdown(en["tips"])
         with gr.Column():
             out_img = gr.Image(label=en["result"])
             out_txt = gr.Markdown()
 
-    go.click(run, [photo, ref, design, lang], [out_img, out_txt])
-    page = [intro, photo, ref, design, go, tips, out_img, out_txt]
+    go.click(run, [photo, ref, design, design_width, lang], [out_img, out_txt])
+    design.change(lambda d: gr.update(visible=d == "other"), design, design_width, api_name=False)
+    page = [intro, photo, ref, design, design_width, go, tips, out_img, out_txt]
     lang.change(set_language, lang, page, js=SET_DIRECTION, api_name=False)
     demo.load(visitor_language, None, lang, api_name=False)
 
