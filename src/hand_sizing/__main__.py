@@ -73,14 +73,13 @@ def main(argv: list[str] | None = None) -> int:
                 "hand": r.handedness,
                 "hand_length_mm": round(r.hand_length_mm, 1),
                 "knuckle_width_mm": round(r.knuckle_width_mm, 1),
-                "palm_width_mm": round(r.palm_width_mm, 1) if r.palm_width_mm is not None else "",
+                "palm_width_mm": round(r.palm_width_mm, 1),
                 "scale_percent": round(r.scale_percent, 1) if r.scale_percent is not None else "",
             },
         )
 
         summary = f"{path.name}: length {r.hand_length_mm:.1f} mm, knuckle width {r.knuckle_width_mm:.1f} mm"
-        if r.palm_width_mm is not None:
-            summary += f", palm width (skin) {r.palm_width_mm:.1f} mm"
+        summary += f", palm width (skin) {r.palm_width_mm:.1f} mm"
         if r.scale_percent is not None:
             summary += f", print at {r.scale_percent:.0f}%"
         print(summary)

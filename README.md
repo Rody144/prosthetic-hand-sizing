@@ -25,29 +25,43 @@ The idea: a parent takes one photo of the child's hand next to any standard card
 4. **Measure.**
    - Hand length: wrist to the tip of the middle finger.
    - Knuckle width: index knuckle to little-finger knuckle (joint centres).
-   - Palm width (skin): a colour model is learned from the middle of the palm and from the table around the hand. The tool then walks outward along the knuckle line until the pixels stop looking like skin. It tries a few lines just below the knuckles and keeps the median.
+   - Palm width (skin): knuckle width × 1.38. The factor comes from 220 hand photos with known widths (see below).
 5. **Suggest a print scale.** Palm width ÷ the width the design fits at 100%.
 6. **Protect privacy.** Anything printed on the card (names, schools, numbers) is blurred in the output image automatically.
 
 Output: an annotated image and a row in `results/measurements.csv`.
 
-## Test on a real hand
+## Test on 220 photos
+
+I ran the tool on a public set of hand photos from the Universities of Kent, Southampton and Dundee ([Miguel-Hurtado et al., 2016](https://zenodo.org/records/17487), CC BY-NC 4.0). It has both hands of 112 adults, with lengths and widths measured by the researchers. The rulers in the photos gave me the scale. I couldn't read them in 4 photos, which leaves 220 photos of 110 people.
+
+| Measurement | Average error | Bias |
+|---|---|---|
+| Palm width, old method (skin colour) | 8.7% | 8% short |
+| **Palm width, now (knuckles × 1.38)** | **3.0%** | about 0% |
+| Hand length | 6.0% | 6% short |
+
+- **Width:** to check that 1.38 isn't just fitted to these people, I set the factor on half of them and tested on the other half, 200 times. The average error stayed at 3.0%, and 91% of the photos were within 5%.
+- **Length reads short.** The fingertip point sits on the nail, not at the very end of the finger, and the wrist point differs from the one the researchers used. I haven't corrected this yet, because the same correction makes the hand below too long.
+- **One photo failed badly** (length 30% short) and the tool gave no warning.
+- **What this doesn't test:** finding the card (there isn't one in these photos), children's hands, and palm-up photos (these show the back of the hand).
+
+## Test with a card and a ruler
 
 The hand belongs to a 13-year-old volunteer (with parental consent). I compared the tool with a ruler. There are three photos, each with a different card position and camera angle.
 
-| Photo | Hand length | Knuckle width (joint centres) | Palm width (skin edges) |
+| Photo | Hand length | Knuckle width (joint centres) | Palm width (skin) |
 |---|---|---|---|
-| 1 | 168.4 mm | 60.5 mm | 79.2 mm |
-| 2 | 181.5 mm | 65.8 mm | 75.3 mm |
-| 3 | 163.3 mm | 57.5 mm | 71.9 mm |
+| 1 | 168.4 mm | 60.5 mm | 83.5 mm |
+| 2 | 181.5 mm | 65.8 mm | 90.8 mm |
+| 3 | 163.3 mm | 57.5 mm | 79.3 mm |
 | **Ruler** | **165 mm** | – | **85 mm** |
 
 What I learned:
 
-- **Length is accurate.** Photos 1 and 3 average 165.9 mm against 165 mm with the ruler, a difference of under 1%.
+- **Length matched on this hand.** Photos 1 and 3 average 165.9 mm against 165 mm with the ruler. The bigger test above shows it usually reads about 6% short, so this one match is not the real accuracy.
 - **Photo 2 shows why the reference matters.** The card I used has a printed sticker that doesn't reach its edges. In photo 2 the tool found the sticker instead of the card, so it thought the card was smaller and the hand came out ~10% too big. A plain bank card avoids this.
-- **Width needed a second method.** MediaPipe gives the *centre* of each knuckle, about 25 mm narrower than the skin-to-skin width a ruler measures (roughly half a knuckle on each side). So I added the skin-edge measurement. It closes most of that gap: photos 1 and 3 average 75.6 mm against 85 mm, now about 11% short instead of 30%.
-- **Why it's still short:** the skin colour at the hand's edge is close to this beige table, and from directly above the rounded side of the hand looks slightly narrower than a ruler pressed over the knuckles. A darker, plain background should help, and that's the next thing I'll test.
+- **Width needed a correction.** MediaPipe gives the *centre* of each knuckle, about 25 mm narrower than the skin-to-skin width a ruler measures. I first looked for the skin edge by colour, which came out about 11% short here. With the 1.38 factor, photos 1 and 3 average 81.4 mm against 85 mm, about 4% short.
 
 | Photo 1 | Photo 2 (sticker problem) | Photo 3 |
 |---|---|---|
@@ -79,16 +93,17 @@ Run the tests with `pytest`.
 
 ## Limitations
 
-- One test subject so far. It needs more hands and ages before anyone relies on it.
+- Tested on 110 adults, but only one child. Children's proportions may differ, so it needs more young hands before anyone relies on it.
+- Hand length reads about 6% short on average.
 - The hand has thickness, so it sits slightly above the table plane the card defines (a small error).
-- The skin-edge width depends on contrast between skin and table; on a beige table it reads ~11% short (see above).
 - The design width for 100% scale depends on the specific e-NABLE model.
 
 ## Next steps
 
-- Re-test the skin-edge width on a dark plain background and more volunteers.
+- Fix the hand length (fingertip and wrist points).
+- Warn when the hand points look wrong.
 - Add wrist and forearm measurements for wrist-powered devices.
-- Test on more volunteers and report the average error.
+- Test on children's hands, with a card in the photo.
 
 ## Author
 

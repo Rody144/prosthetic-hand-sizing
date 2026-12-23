@@ -8,6 +8,10 @@ INDEX_MCP = 5
 MIDDLE_TIP = 12
 PINKY_MCP = 17
 
+# skin-to-skin palm width / joint-centre width. Median over 220 hand photos
+# (110 adults) that have hand-measured widths: https://zenodo.org/records/17487
+PALM_PER_KNUCKLE = 1.38
+
 
 @dataclass
 class HandMeasurements:
@@ -22,6 +26,14 @@ def measure_hand(landmarks_mm: np.ndarray) -> HandMeasurements:
     length = np.linalg.norm(p[MIDDLE_TIP] - p[WRIST])
     width = np.linalg.norm(p[PINKY_MCP] - p[INDEX_MCP])
     return HandMeasurements(hand_length_mm=float(length), knuckle_width_mm=float(width))
+
+
+def palm_line(landmarks: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    # stretch the knuckle line both ways so it ends at the skin, not the joint centres
+    p = np.asarray(landmarks, dtype=np.float64)
+    a, b = p[INDEX_MCP], p[PINKY_MCP]
+    mid, half = (a + b) / 2, (a - b) / 2 * PALM_PER_KNUCKLE
+    return mid + half, mid - half
 
 
 def scaling_percent(measured_mm: float, design_base_mm: float) -> float:

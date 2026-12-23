@@ -26,8 +26,8 @@ def annotate(
     hand: HandDetection,
     m: HandMeasurements,
     scale_pct: float | None,
-    palm_edges_px: tuple[np.ndarray, np.ndarray] | None = None,
-    palm_width_mm: float | None = None,
+    palm_line_px: tuple[np.ndarray, np.ndarray],
+    palm_width_mm: float,
 ) -> np.ndarray:
     out = image.copy()
     thick = max(2, image.shape[1] // 500)
@@ -50,16 +50,15 @@ def annotate(
         cv2.circle(out, _pt(p), thick * 2, (0, 0, 255), -1)
 
     cv2.line(out, _pt(lm[WRIST]), _pt(lm[MIDDLE_TIP]), (255, 140, 0), thick * 2)
+    # palm width first, the knuckle line sits on top of it
+    cv2.line(out, _pt(palm_line_px[0]), _pt(palm_line_px[1]), (0, 230, 255), thick * 2)
     cv2.line(out, _pt(lm[INDEX_MCP]), _pt(lm[PINKY_MCP]), (255, 0, 200), thick * 2)
-    if palm_edges_px is not None:
-        cv2.line(out, _pt(palm_edges_px[0]), _pt(palm_edges_px[1]), (0, 230, 255), thick * 2)
 
     lines = [
         f"Hand length: {m.hand_length_mm:.1f} mm",
         f"Knuckle width (joint centres): {m.knuckle_width_mm:.1f} mm",
+        f"Palm width (skin): {palm_width_mm:.1f} mm",
     ]
-    if palm_width_mm is not None:
-        lines.append(f"Palm width (skin): {palm_width_mm:.1f} mm")
     if scale_pct is not None:
         lines.append(f"Suggested print scale: {scale_pct:.0f}%")
 
