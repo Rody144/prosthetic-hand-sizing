@@ -66,7 +66,7 @@ python -m hand_sizing photo.jpg --ref a4 --design-width 70
 ```
 
 - `--ref`: `card` (bank/ID card), `a4`, or a custom size like `148x210` (mm).
-- `--design-width`: the knuckle width (mm) the prosthetic design fits at 100%. When given, the tool prints the suggested scale.
+- `--design-width`: the palm width (mm, skin to skin) the prosthetic design fits at 100%. When given, the tool prints the suggested scale.
 
 Run the tests with `pytest`.
 
@@ -89,7 +89,6 @@ Run the tests with `pytest`.
 - Re-test the skin-edge width on a dark plain background and more volunteers.
 - Add wrist and forearm measurements for wrist-powered devices.
 - Test on more volunteers and report the average error.
-- A simple phone/web version so families can upload a photo directly.
 
 ## Author
 
