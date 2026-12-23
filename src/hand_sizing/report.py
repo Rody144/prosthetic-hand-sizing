@@ -5,7 +5,7 @@ import cv2
 import numpy as np
 
 from .hand import HandDetection
-from .measure import INDEX_MCP, MIDDLE_TIP, PINKY_MCP, WRIST, HandMeasurements
+from .measure import INDEX_MCP, PINKY_MCP, WRIST, HandMeasurements, fingertip
 
 HAND_CONNECTIONS = [
     (0, 1), (1, 2), (2, 3), (3, 4),
@@ -50,7 +50,7 @@ def annotate(
     for p in lm:
         cv2.circle(out, _pt(p), thick * 2, (0, 0, 255), -1)
 
-    cv2.line(out, _pt(lm[WRIST]), _pt(lm[MIDDLE_TIP]), (255, 140, 0), thick * 2)
+    cv2.line(out, _pt(lm[WRIST]), _pt(fingertip(lm)), (255, 140, 0), thick * 2)
     # palm width first, the knuckle line sits on top of it
     cv2.line(out, _pt(palm_line_px[0]), _pt(palm_line_px[1]), (0, 230, 255), thick * 2)
     cv2.line(out, _pt(lm[INDEX_MCP]), _pt(lm[PINKY_MCP]), (255, 0, 200), thick * 2)

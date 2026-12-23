@@ -66,7 +66,7 @@ def run(photo, ref_name, design_width):
     table = warning + "| | |\n|---|---|\n" + "\n".join(rows)
     if width is None:
         table += "\n\nEnter the design's 100% palm width to get a suggested print scale."
-    table += "\n\n*Checked on 220 photos of 110 adult hands: palm width is off by about 3% on average, and length reads about 6% short. Not tested on children beyond one volunteer. It's a prototype, not a medical device.*"
+    table += "\n\n*Checked on 220 photos of 110 adult hands: palm width and hand length are each off by about 3% on average. Card reading was only checked on drawn cards. Not tested on children beyond one volunteer. It's a prototype, not a medical device.*"
 
     return cv2.cvtColor(r.annotated, cv2.COLOR_BGR2RGB), table
 

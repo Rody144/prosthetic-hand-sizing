@@ -32,12 +32,10 @@ def parse_reference(text: str) -> tuple[float, float]:
 def order_corners(pts: np.ndarray) -> np.ndarray:
     # TL, TR, BR, BL
     pts = pts.reshape(4, 2).astype(np.float32)
-    s = pts.sum(axis=1)
-    d = np.diff(pts, axis=1).ravel()
-    return np.array(
-        [pts[np.argmin(s)], pts[np.argmin(d)], pts[np.argmax(s)], pts[np.argmax(d)]],
-        dtype=np.float32,
-    )
+    # go around the centre, so a card turned 45 degrees can't use a corner twice
+    x, y = (pts - pts.mean(axis=0)).T
+    pts = pts[np.argsort(np.arctan2(y, x))]
+    return np.roll(pts, -int(np.argmin(pts.sum(axis=1))), axis=0)
 
 
 def _candidate_masks(image: np.ndarray) -> list[np.ndarray]:
@@ -70,6 +68,65 @@ def _four_corners(contour: np.ndarray) -> np.ndarray | None:
     return None
 
 
+def refine_corners(image: np.ndarray, corners: np.ndarray) -> np.ndarray:
+    # a pattern on the table can pull the rough outline off the card,
+    # so repeat until the corners stop moving
+    size = np.mean([np.linalg.norm(corners[i] - corners[(i + 1) % 4]) for i in range(4)])
+    lab = cv2.GaussianBlur(cv2.cvtColor(image, cv2.COLOR_BGR2LAB), (3, 3), 0).astype(np.float32)
+    now = corners
+    for reach in (0.1, 0.1, 0.06, 0.06):
+        new = _fit_sides(lab, now, reach * size)
+        # a big jump means it locked onto something else
+        if new is None or np.linalg.norm(new - corners, axis=1).max() > 0.3 * size:
+            return corners
+        moved = np.linalg.norm(new - now, axis=1).max()
+        now = new
+        if moved < 0.5:
+            break
+    return now
+
+
+def _fit_sides(lab: np.ndarray, corners: np.ndarray, reach: float) -> np.ndarray | None:
+    # Cards have rounded corners, so the rough corners sit a few px off and the
+    # scale comes out wrong. Fit a line to each straight side instead, the real
+    # corners are where the lines cross.
+    t = np.linspace(0.12, 0.88, 80)  # skip the rounded ends
+
+    lines = []
+    for i in range(4):
+        a, b = corners[i].astype(np.float64), corners[(i + 1) % 4].astype(np.float64)
+        along = (b - a) / np.linalg.norm(b - a)
+        out = np.array([-along[1], along[0]])
+
+        def colour(shift: np.ndarray) -> np.ndarray:
+            p = (a + np.outer(t, b - a)) + shift[..., None] * out
+            x, y = p[..., 0].astype(np.float32), p[..., 1].astype(np.float32)
+            return cv2.remap(lab, x, y, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+
+        # move both ends of the side in and out, keep the line with the
+        # clearest colour change across it (table texture averages out)
+        start, end = 0.0, 0.0
+        for span, step in ((reach, reach / 12), (reach / 12, reach / 60)):
+            moves = np.arange(-span, span + step / 2, step)
+            s, e = (m.ravel() for m in np.meshgrid(start + moves, end + moves))
+            shift = s[:, None] + (e - s)[:, None] * t
+            strength = 0.0
+            for gap in (0.5, 1.0, max(2.0, step / 2)):
+                change = (colour(shift + gap) - colour(shift - gap)).mean(axis=1)
+                strength = strength + np.linalg.norm(change, axis=1)
+            k = strength.argmax()
+            start, end = s[k], e[k]
+        lines.append(np.cross([*(a + start * out), 1.0], [*(b + end * out), 1.0]))
+
+    refined = []
+    for i in range(4):
+        x, y, w = np.cross(lines[i - 1], lines[i])
+        if abs(w) < 1e-9:
+            return None
+        refined.append([x / w, y / w])
+    return np.array(refined, dtype=np.float32)
+
+
 def detect_reference(
     image: np.ndarray,
     size_mm: tuple[float, float] = REFERENCES["a4"],
@@ -99,12 +156,15 @@ def detect_reference(
                 continue
             c = order_corners(approx)
             sides = [np.linalg.norm(c[i] - c[(i + 1) % 4]) for i in range(4)]
+            # opposite sides stay close in length unless the phone is very tilted
+            if min(sides[0], sides[2]) < 0.7 * max(sides[0], sides[2]) or min(sides[1], sides[3]) < 0.7 * max(sides[1], sides[3]):
+                continue
             a, b = (sides[0] + sides[2]) / 2, (sides[1] + sides[3]) / 2
             ratio = max(a, b) / max(min(a, b), 1e-6)
             if abs(ratio - expected_ratio) / expected_ratio > ratio_tolerance:
                 continue
             best, best_area = c, area
-    return best
+    return None if best is None else refine_corners(image, best)
 
 
 def detect_a4(image: np.ndarray, min_area_ratio: float = 0.05) -> np.ndarray | None:

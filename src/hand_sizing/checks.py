@@ -7,9 +7,9 @@ from .measure import measure_hand
 
 # The limits come from 219 good hand photos (110 adults, zenodo.org/records/17487):
 # measuring a mirrored or upside-down copy never moved a result by more than 6%,
-# and knuckle width / hand length stayed between 0.33 and 0.40.
+# and knuckle width / hand length stayed between 0.31 and 0.39.
 MAX_CHANGE = 0.10
-WIDTH_TO_LENGTH = (0.30, 0.44)
+WIDTH_TO_LENGTH = (0.29, 0.42)
 MAX_OUTSIDE = 0.03  # part of the photo's width/height
 
 UNSTABLE = "the hand points aren't stable, the tool may be looking at the wrong thing"

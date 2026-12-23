@@ -2,7 +2,7 @@ import cv2
 import numpy as np
 import pytest
 
-from hand_sizing.a4 import detect_a4, image_to_mm_transform, parse_reference, pixels_to_mm
+from hand_sizing.a4 import detect_a4, detect_reference, image_to_mm_transform, order_corners, parse_reference, pixels_to_mm
 
 
 def synthetic_photo(angle_deg: float = 0.0, landscape: bool = False) -> np.ndarray:
@@ -44,6 +44,29 @@ def test_card_reference_measures_other_points(angle):
     transform = image_to_mm_transform(corners, parse_reference("card"))
     mm = pixels_to_mm(np.array([a, b]), transform)
     assert np.linalg.norm(mm[1] - mm[0]) == pytest.approx(150, rel=0.03)
+
+
+@pytest.mark.parametrize("angle", [0, 30, 45, 70])
+def test_rounded_card_gives_the_true_corners(angle):
+    # a real card has 3.18 mm round corners, drawn at 3 px/mm
+    r, w, h = 3.18 * 3, 85.6 * 3, 53.98 * 3
+    turn = cv2.getRotationMatrix2D((0, 0), angle, 1)[:, :2]
+    corners = np.array([[-w, -h], [w, -h], [w, h], [-w, h]]) / 2
+    outline = []
+    for i, (x, y) in enumerate(corners):
+        for a in np.radians(np.linspace(180, 270, 10) + 90 * i):
+            outline.append([x - np.sign(x) * r + r * np.cos(a), y - np.sign(y) * r + r * np.sin(a)])
+    img = np.full((800, 800, 3), 200, np.uint8)
+    cv2.fillPoly(img, [np.int32(np.array(outline) @ turn.T + 400)], (110, 50, 110), cv2.LINE_AA)
+
+    found = detect_reference(img, parse_reference("card"), min_area_ratio=0.003)
+    for corner in corners @ turn.T + 400:
+        assert np.linalg.norm(found - corner, axis=1).min() < 2.5  # the rough corners were 7 px off
+
+
+def test_order_corners_never_repeats_one():
+    diamond = np.array([[100, 0], [200, 100], [100, 200], [0, 100]])
+    assert len(np.unique(order_corners(diamond), axis=0)) == 4
 
 
 def test_parse_reference():
