@@ -79,3 +79,29 @@ def test_parse_reference():
 def test_no_sheet_returns_none():
     img = np.full((800, 800, 3), 60, np.uint8)
     assert detect_a4(img) is None
+
+
+def id_card_photo():
+    # a purple ID card with a white band and a portrait, 3 px/mm, near a 180 mm hand
+    img = np.full((900, 1200, 3), (150, 170, 190), np.uint8)
+    card = np.full((162, 257, 3), (110, 50, 110), np.uint8)
+    card[:36] = (235, 230, 235)
+    card[48:138, 174:240] = (90, 120, 160)
+    img[600:762, 100:357] = card
+    hand = np.zeros((21, 2), np.float32) + (800, 400)
+    hand[0], hand[12] = (800, 700), (800, 160)
+    return img, hand
+
+
+def test_photo_printed_on_the_card_is_not_the_card():
+    img, hand = id_card_photo()
+    found = detect_reference(img, parse_reference("card"), 0.003, hand)
+    assert found is not None
+    assert np.abs(found - [[100, 600], [357, 600], [357, 762], [100, 762]]).max() < 2.5
+
+
+def test_card_of_impossible_size_is_ignored():
+    # the same card, but the hand would have to be half a metre long
+    img, hand = id_card_photo()
+    hand[0], hand[12] = (800, 890), (800, -700)
+    assert detect_reference(img, parse_reference("card"), 0.003, hand) is None

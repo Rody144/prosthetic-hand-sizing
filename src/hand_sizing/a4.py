@@ -5,8 +5,15 @@
 import cv2
 import numpy as np
 
+from .rectangles import edge_support, find_rectangles, long_to_short, order_corners, side_lengths
+
 A4_WIDTH_MM = 210.0
 A4_HEIGHT_MM = 297.0
+
+WORK_SIZE = 1000  # px, big enough to find the card, small enough to be quick
+FIT_BEST = 15
+MIN_SCORE = 0.8  # below this it is safer to say "not found"
+HAND_LENGTH_MM = (85, 220)  # wrist to last finger point, small child to big adult
 
 # short side, long side in mm
 REFERENCES = {
@@ -27,63 +34,6 @@ def parse_reference(text: str) -> tuple[float, float]:
     if a <= 0 or b <= 0:
         raise ValueError("reference size must be positive")
     return min(a, b), max(a, b)
-
-
-def order_corners(pts: np.ndarray) -> np.ndarray:
-    # TL, TR, BR, BL
-    pts = pts.reshape(4, 2).astype(np.float32)
-    # go around the centre, so a card turned 45 degrees can't use a corner twice
-    x, y = (pts - pts.mean(axis=0)).T
-    pts = pts[np.argsort(np.arctan2(y, x))]
-    return np.roll(pts, -int(np.argmin(pts.sum(axis=1))), axis=0)
-
-
-def _candidate_masks(image: np.ndarray) -> list[np.ndarray]:
-    # the reference can be brighter than the table (white paper), darker,
-    # or just more colourful (a printed card), so try all three
-    gray = cv2.GaussianBlur(cv2.cvtColor(image, cv2.COLOR_BGR2GRAY), (5, 5), 0)
-    sat = cv2.GaussianBlur(cv2.cvtColor(image, cv2.COLOR_BGR2HSV)[:, :, 1], (5, 5), 0)
-    _, bright = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
-    _, dark = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
-    _, colour = cv2.threshold(sat, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
-    kernel = np.ones((7, 7), np.uint8)
-    return [
-        cv2.morphologyEx(cv2.morphologyEx(m, cv2.MORPH_OPEN, kernel), cv2.MORPH_CLOSE, kernel)
-        for m in (bright, colour, dark)
-    ]
-
-
-def _four_corners(contour: np.ndarray) -> np.ndarray | None:
-    # printed text or a worn edge can dent the outline, so simplify the
-    # convex hull a bit more each time until it becomes a quadrilateral
-    hull = cv2.convexHull(contour)
-    perimeter = cv2.arcLength(hull, True)
-    for eps in (0.02, 0.03, 0.04, 0.05):
-        approx = cv2.approxPolyDP(hull, eps * perimeter, True)
-        if len(approx) == 4:
-            # the shape should actually fill its quadrilateral (a hand won't)
-            if cv2.contourArea(contour) / max(cv2.contourArea(approx), 1e-6) > 0.85:
-                return approx
-            return None
-    return None
-
-
-def refine_corners(image: np.ndarray, corners: np.ndarray) -> np.ndarray:
-    # a pattern on the table can pull the rough outline off the card,
-    # so repeat until the corners stop moving
-    size = np.mean([np.linalg.norm(corners[i] - corners[(i + 1) % 4]) for i in range(4)])
-    lab = cv2.GaussianBlur(cv2.cvtColor(image, cv2.COLOR_BGR2LAB), (3, 3), 0).astype(np.float32)
-    now = corners
-    for reach in (0.1, 0.1, 0.06, 0.06):
-        new = _fit_sides(lab, now, reach * size)
-        # a big jump means it locked onto something else
-        if new is None or np.linalg.norm(new - corners, axis=1).max() > 0.3 * size:
-            return corners
-        moved = np.linalg.norm(new - now, axis=1).max()
-        now = new
-        if moved < 0.5:
-            break
-    return now
 
 
 def _fit_sides(lab: np.ndarray, corners: np.ndarray, reach: float) -> np.ndarray | None:
@@ -127,44 +77,68 @@ def _fit_sides(lab: np.ndarray, corners: np.ndarray, reach: float) -> np.ndarray
     return np.array(refined, dtype=np.float32)
 
 
+def _smooth_lab(image: np.ndarray) -> np.ndarray:
+    return cv2.GaussianBlur(cv2.cvtColor(image, cv2.COLOR_BGR2LAB), (3, 3), 0)
+
+
 def detect_reference(
     image: np.ndarray,
     size_mm: tuple[float, float] = REFERENCES["a4"],
     min_area_ratio: float = 0.05,
-    ratio_tolerance: float = 0.25,
+    hand_px: np.ndarray | None = None,
 ) -> np.ndarray | None:
-    # biggest 4-sided shape, not touching the photo edges, with roughly the
-    # right long/short ratio (A4 = 1.41, card = 1.59)
-    h, w = image.shape[:2]
-    margin = 3
-    min_area = min_area_ratio * h * w
+    # The rectangle with the clearest edges and the right shape (A4 = 1.41,
+    # card = 1.59). When the hand is known it also has to be the right size next
+    # to it, so the photo printed on an ID card can't pass for the whole card.
+    f = min(1.0, WORK_SIZE / max(image.shape[:2]))
+    small = cv2.resize(image, None, fx=f, fy=f, interpolation=cv2.INTER_AREA) if f < 1 else image
+    lab = _smooth_lab(small)
+    lab_float = lab.astype(np.float32)
     short, long = sorted(size_mm)
-    expected_ratio = long / short
+    ratio = long / short
 
-    best, best_area = None, 0.0
-    for mask in _candidate_masks(image):
-        contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
-        for contour in contours:
-            area = cv2.contourArea(contour)
-            if area < min_area or area <= best_area or area > 0.9 * h * w:
-                continue
-            approx = _four_corners(contour)
-            if approx is None:
-                continue
-            xs, ys = approx[:, 0, 0], approx[:, 0, 1]
-            if xs.min() < margin or ys.min() < margin or xs.max() > w - 1 - margin or ys.max() > h - 1 - margin:
-                continue
-            c = order_corners(approx)
-            sides = [np.linalg.norm(c[i] - c[(i + 1) % 4]) for i in range(4)]
-            # opposite sides stay close in length unless the phone is very tilted
-            if min(sides[0], sides[2]) < 0.7 * max(sides[0], sides[2]) or min(sides[1], sides[3]) < 0.7 * max(sides[1], sides[3]):
-                continue
-            a, b = (sides[0] + sides[2]) / 2, (sides[1] + sides[3]) / 2
-            ratio = max(a, b) / max(min(a, b), 1e-6)
-            if abs(ratio - expected_ratio) / expected_ratio > ratio_tolerance:
-                continue
-            best, best_area = c, area
-    return None if best is None else refine_corners(image, best)
+    shortest, longest = np.sqrt(min_area_ratio * lab.shape[0] * lab.shape[1] * ratio), float(max(lab.shape))
+    hand_outline = None
+    if hand_px is not None:
+        hand_length = np.linalg.norm(hand_px[12] - hand_px[0]) * f
+        shortest, longest = (long * hand_length / mm for mm in reversed(HAND_LENGTH_MM))
+        if long < 100:  # a hand may lie on a sheet of paper, but not on a card
+            hand_outline = cv2.convexHull(hand_px.astype(np.float32) * f)
+
+    def score(corners: np.ndarray) -> float:
+        sides = edge_support(lab_float, corners)
+        off = abs(np.log(long_to_short(corners) / ratio))
+        return float((sides.min() + sides.mean()) / 2 - 1.5 * max(0.0, off - 0.03))
+
+    found = find_rectangles(lab, ratio, shortest, longest)
+    if hand_outline is not None:
+        found = [c for c in found if cv2.intersectConvexConvex(c, hand_outline)[0] < 0.05 * cv2.contourArea(c)]
+    # fitting the sides is the slow part, so only for the most promising ones
+    found = sorted(((score(c), c) for c in found), key=lambda f: -f[0])[:FIT_BEST]
+
+    good = []
+    for before, corners in found:
+        size = side_lengths(corners).mean()
+        fitted = _fit_sides(lab_float, corners, 0.04 * size)
+        if fitted is not None and score(fitted) >= before:
+            before, corners = score(fitted), fitted
+        if before >= MIN_SCORE:
+            good.append((before, cv2.contourArea(corners), corners))
+    if not good:
+        return None
+
+    # nearly as good: the outer one, a card can have a frame printed on it
+    best = max(g[0] for g in good)
+    corners = max((g for g in good if g[0] > best - 0.05), key=lambda g: g[1])[2] / f
+
+    # last bit on the full photo, only a small move so it can't slip onto the print
+    full = _smooth_lab(image).astype(np.float32)
+    for reach in (0.02, 0.015):
+        fitted = _fit_sides(full, corners, reach * side_lengths(corners).mean())
+        if fitted is None:
+            break
+        corners = fitted
+    return corners.astype(np.float32)
 
 
 def detect_a4(image: np.ndarray, min_area_ratio: float = 0.05) -> np.ndarray | None:

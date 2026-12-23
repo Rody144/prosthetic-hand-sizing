@@ -31,13 +31,14 @@ def measure_photo(image: np.ndarray, ref_size: tuple[float, float], design_width
     # a card is small in the photo, so accept smaller shapes for it
     min_area = 0.05 if ref_size[1] >= 200 else 0.003
 
-    corners = detect_reference(image, ref_size, min_area_ratio=min_area)
-    if corners is None:
-        raise MeasureError("reference not found")
-
     hand = detect_hand(image)
     if hand is None:
         raise MeasureError("no hand found")
+
+    # the hand tells how big the card should look
+    corners = detect_reference(image, ref_size, min_area, hand.landmarks_px)
+    if corners is None:
+        raise MeasureError("reference not found")
 
     transform = image_to_mm_transform(corners, ref_size)
     points_mm = pixels_to_mm(hand.landmarks_px, transform)

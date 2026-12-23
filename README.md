@@ -19,7 +19,7 @@ The idea: a parent takes one photo of the child's hand next to any standard card
 
 ## How it works
 
-1. **Find the reference object.** A bank/ID card is 85.6 × 54 mm everywhere in the world (ISO ID-1), and A4 paper also works. The tool finds its four corners, whether the card is brighter, darker or more colourful than the table. Cards have rounded corners, so it fits a line to each side and takes the points where the lines cross.
+1. **Find the reference object.** A bank/ID card is 85.6 × 54 mm everywhere in the world (ISO ID-1), and A4 paper also works. The tool looks for four straight sides with the right shape, and uses the hand to know how big the card should look. Cards have rounded corners, so it fits a line to each side and takes the points where the lines cross.
 2. **Convert pixels to millimetres.** A homography maps the card's corners to their real size, so any point on the table can be measured in mm, even if the phone was a bit tilted.
 3. **Find the hand.** MediaPipe Hands gives 21 landmarks (wrist, knuckles, finger joints, fingertips).
 4. **Measure.**
@@ -63,14 +63,20 @@ I ran the tool on a public set of hand photos from the Universities of Kent, Sou
 
 ## Test on drawn cards
 
-The photos above don't have a card, so I drew 240 cards with rounded corners on real table photos, turned and tilted, where I know the exact size. Then I measured a line next to each card.
+The photos above don't have a card, so I drew cards with rounded corners on them and on table backgrounds, turned and tilted, where I know the exact size. Some are plain, some have a chip and numbers, and some look like an ID card with a portrait and a white band. Then I measured a line next to each card.
 
-| | Average error | 95% of cards under |
-|---|---|---|
-| Before (rough corners) | 5.3% | 21% |
-| **Now (lines fitted to the sides)** | **0.8%** | **1%** |
+The old version looked for one clean shape, and that broke on printed cards: it often took the portrait for the whole card, so the hand came out more than twice too big. These are the results on 269 new pictures that I didn't use while fixing it:
 
-It didn't find the card in 21 of the 240. In 3 cases it was still off by more than 5%, and it can pick something else on the table. So check that the green outline sits on the card.
+| | Right (within 3%) | Wrong (over 10% off) | Not found |
+|---|---|---|---|
+| Tables, before | 96 of 180 | 29 | 53 |
+| **Tables, now** | **171 of 180** | **0** | **7** |
+| Busy background with rulers and mirrors, before | 0 of 89 | 27 | 61 |
+| **Busy background, now** | **82 of 89** | **0** | **2** |
+
+The rest were 3 to 10% off. In 90 photos with no card at all, it still "found" one in 1. A4 paper was found in 100 of 100 drawn pictures (91 before).
+
+These are drawings, not photos of real cards, so check that the green outline sits on the card.
 
 ## When not to trust a result
 
@@ -96,16 +102,16 @@ The hand belongs to a 13-year-old volunteer (with parental consent). I compared 
 
 | Photo | Hand length | Knuckle width (joint centres) | Palm width (skin) |
 |---|---|---|---|
-| 1 | 173.5 mm | 59.3 mm | 81.8 mm |
-| 2 | 188.9 mm | 64.6 mm | 89.1 mm |
-| 3 | 178.1 mm | 59.4 mm | 82.0 mm |
+| 1 | 173.9 mm | 59.5 mm | 82.1 mm |
+| 2 | 188.5 mm | 64.5 mm | 89.1 mm |
+| 3 | 179.6 mm | 60.3 mm | 83.2 mm |
 | **Ruler** | **165 mm** | – | **85 mm** |
 
 What I learned:
 
-- **An early match was luck.** The first version gave 165.9 mm here, almost the same as the ruler. It had two mistakes that cancelled out: the fingertip was too short and the card corners were off. With both fixed, photos 1 and 3 average 175.8 mm, about 7% more than the ruler. I don't know yet how much of that is the tool and how much is where I put the ruler on the wrist. The back of the hand is also closer to the camera than the card, which makes it look a bit bigger. I need to measure again.
+- **An early match was luck.** The first version gave 165.9 mm here, almost the same as the ruler. It had two mistakes that cancelled out: the fingertip was too short and the card corners were off. With both fixed, photos 1 and 3 average 176.8 mm, about 7% more than the ruler. I don't know yet how much of that is the tool and how much is where I put the ruler on the wrist. The back of the hand is also closer to the camera than the card, which makes it look a bit bigger. I need to measure again.
 - **Photo 2 shows why the reference matters.** The card I used has a printed sticker that doesn't reach its edges. In photo 2 the tool found the sticker instead of the card, so it thought the card was smaller and the hand came out too big. A plain bank card avoids this.
-- **Width needed a correction.** MediaPipe gives the *centre* of each knuckle, about 25 mm narrower than the skin-to-skin width a ruler measures. I first looked for the skin edge by colour, which came out about 11% short here. With the 1.38 factor, photos 1 and 3 average 81.9 mm against 85 mm, about 4% short.
+- **Width needed a correction.** MediaPipe gives the *centre* of each knuckle, about 25 mm narrower than the skin-to-skin width a ruler measures. I first looked for the skin edge by colour, which came out about 11% short here. With the 1.38 factor, photos 1 and 3 average 82.7 mm against 85 mm, about 3% short.
 
 | Photo 1 | Photo 2 (sticker problem) | Photo 3 |
 |---|---|---|
@@ -141,6 +147,7 @@ Run the tests with `pytest`.
 
 - Tested on 110 adults, but only one child. Children's proportions may differ, so it needs more young hands before anyone relies on it.
 - Hand length was about 7% longer than the ruler on the one child I tested, and I haven't explained that yet.
+- Finding the card was tested mostly on drawn cards. It needs more photos of real ones.
 - If something covers the fingertips, the length can be wrong and the tool usually won't notice.
 - The hand has thickness, so it sits slightly above the table plane the card defines (it can look a few percent bigger in a close photo).
 - Only the Phoenix size is built in. For other designs you need to know the width they fit at 100%.
