@@ -75,6 +75,7 @@ def main(argv: list[str] | None = None) -> int:
                 "knuckle_width_mm": round(r.knuckle_width_mm, 1),
                 "palm_width_mm": round(r.palm_width_mm, 1),
                 "scale_percent": round(r.scale_percent, 1) if r.scale_percent is not None else "",
+                "warning": "; ".join(r.problems),
             },
         )
 
@@ -83,6 +84,8 @@ def main(argv: list[str] | None = None) -> int:
         if r.scale_percent is not None:
             summary += f", print at {r.scale_percent:.0f}%"
         print(summary)
+        if r.problems:
+            print(f"  WARNING: {'; '.join(r.problems)}. Retake the photo.")
 
     return 1 if failed else 0
 

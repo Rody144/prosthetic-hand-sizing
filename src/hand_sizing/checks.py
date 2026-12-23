@@ -1,0 +1,67 @@
+# signs that a measurement can't be trusted (the photo should be retaken)
+
+import numpy as np
+
+from .hand import detect_hand
+from .measure import measure_hand
+
+# The limits come from 219 good hand photos (110 adults, zenodo.org/records/17487):
+# measuring a mirrored or upside-down copy never moved a result by more than 6%,
+# and knuckle width / hand length stayed between 0.33 and 0.40.
+MAX_CHANGE = 0.10
+WIDTH_TO_LENGTH = (0.30, 0.44)
+MAX_OUTSIDE = 0.03  # part of the photo's width/height
+
+UNSTABLE = "the hand points aren't stable, the tool may be looking at the wrong thing"
+ODD_SHAPE = "the hand's proportions look wrong"
+CUT_OFF = "part of the hand is outside the photo"
+
+
+def points_agree(a: np.ndarray, b: np.ndarray) -> bool:
+    # same length, same width, and in the same place
+    m, n = measure_hand(a), measure_hand(b)
+    same_length = abs(n.hand_length_mm / m.hand_length_mm - 1) <= MAX_CHANGE
+    same_width = abs(n.knuckle_width_mm / m.knuckle_width_mm - 1) <= MAX_CHANGE
+    moved = np.linalg.norm(np.mean(a, axis=0) - np.mean(b, axis=0))
+    return bool(same_length and same_width and moved <= MAX_CHANGE * m.hand_length_mm)
+
+
+def is_cut_off(points_px: np.ndarray, width: int, height: int) -> bool:
+    # MediaPipe guesses the points it can't see, so they land outside the photo
+    p = np.asarray(points_px) / [width, height]
+    return bool(p.min() < -MAX_OUTSIDE or p.max() > 1 + MAX_OUTSIDE)
+
+
+def has_odd_shape(points_mm: np.ndarray) -> bool:
+    m = measure_hand(points_mm)
+    low, high = WIDTH_TO_LENGTH
+    return not low <= m.knuckle_width_mm / m.hand_length_mm <= high
+
+
+def is_stable(image: np.ndarray, points_px: np.ndarray) -> bool:
+    # find the hand again in a mirrored and an upside-down copy
+    h, w = image.shape[:2]
+    for flip_y in (False, True):
+        copy = image[::-1, ::-1] if flip_y else image[:, ::-1]
+        again = detect_hand(np.ascontiguousarray(copy))
+        if again is None:
+            return False
+        p = again.landmarks_px.copy()
+        p[:, 0] = w - 1 - p[:, 0]
+        if flip_y:
+            p[:, 1] = h - 1 - p[:, 1]
+        if not points_agree(points_px, p):
+            return False
+    return True
+
+
+def find_problems(image: np.ndarray, points_px: np.ndarray, points_mm: np.ndarray) -> list[str]:
+    h, w = image.shape[:2]
+    problems = []
+    if is_cut_off(points_px, w, h):
+        problems.append(CUT_OFF)
+    if has_odd_shape(points_mm):
+        problems.append(ODD_SHAPE)
+    if not is_stable(image, points_px):
+        problems.append(UNSTABLE)
+    return problems

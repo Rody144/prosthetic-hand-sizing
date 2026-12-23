@@ -28,6 +28,7 @@ def annotate(
     scale_pct: float | None,
     palm_line_px: tuple[np.ndarray, np.ndarray],
     palm_width_mm: float,
+    problems: list[str],
 ) -> np.ndarray:
     out = image.copy()
     thick = max(2, image.shape[1] // 500)
@@ -67,6 +68,10 @@ def annotate(
         cv2.putText(out, text, (20, y), cv2.FONT_HERSHEY_SIMPLEX, font, (0, 0, 0), thick * 3)
         cv2.putText(out, text, (20, y), cv2.FONT_HERSHEY_SIMPLEX, font, (255, 255, 255), thick)
         y += int(45 * font)
+    if problems:
+        text = "CHECK THIS RESULT - retake the photo"
+        cv2.putText(out, text, (20, y), cv2.FONT_HERSHEY_SIMPLEX, font, (255, 255, 255), thick * 3)
+        cv2.putText(out, text, (20, y), cv2.FONT_HERSHEY_SIMPLEX, font, (0, 0, 255), thick)
     return out
 
 

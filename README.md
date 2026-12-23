@@ -43,8 +43,26 @@ I ran the tool on a public set of hand photos from the Universities of Kent, Sou
 
 - **Width:** to check that 1.38 isn't just fitted to these people, I set the factor on half of them and tested on the other half, 200 times. The average error stayed at 3.0%, and 91% of the photos were within 5%.
 - **Length reads short.** The fingertip point sits on the nail, not at the very end of the finger, and the wrist point differs from the one the researchers used. I haven't corrected this yet, because the same correction makes the hand below too long.
-- **One photo failed badly** (length 30% short) and the tool gave no warning.
+- **One photo failed badly** (length 30% short): the tool measured the hand's reflection in a mirror. It now warns about this, see below.
 - **What this doesn't test:** finding the card (there isn't one in these photos), children's hands, and palm-up photos (these show the back of the hand).
+
+## When not to trust a result
+
+The tool now says "retake the photo" when:
+
+- it finds the hand again in a mirrored and an upside-down copy, and the results differ by more than 10%
+- the width doesn't fit the length of a normal hand
+- part of the hand is outside the photo
+
+| Checked on | Warned |
+|---|---|
+| The 223 photos where it found the right hand | 0 (no false alarms) |
+| The photo where it measured the reflection | 1 of 1 |
+| 5 tilted copies where it made the same mistake | 5 of 5 |
+| 111 photos I cropped so the fingertips were missing | 111 of 111 |
+| 21 wrong results from photos where I covered the fingertips | **only 3 of 21** |
+
+So no warning doesn't mean the result is right. All the fingers have to be visible, and it's worth looking at the lines drawn on the photo.
 
 ## Test with a card and a ruler
 
@@ -95,13 +113,14 @@ Run the tests with `pytest`.
 
 - Tested on 110 adults, but only one child. Children's proportions may differ, so it needs more young hands before anyone relies on it.
 - Hand length reads about 6% short on average.
+- If something covers the fingertips, the length can be wrong and the tool usually won't notice.
 - The hand has thickness, so it sits slightly above the table plane the card defines (a small error).
 - The design width for 100% scale depends on the specific e-NABLE model.
 
 ## Next steps
 
 - Fix the hand length (fingertip and wrist points).
-- Warn when the hand points look wrong.
+- Notice when something covers the fingertips.
 - Add wrist and forearm measurements for wrist-powered devices.
 - Test on children's hands, with a card in the photo.
 

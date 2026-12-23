@@ -60,7 +60,10 @@ def run(photo, ref_name, design_width):
     ]
     if r.scale_percent is not None:
         rows.append(f"| Suggested print scale | **{r.scale_percent:.0f}%** |")
-    table = "| | |\n|---|---|\n" + "\n".join(rows)
+    warning = ""
+    if r.problems:
+        warning = f"### ⚠️ Don't use this result\nRetake the photo: {'; '.join(r.problems)}.\n\n"
+    table = warning + "| | |\n|---|---|\n" + "\n".join(rows)
     if width is None:
         table += "\n\nEnter the design's 100% palm width to get a suggested print scale."
     table += "\n\n*Checked on 220 photos of 110 adult hands: palm width is off by about 3% on average, and length reads about 6% short. Not tested on children beyond one volunteer. It's a prototype, not a medical device.*"

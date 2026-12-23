@@ -6,6 +6,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from .a4 import detect_reference, image_to_mm_transform, pixels_to_mm
+from .checks import find_problems
 from .hand import detect_hand
 from .measure import measure_hand, palm_line, scaling_percent
 from .report import annotate
@@ -22,6 +23,7 @@ class PhotoResult:
     knuckle_width_mm: float
     palm_width_mm: float
     scale_percent: float | None
+    problems: list[str]  # why this result may be wrong (empty = looks fine)
     annotated: np.ndarray  # BGR image
 
 
@@ -47,11 +49,14 @@ def measure_photo(image: np.ndarray, ref_size: tuple[float, float], design_width
     # scale from the skin width (that's what the device has to fit)
     scale = scaling_percent(palm_mm, design_width) if design_width else None
 
+    problems = find_problems(image, hand.landmarks_px, points_mm)
+
     return PhotoResult(
         handedness=hand.handedness,
         hand_length_mm=m.hand_length_mm,
         knuckle_width_mm=m.knuckle_width_mm,
         palm_width_mm=palm_mm,
         scale_percent=scale,
-        annotated=annotate(image, corners, hand, m, scale, palm_line(hand.landmarks_px), palm_mm),
+        problems=problems,
+        annotated=annotate(image, corners, hand, m, scale, palm_line(hand.landmarks_px), palm_mm, problems),
     )
