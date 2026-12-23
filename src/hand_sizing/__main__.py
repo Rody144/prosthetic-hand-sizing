@@ -7,7 +7,7 @@ from pathlib import Path
 import cv2
 
 from .a4 import parse_reference
-from .designs import PHOENIX, scale_for
+from .designs import DESIGNS, scale_for
 from .pipeline import MeasureError, measure_photo
 from .report import append_csv
 
@@ -25,7 +25,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument(
         "--design",
-        choices=["phoenix"],
+        choices=list(DESIGNS),
         help="suggest the print scale for a known design (measure the unaffected hand)",
     )
     parser.add_argument(
@@ -73,9 +73,10 @@ def main(argv: list[str] | None = None) -> int:
             continue
 
         scale = r.scale_percent
-        phoenix = scale_for(PHOENIX, r.palm_width_mm, r.hand_length_mm) if args.design and not r.problems else None
-        if phoenix:
-            scale = phoenix.percent
+        design = DESIGNS.get(args.design)
+        fit = scale_for(design, r.palm_width_mm, r.hand_length_mm) if design and not r.problems else None
+        if fit:
+            scale = fit.percent
 
         args.out.mkdir(parents=True, exist_ok=True)
         cv2.imwrite(str(args.out / f"{path.stem}_annotated.jpg"), r.annotated)
@@ -97,8 +98,9 @@ def main(argv: list[str] | None = None) -> int:
         if scale is not None:
             summary += f", print at {scale:.0f}%"
         print(summary)
-        if phoenix:
-            print(f"  {PHOENIX.name}: {phoenix.by_width:.0f}% by width, {phoenix.by_length:.0f}% by length. Files: {PHOENIX.url}")
+        if fit:
+            print(f"  {design.name}: {fit.by_width:.0f}% by width, {fit.by_length:.0f}% by length. Files: {design.url}")
+            print(f"  space inside for the palm: about {design.inside_mm * fit.percent / 100:.0f} mm, padding included")
         if r.problems:
             print(f"  WARNING: {'; '.join(r.problems)}. Retake the photo.")
 

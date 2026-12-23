@@ -6,7 +6,7 @@ import gradio as gr
 import numpy as np
 
 from hand_sizing.a4 import REFERENCES
-from hand_sizing.designs import PHOENIX, scale_for
+from hand_sizing.designs import DESIGNS, scale_for
 from hand_sizing.pipeline import MeasureError, measure_photo
 from texts import SIZING_RANGE, TEXTS
 
@@ -38,7 +38,8 @@ def ref_choices(lang):
 
 
 def design_choices(lang):
-    return [(TEXTS[lang]["phoenix"], "phoenix"), (TEXTS[lang]["other_design"], "other")]
+    t = TEXTS[lang]
+    return [(t["designs"][d], d) for d in DESIGNS] + [(t["other_design"], "other")]
 
 
 def run(photo, ref, design="phoenix", design_width=None, lang="en"):
@@ -74,16 +75,18 @@ def run(photo, ref, design="phoenix", design_width=None, lang="en"):
         # no print size from a measurement that looks wrong
         reasons = "\n".join(f"- {t['problems'].get(p, p)}" for p in r.problems)
         parts = [f"### ⚠️ {t['dont_use']}\n{t['retake']}\n{reasons}", table]
-    elif design == "phoenix":
-        s = scale_for(PHOENIX, r.palm_width_mm, r.hand_length_mm)
+    elif design in DESIGNS:
+        s = scale_for(DESIGNS[design], r.palm_width_mm, r.hand_length_mm)
         parts = ["## " + t["scale"].format(percent=s.percent)]
         if s.far_apart:
             parts.append(t["far_apart"])
-        fits = SIZING_RANGE[0] <= s.percent <= SIZING_RANGE[1]
-        steps = t["print_it"].format(percent=s.percent) if fits else t["out_of_range"]
-        parts += [steps, t["before"], table]
+        # only the UnLimbited one has a page that makes the files, in a few sizes
+        fits = design != "phoenix" or SIZING_RANGE[0] <= s.percent <= SIZING_RANGE[1]
+        steps = t["print_it"][design].format(percent=s.percent) if fits else t["out_of_range"]
+        inside = DESIGNS[design].inside_mm * s.percent / 100
+        parts += [steps, t["before"].format(inside=inside), table]
         details.insert(0, t["why"].format(width=s.by_width, length=s.by_length))
-        details.append(t["credit"])
+        details.append(t["credit"][design])
     elif width:
         parts = ["## " + t["scale"].format(percent=r.scale_percent), table]
     else:

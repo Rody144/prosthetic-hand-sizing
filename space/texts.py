@@ -1,11 +1,11 @@
 # everything the demo says, in both languages
 
 from hand_sizing.checks import CUT_OFF, ODD_SHAPE, UNSTABLE, UNSURE_CARD
-from hand_sizing.designs import PHOENIX
+from hand_sizing.designs import PHOENIX, PHOENIX_V3
 
 REPO = "https://github.com/Rody144/prosthetic-hand-sizing"
 
-# the page that makes the scaled Phoenix files, and the sizes it can make (%)
+# the page that makes the scaled UnLimbited Phoenix files, and the sizes it can make (%)
 SIZING_PAGE = PHOENIX.url + "/customizer"
 SIZING_RANGE = (100, 160)
 
@@ -25,7 +25,10 @@ TEXTS = {
         "card": "Bank / ID card (85.6 × 54 mm)",
         "a4": "A4 paper (297 × 210 mm)",
         "what_design": "Which prosthetic hand will you print?",
-        "phoenix": "Phoenix hand (free design)",
+        "designs": {
+            "phoenix": "UnLimbited Phoenix: a website makes the files in your size",
+            "phoenix-v3": "Phoenix v3: you change the size in the printing program",
+        },
         "other_design": "Another design",
         "design": "Hand width that design is made for, in mm",
         "measure": "Measure",
@@ -52,25 +55,34 @@ TEXTS = {
         "palm": "Palm width",
         "scale": "Print the hand at {percent:.0f}%",
         "need_width": "To get a print size, enter the hand width your design is made for.",
-        "print_it": (
-            f"1. Open the [design page]({SIZING_PAGE}) and sign in first (a free account is needed to download).\n"
+        "print_it": {
+            "phoenix": f"1. Open the [design page]({SIZING_PAGE}) and sign in first (a free account is needed to download).\n"
             "2. Choose left or right: the side of the hand that **needs** the prosthetic, not the one in the photo.\n"
-            "3. Set **Printing Scale** to **{percent}**, then download the files."
-        ),
+            "3. Set **Printing Scale** to **{percent}**, then download the files.",
+            "phoenix-v3": f"1. Open the [design page]({PHOENIX_V3.url}) and download the files (sign in if it asks, it's free).\n"
+            "2. Choose left or right: the side of the hand that **needs** the prosthetic, not the one in the photo.\n"
+            "3. In the printing program (the slicer), set the scale of **every part** to **{percent}%** in all directions, "
+            "so the parts still fit together.",
+        },
         "out_of_range": (
             f"The [design page]({SIZING_PAGE}) only makes sizes from {SIZING_RANGE[0]}% to {SIZING_RANGE[1]}%, "
-            "so someone experienced will need to resize the files for this hand."
+            "so this hand needs Phoenix v3 instead, resized by someone experienced."
         ),
         "before": (
             "**Before you print**\n"
             "- Ask someone who has made these hands to check the size.\n"
+            "- Measure the widest part of the palm that will go **inside** the prosthetic. The space there will be about "
+            "**{inside:.0f} mm** at its narrowest, and the padding needs some of it. If the palm doesn't fit, print a bigger size.\n"
             "- This design only works if the wrist can bend and there is enough palm to push with."
         ),
         "why": (
             "The palm width needs {width:.0f}% and the hand length needs {length:.0f}%. "
             "We go by the width and round up, because a hand that is too narrow can't be worn."
         ),
-        "credit": f"The design is by {PHOENIX.credit}. It's free to use, but not for selling.",
+        "credit": {
+            "phoenix": f"The design is by {PHOENIX.credit}. It's free to use, but not for selling.",
+            "phoenix-v3": f"The design is by {PHOENIX_V3.credit}. It's free to use if you credit them.",
+        },
         "far_apart": "⚠️ The hand's width and length point to different sizes, so have this one checked carefully.",
         "dont_use": "Don't use this result",
         "retake": "Retake the photo:",
@@ -103,7 +115,10 @@ TEXTS = {
         "card": "بطاقة بنكية أو بطاقة هوية (85.6 × 54 مم)",
         "a4": "ورقة A4 (297 × 210 مم)",
         "what_design": "أي يد صناعية ستطبع؟",
-        "phoenix": "يد Phoenix (تصميم مجاني)",
+        "designs": {
+            "phoenix": "يد UnLimbited Phoenix: موقع يجهّز لك الملفات بالمقاس",
+            "phoenix-v3": "يد Phoenix v3: تغيّر المقاس بنفسك في برنامج الطباعة",
+        },
         "other_design": "تصميم آخر",
         "design": "عرض اليد التي صُمّم لها، بالمليمتر",
         "measure": "ابدأ القياس",
@@ -130,25 +145,34 @@ TEXTS = {
         "palm": "عرض الكف",
         "scale": "اطبع اليد بحجم {percent:.0f}%",
         "need_width": "لمعرفة مقاس الطباعة، اكتب عرض اليد التي صُمّم لها التصميم.",
-        "print_it": (
-            f"1. افتح [صفحة التصميم]({SIZING_PAGE})، وسجّل الدخول أولًا (التحميل يحتاج حسابًا مجانيًا).\n"
+        "print_it": {
+            "phoenix": f"1. افتح [صفحة التصميم]({SIZING_PAGE})، وسجّل الدخول أولًا (التحميل يحتاج حسابًا مجانيًا).\n"
             "2. اختر اليمنى أو اليسرى: جهة اليد التي **تحتاج** الطرف الصناعي، وليست اليد التي في الصورة.\n"
-            "3. اضبط <bdi>**Printing Scale**</bdi> على **{percent}**، ثم حمّل الملفات."
-        ),
+            "3. اضبط <bdi>**Printing Scale**</bdi> على **{percent}**، ثم حمّل الملفات.",
+            "phoenix-v3": f"1. افتح [صفحة التصميم]({PHOENIX_V3.url}) وحمّل الملفات (سجّل الدخول إذا طُلب منك، وهو مجاني).\n"
+            "2. اختر اليمنى أو اليسرى: جهة اليد التي **تحتاج** الطرف الصناعي، وليست اليد التي في الصورة.\n"
+            "3. في برنامج الطباعة (<bdi>slicer</bdi>)، اضبط حجم **كل القطع** على **{percent}%** في كل الاتجاهات، "
+            "لتظل القطع مناسبة لبعضها.",
+        },
         "out_of_range": (
             f"[صفحة التصميم]({SIZING_PAGE}) تجهّز المقاسات من {SIZING_RANGE[0]}% إلى {SIZING_RANGE[1]}% فقط، "
-            "لذلك تحتاج هذه اليد إلى شخص خبير يغيّر حجم الملفات."
+            "لذلك اختر <bdi>Phoenix v3</bdi> لهذه اليد، مع شخص خبير يغيّر حجم الملفات."
         ),
         "before": (
             "**قبل الطباعة**\n"
             "- اطلب من شخص صنع هذه الأيدي من قبل أن يراجع المقاس.\n"
+            "- قِس أعرض جزء من الكف الذي سيدخل **داخل** اليد الصناعية. المساحة بالداخل ستكون حوالي "
+            "<bdi>**{inside:.0f} مم**</bdi> في أضيق مكان، والبطانة تأخذ جزءًا منها. إذا لم تكفِ، فاطبع حجمًا أكبر.\n"
             "- هذا التصميم يعمل فقط إذا كان الرسغ يتحرك، ويوجد جزء كافٍ من الكف."
         ),
         "why": (
             "عرض الكف يحتاج {width:.0f}%، وطول اليد يحتاج {length:.0f}%. "
             "نعتمد على العرض ونقرّبه لأعلى، لأن اليد الضيقة لا يمكن لبسها."
         ),
-        "credit": f"التصميم من <bdi>{PHOENIX.credit}</bdi>. استخدامه مجاني، لكن ليس للبيع.",
+        "credit": {
+            "phoenix": f"التصميم من <bdi>{PHOENIX.credit}</bdi>. استخدامه مجاني، لكن ليس للبيع.",
+            "phoenix-v3": f"التصميم من <bdi>{PHOENIX_V3.credit}</bdi>. استخدامه مجاني، بشرط ذكر المصدر.",
+        },
         "far_apart": "⚠️ عرض اليد وطولها يشيران إلى مقاسين مختلفين، فراجع المقاس جيدًا مع شخص خبير.",
         "dont_use": "لا تعتمد على هذه النتيجة",
         "retake": "أعد تصوير اليد، والسبب:",

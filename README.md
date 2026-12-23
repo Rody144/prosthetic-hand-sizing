@@ -26,24 +26,30 @@ The idea: a parent takes one photo of the child's hand next to any standard card
    - Hand length: wrist to the end of the middle finger. MediaPipe's fingertip point sits on the nail, so the tool goes 4.1% further (measured on the same photos).
    - Knuckle width: index knuckle to little-finger knuckle (joint centres).
    - Palm width (skin): knuckle width × 1.38. The factor comes from 220 hand photos with known widths (see below).
-5. **Suggest a print scale.** Palm width ÷ the width the design fits at 100%. For the UnLimbited Phoenix hand this is built in (see below).
+5. **Suggest a print scale.** Palm width ÷ the width the design fits at 100%. For two Phoenix hands this is built in (see below).
 6. **Protect privacy.** Anything printed on the card (names, schools, numbers) is blurred in the output image automatically.
 
 Output: an annotated image and a row in `results/measurements.csv`.
 
 ## Sizing a Phoenix hand
 
-The [UnLimbited Phoenix](https://www.thingiverse.com/thing:1674320) is one of the e-NABLE hands. In [e-NABLE's sizing sheet](https://docs.google.com/spreadsheets/d/1IjFFsixev8calLYXdrMhQTfqHhbnV1HBrCFz7GV39ok), at 100% it fits a hand 65 mm wide and 135 mm long. The tool compares both with the photo and suggests a scale:
+The tool knows two hands from e-NABLE's [list of recommended designs](https://hub.e-nable.org/s/e-nable-devices/wiki/311/hand-designs-currently-recommended). Both need a wrist that can bend and enough palm to push with:
+
+- [UnLimbited Phoenix](https://www.thingiverse.com/thing:1674320): its Customizer page makes the files in the size you ask for (100 to 160%). By Team UnLimbited, CC BY-NC 4.0.
+- [Phoenix v3](https://www.thingiverse.com/thing:4056253): you resize the files yourself in the slicer. By e-NABLE, CC BY.
+
+In [e-NABLE's sizing sheet](https://docs.google.com/spreadsheets/d/1hTFhkZDKcz4XKO2ZNeZNMyDohE3qjVQdz4fSu-yYQyk), a Phoenix at 100% fits a hand 65 mm wide and 135 mm long. I measured the v3 design file to check: its palm is about 65 mm wide from outside, but only 51 to 55 mm inside. v3 is built from the UnLimbited one, so I use the same numbers for both (I didn't measure the UnLimbited files). The tool compares the width and the length with the photo and suggests a scale:
 
 - The width decides, rounded up to the next 5%. e-NABLE says extra length isn't a problem, but a device that's too narrow is.
 - If the width and the length ask for very different sizes, the demo says so.
 - If the measurement looks wrong, it doesn't suggest a scale.
+- It also says how much space there will be inside, so you can check that the palm going into it fits, with padding. If it doesn't, print a bigger size.
 
-Photograph the **unaffected** hand (that's what e-NABLE measures too), and print the design for the other side. The design's own Customizer page makes the scaled files.
+Photograph the **unaffected** hand (that's what e-NABLE measures too), and print the design for the other side.
 
 e-NABLE also says that sizing from two measurements is less reliable than their visual method, so treat the number as a starting point and have someone experienced check it. I haven't printed or fitted a hand with it yet.
 
-The Phoenix is by Team UnLimbited (CC BY-NC 4.0). Its files aren't included here.
+The design files aren't included here. I left out the Raptor Reloaded on purpose: its own page says it's no longer recommended, because its grip is weaker than newer designs.
 
 ## Test on 220 photos
 
@@ -156,7 +162,7 @@ python -m hand_sizing photo.jpg --ref a4 --design-width 70
 ```
 
 - `--ref`: `card` (bank/ID card), `a4`, or a custom size like `148x210` (mm).
-- `--design phoenix`: suggests the scale for the UnLimbited Phoenix hand.
+- `--design phoenix` or `--design phoenix-v3`: suggests the scale for that hand.
 - `--design-width`: for any other design, the palm width (mm, skin to skin) the prosthetic design fits at 100%. When given, the tool prints the suggested scale.
 
 Run the tests with `pytest`.
@@ -175,7 +181,7 @@ Run the tests with `pytest`.
 - Finding the card was tested on real cards and on hands, but only a few photos have both.
 - If something covers the fingertips, the length can be wrong and the tool usually won't notice.
 - The hand has thickness, so it sits slightly above the table plane the card defines (it can look a few percent bigger in a close photo).
-- Only the Phoenix size is built in. For other designs you need to know the width they fit at 100%.
+- Only the two Phoenix hands are built in. For other designs you need to know the width they fit at 100%.
 
 ## Next steps
 
