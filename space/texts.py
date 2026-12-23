@@ -34,7 +34,16 @@ TEXTS = {
         "measure": "Measure",
         "result": "Result",
         "download": "Download the photo at its real size",
-        "only_flat": "You can still download the photo at its real size, seen straight from above. "
+        "measure_box": "Measure anything on the photo",
+        "measure_help": "Click on two points to get the distance between them: the wrist, the palm, or the forearm if it's in the photo. Zoom in on a phone, because a small miss is 1 or 2 mm. "
+        "To check it, measure the long side of the green frame: a card is 85.6 mm, an A4 sheet is 297 mm. For the distance **around** the arm, use a tape measure.",
+        "first_point": "Click on the first point.",
+        "second_point": "Now click on the second point.",
+        "next_point": "Click on another point to measure something else.",
+        "enough_points": "That's the most it can show. Remove some points to measure more.",
+        "photo_gone": "The photo was deleted to protect your privacy. Measure it again to continue.",
+        "undo": "Remove the last point",
+        "only_flat": "You can still measure on the photo below, or download the photo at its real size, seen straight from above. "
         "This is useful for the hand that needs the prosthetic. First check that the blurred card or paper is a clean rectangle.",
         "flat_help": "The real-size photo is for checking the fit: 10 pixels = 1 mm. Put it in Blender or Fusion with the width written "
         "at the bottom, and lay the design over it. To print it, choose 100% (actual size) and check the ruler. "
@@ -130,7 +139,16 @@ TEXTS = {
         "measure": "ابدأ القياس",
         "result": "النتيجة",
         "download": "حمّل الصورة بالمقاس الحقيقي",
-        "only_flat": "لكن يمكنك تحميل الصورة بالمقاس الحقيقي، كأنها من فوق مباشرة. "
+        "measure_box": "قِس أي مسافة على الصورة",
+        "measure_help": "اضغط على نقطتين لمعرفة المسافة بينهما: عرض الرسغ أو الكف، أو طول الساعد إذا كان ظاهرًا في الصورة. كبّر الصورة على الهاتف، فالضغط بعيدًا قليلًا عن المكان يغيّر الرقم 1 أو 2 مم. "
+        "وللتأكد، قِس الضلع الطويل للإطار الأخضر: البطاقة 85.6 مم، وورقة A4 297 مم. أما **محيط** الذراع فيُقاس بشريط القياس.",
+        "first_point": "اضغط على النقطة الأولى.",
+        "second_point": "والآن اضغط على النقطة الثانية.",
+        "next_point": "اضغط على نقطة جديدة لقياس شيء آخر.",
+        "enough_points": "هذا أقصى عدد من القياسات. احذف بعض النقاط لتقيس غيرها.",
+        "photo_gone": "حُذفت الصورة حفاظًا على خصوصيتك. ابدأ القياس من جديد للمتابعة.",
+        "undo": "احذف آخر نقطة",
+        "only_flat": "لكن يمكنك القياس على الصورة بالأسفل، أو تحميل الصورة بالمقاس الحقيقي، كأنها من فوق مباشرة. "
         "هذا مفيد لليد التي تحتاج الطرف الصناعي. تأكد أولًا أن البطاقة أو الورقة المموّهة تظهر كمستطيل سليم.",
         "flat_help": "الصورة بالمقاس الحقيقي تساعد في مراجعة المقاس: كل 10 بكسل = 1 مم. ضعها في <bdi>Blender</bdi> أو <bdi>Fusion</bdi> "
         "بالعرض المكتوب أسفلها، ثم ضع التصميم فوقها. ولطباعتها اختر 100% (<bdi>Actual size</bdi>) وراجع المسطرة. "

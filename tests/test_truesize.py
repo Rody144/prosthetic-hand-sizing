@@ -2,7 +2,7 @@ import cv2
 import numpy as np
 
 from hand_sizing.a4 import REFERENCES, image_to_mm_transform
-from hand_sizing.truesize import PX_PER_MM, STRIP_MM, save_true_size, true_size_photo
+from hand_sizing.truesize import PX_PER_MM, STRIP_MM, measure_points, save_true_size, true_size_photo
 
 
 def tilted_table():
@@ -53,3 +53,22 @@ def test_file_knows_its_real_size(tmp_path):
     assert data[6:10] == b"JFIF"
     assert data[13] == 1 and int.from_bytes(data[14:16], "big") == 254  # dots per inch
     assert cv2.imread(str(tmp_path / "a.jpg")).shape == (508, 254, 3)
+
+
+def test_distance_between_two_points():
+    photo = np.full((500, 800, 3), 255, np.uint8)
+    drawn, lengths = measure_points(photo, [[10, 10], [40, 50], [100, 20], [100, 45.5], [5, 5]], px_per_mm=5)
+    assert np.allclose(lengths, [50, 25.5])  # the fifth point still waits for its pair
+    assert (drawn != 255).any() and (photo == 255).all()
+
+
+def test_clicking_the_card_gives_the_card_size():
+    # find the green frame of the card in the flat photo of a tilted table, and measure its sides
+    photo, corners, transform, _ = tilted_table()
+    flat = true_size_photo(photo, corners, transform)
+    green = (flat[..., 1].astype(int) - flat.max(2) >= 0) & (flat[..., 0] < 60) & (flat[..., 1] > 150)
+    contour = max(cv2.findContours(green.astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0], key=cv2.contourArea)
+    box = cv2.boxPoints(cv2.minAreaRect(contour)) / PX_PER_MM
+    _, lengths = measure_points(flat, [box[0], box[1], box[1], box[2]])
+    short, long = sorted(lengths)
+    assert abs(short - 54) < 0.8 and abs(long - 85.6) < 0.8

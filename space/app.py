@@ -11,7 +11,7 @@ import numpy as np
 from hand_sizing.a4 import REFERENCES
 from hand_sizing.designs import DESIGNS, scale_for
 from hand_sizing.pipeline import MeasureError, flatten_photo, measure_photo
-from hand_sizing.truesize import save_true_size
+from hand_sizing.truesize import PX_PER_MM, measure_points, save_true_size
 from texts import SIZING_RANGE, TEXTS
 
 # The free Space runs on ZeroGPU, which won't start unless one function is
@@ -26,6 +26,9 @@ try:
 except ImportError:  # running locally
     pass
 
+SHOWN_PX_PER_MM = PX_PER_MM / 2  # the photo to click on, half the size of the download
+MOST_POINTS = 20
+
 LANGUAGES = [("English", "en"), ("العربية", "ar")]
 
 # Arabic reads right to left, so flip the whole page
@@ -34,6 +37,7 @@ CSS = """
 [dir=rtl] .prose, [dir=rtl] .prose *, [dir=rtl] label, [dir=rtl] .block { direction: rtl; text-align: right; }
 [dir=rtl] label { gap: 0.5rem; }
 bdi { white-space: nowrap; }
+.ruler img { cursor: crosshair; }
 """
 
 
@@ -46,9 +50,16 @@ def design_choices(lang):
     return [(t["designs"][d], d) for d in DESIGNS] + [(t["other_design"], "other")]
 
 
-def true_size_file(picture):
+def true_size_parts(picture, lang, is_open=False):
+    # the download, the box to measure in, its photo, no points yet, the first hint
     if picture is None:
-        return gr.update(value=None, visible=False)
+        return gr.update(value=None, visible=False), gr.update(visible=False), None, [], ""
+    small = cv2.resize(picture, None, fx=0.5, fy=0.5, interpolation=cv2.INTER_AREA)
+    shown = cv2.cvtColor(small, cv2.COLOR_BGR2RGB)
+    return true_size_file(picture), gr.update(visible=True, open=is_open), shown, [], TEXTS[lang]["first_point"]
+
+
+def true_size_file(picture):
     # in gradio's own folder, so it gets deleted with the uploaded photos
     folder = Path(download.GRADIO_CACHE)
     folder.mkdir(parents=True, exist_ok=True)
@@ -57,10 +68,37 @@ def true_size_file(picture):
     return gr.update(value=str(path), visible=True)
 
 
+def show_points(path, points, lang):
+    t = TEXTS[lang]
+    # always draw on the clean photo
+    clean = cv2.imread(path, cv2.IMREAD_REDUCED_COLOR_2) if path else None
+    if clean is None:  # deleted after an hour
+        return None, [], t["photo_gone"]
+    drawn, lengths = measure_points(clean, points, SHOWN_PX_PER_MM)
+    lines = [f"**{i}:** <bdi>**{mm:.0f} {t['mm']}**</bdi>" for i, mm in enumerate(lengths, 1)]
+    if len(points) % 2:
+        lines.append(t["second_point"])
+    elif len(points) >= MOST_POINTS:
+        lines.append(t["enough_points"])
+    else:
+        lines.append(t["next_point"] if points else t["first_point"])
+    return cv2.cvtColor(drawn, cv2.COLOR_BGR2RGB), points, "\n\n".join(lines)
+
+
+def add_point(path, points, lang, click: gr.SelectData):
+    if len(points) < MOST_POINTS:
+        points = points + [[v / SHOWN_PX_PER_MM for v in click.index]]
+    return show_points(path, points, lang)
+
+
+def undo_point(path, points, lang):
+    return show_points(path, points[:-1], lang)
+
+
 def run(photo, ref, design="phoenix", design_width=None, lang="en"):
     t = TEXTS[lang]
     if photo is None:
-        return None, t["no_photo"], true_size_file(None)
+        return None, t["no_photo"], *true_size_parts(None, lang)
 
     # gradio gives RGB, opencv works in BGR
     image = cv2.cvtColor(np.asarray(photo), cv2.COLOR_RGB2BGR)
@@ -73,9 +111,8 @@ def run(photo, ref, design="phoenix", design_width=None, lang="en"):
         # the hand that needs the device may not look like a whole hand, but its photo is still useful
         flat = flatten_photo(image, REFERENCES[ref]) if str(e) == "no hand found" else None
         if flat is None:
-            return None, text, true_size_file(None)
-        small = cv2.resize(flat, None, fx=0.25, fy=0.25, interpolation=cv2.INTER_AREA)
-        return cv2.cvtColor(small, cv2.COLOR_BGR2RGB), f"{text}\n\n{t['only_flat']}\n\n{t['flat_help']}", true_size_file(flat)
+            return None, text, *true_size_parts(None, lang)
+        return None, f"{text}\n\n{t['only_flat']}\n\n{t['flat_help']}", *true_size_parts(flat, lang, is_open=True)
 
     # keep "85.7 mm" in one piece inside right-to-left text
     mm = lambda v: f"<bdi>{v:.1f} {t['mm']}</bdi>"
@@ -122,7 +159,7 @@ def run(photo, ref, design="phoenix", design_width=None, lang="en"):
     parts += [f"*{t['note']}*", f"<details><summary>{t['more']}</summary>{more}</details>"]
     text = "\n\n".join(parts)
 
-    return cv2.cvtColor(r.annotated, cv2.COLOR_BGR2RGB), text, true_size_file(r.true_size)
+    return cv2.cvtColor(r.annotated, cv2.COLOR_BGR2RGB), text, *true_size_parts(r.true_size, lang, is_open=bool(r.problems))
 
 
 def set_language(lang):
@@ -139,6 +176,12 @@ def set_language(lang):
         gr.update(label=t["result"], value=None),
         "",
         gr.update(label=t["download"], value=None, visible=False),
+        gr.update(label=t["measure_box"], visible=False),
+        None,
+        [],
+        "",
+        gr.update(value=t["undo"]),
+        t["measure_help"],
     )
 
 
@@ -166,10 +209,22 @@ with gr.Blocks(title="Prosthetic Hand Sizing", css=CSS, delete_cache=(3600, 3600
             out_img = gr.Image(label=en["result"])
             out_txt = gr.Markdown()
             download = gr.DownloadButton(en["download"], visible=False)
+            with gr.Accordion(en["measure_box"], open=False, visible=False) as box:
+                box_help = gr.Markdown(en["measure_help"])
+                points = gr.State([])
+                board = gr.Image(show_label=False, interactive=False, format="jpeg", elem_classes="ruler",
+                                 show_download_button=False, show_fullscreen_button=False)
+                # under the photo, so it doesn't move while clicking
+                distances = gr.Markdown()
+                undo = gr.Button(en["undo"], size="sm")
 
-    go.click(run, [photo, ref, design, design_width, lang], [out_img, out_txt, download])
+    go.click(run, [photo, ref, design, design_width, lang], [out_img, out_txt, download, box, board, points, distances])
+    drawing = [board, points, distances]
+    board.select(add_point, [download, points, lang], drawing, api_name=False, show_progress="hidden")
+    undo.click(undo_point, [download, points, lang], drawing, api_name=False, show_progress="hidden")
     design.change(lambda d: gr.update(visible=d == "other"), design, design_width, api_name=False)
-    page = [intro, photo, ref, design, design_width, go, tips, out_img, out_txt, download]
+    page = [intro, photo, ref, design, design_width, go, tips, out_img, out_txt, download, box, board, points, distances]
+    page += [undo, box_help]
     lang.change(set_language, lang, page, js=SET_DIRECTION, api_name=False)
     demo.load(visitor_language, None, lang, api_name=False)
 

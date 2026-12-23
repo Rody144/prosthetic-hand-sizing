@@ -37,6 +37,8 @@ e-NABLE says the most reliable way to size a hand is to lay the design over a ph
 
 The demo also does this when it can't find a whole hand, because the hand that needs the device may not have all its fingers. It only needs a clear card. The flat view is right for things lying on the table. The hand is a little higher, so it can look a few percent bigger.
 
+In the demo you can also click on two points of this photo to get the distance between them (wrist, palm, forearm). I tried guessing the forearm from the hand instead, using the ANSUR II body measurements of about 6,000 adults, but it was about 12 mm off on average, so it's better to measure it. The distance around the arm still needs a tape measure.
+
 ## Sizing a Phoenix hand
 
 The tool knows two hands from e-NABLE's [list of recommended designs](https://hub.e-nable.org/s/e-nable-devices/wiki/311/hand-designs-currently-recommended). Both need a wrist that can bend and enough palm to push with:

@@ -13,7 +13,7 @@ from .report import blur_reference
 
 PX_PER_MM = 10  # exactly 254 dpi
 # how much to keep around the hand and card: left, top, right, bottom (the forearm)
-HAND_MM = (30, 30, 30, 200)
+HAND_MM = (30, 30, 30, 320)
 NO_HAND_MM = (250, 250, 250, 250)
 STRIP_MM = 14  # the ruler at the bottom
 
@@ -53,6 +53,9 @@ def true_size_photo(
         (wide * PX_PER_MM, high * PX_PER_MM),
         borderValue=(255, 255, 255),
     )
+    # the blur hides the edge of the card, so draw it
+    edge = pixels_to_mm(corners, place @ transform)
+    cv2.polylines(flat, [np.round(edge).astype(np.int32)], True, (0, 200, 0), 5)
     return np.vstack([flat, _ruler(wide, high + STRIP_MM)])
 
 
@@ -66,6 +69,31 @@ def _ruler(wide_mm: int, high_mm: int) -> np.ndarray:
     text = f"{length} mm ruler.  Image: {wide_mm} x {high_mm} mm, 10 px = 1 mm"
     cv2.putText(strip, text, (50, 110), cv2.FONT_HERSHEY_SIMPLEX, 1.3, (0, 0, 0), 3)
     return strip
+
+
+def measure_points(photo: np.ndarray, points_mm: list, px_per_mm: float = PX_PER_MM) -> tuple[np.ndarray, list[float]]:
+    # points go in pairs, each pair is one numbered measurement. The last one can be waiting for its pair
+    out = photo.copy()
+    thick = max(2, round(0.8 * px_per_mm))
+    lengths = []
+    px = lambda p: tuple(int(round(v * px_per_mm)) for v in p)
+    for i in range(0, len(points_mm), 2):
+        pair = points_mm[i : i + 2]
+        if len(pair) == 2:
+            cv2.line(out, px(pair[0]), px(pair[1]), (0, 230, 255), thick)
+            lengths.append(float(np.hypot(*np.subtract(pair[1], pair[0]))))
+        for p in pair:
+            cv2.circle(out, px(p), round(1.8 * px_per_mm), (0, 0, 255), thick)
+        text = f"{i // 2 + 1}: {lengths[-1]:.0f} mm" if len(pair) == 2 else str(i // 2 + 1)
+        # above the line, but never outside the photo
+        size = 0.36 * px_per_mm
+        (wide, high), _ = cv2.getTextSize(text, cv2.FONT_HERSHEY_SIMPLEX, size, thick)
+        x, y = px(np.mean(pair, axis=0))
+        x = min(max(x - wide // 2, 0), max(out.shape[1] - wide, 0))
+        y = max(y - 4 * thick, high + thick)
+        for colour, width in (((0, 0, 0), 3 * thick), ((255, 255, 255), thick)):
+            cv2.putText(out, text, (x, y), cv2.FONT_HERSHEY_SIMPLEX, size, colour, width)
+    return out, lengths
 
 
 def save_true_size(path: Path, photo: np.ndarray) -> None:
