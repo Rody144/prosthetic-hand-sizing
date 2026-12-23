@@ -206,14 +206,15 @@ with gr.Blocks(title="Prosthetic Hand Sizing", css=CSS, delete_cache=(3600, 3600
             go = gr.Button(en["measure"], variant="primary")
             tips = gr.Markdown(en["tips"])
         with gr.Column():
-            out_img = gr.Image(label=en["result"])
+            # no share button: it would post the photo on a public page
+            out_img = gr.Image(label=en["result"], show_share_button=False)
             out_txt = gr.Markdown()
             download = gr.DownloadButton(en["download"], visible=False)
             with gr.Accordion(en["measure_box"], open=False, visible=False) as box:
                 box_help = gr.Markdown(en["measure_help"])
                 points = gr.State([])
                 board = gr.Image(show_label=False, interactive=False, format="jpeg", elem_classes="ruler",
-                                 show_download_button=False, show_fullscreen_button=False)
+                                 show_download_button=False, show_fullscreen_button=False, show_share_button=False)
                 # under the photo, so it doesn't move while clicking
                 distances = gr.Markdown()
                 undo = gr.Button(en["undo"], size="sm")
