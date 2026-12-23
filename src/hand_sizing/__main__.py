@@ -10,6 +10,7 @@ from .a4 import parse_reference
 from .designs import DESIGNS, scale_for
 from .pipeline import MeasureError, measure_photo
 from .report import append_csv
+from .truesize import save_true_size
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -34,6 +35,7 @@ def main(argv: list[str] | None = None) -> int:
         help="reference object in the photo: a4, card (bank/ID card), or WxH in mm",
     )
     parser.add_argument("--out", type=Path, default=Path("results"), help="output folder")
+    parser.add_argument("--true-size", action="store_true", help="also save the photo at real size (10 px = 1 mm)")
     args = parser.parse_args(argv)
 
     if args.design and args.design_width:
@@ -80,6 +82,8 @@ def main(argv: list[str] | None = None) -> int:
 
         args.out.mkdir(parents=True, exist_ok=True)
         cv2.imwrite(str(args.out / f"{path.stem}_annotated.jpg"), r.annotated)
+        if args.true_size and r.true_size is not None:
+            save_true_size(args.out / f"{path.stem}_true_size.jpg", r.true_size)
         append_csv(
             args.out / "measurements.csv",
             {

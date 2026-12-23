@@ -5,6 +5,7 @@ import numpy as np
 # MediaPipe landmark numbers
 WRIST = 0
 INDEX_MCP = 5
+MIDDLE_MCP = 9
 MIDDLE_DIP = 11
 MIDDLE_TIP = 12
 PINKY_MCP = 17

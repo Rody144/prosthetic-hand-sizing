@@ -20,6 +20,18 @@ def _pt(p: np.ndarray) -> tuple[int, int]:
     return int(round(p[0])), int(round(p[1]))
 
 
+def blur_reference(image: np.ndarray, corners: np.ndarray) -> np.ndarray:
+    # blur whatever is printed on the reference (ID cards have names, schools...)
+    out = image.copy()
+    mask = np.zeros(image.shape[:2], np.uint8)
+    cv2.fillConvexPoly(mask, corners.astype(np.int32), 255)
+    mask = cv2.dilate(mask, np.ones((15, 15), np.uint8))
+    k = max(31, (image.shape[1] // 20) | 1)
+    blurred = cv2.GaussianBlur(cv2.GaussianBlur(image, (k, k), 0), (k, k), 0)
+    out[mask > 0] = blurred[mask > 0]
+    return out
+
+
 def annotate(
     image: np.ndarray,
     corners: np.ndarray,
@@ -30,17 +42,9 @@ def annotate(
     palm_width_mm: float,
     problems: list[str],
 ) -> np.ndarray:
-    out = image.copy()
+    out = blur_reference(image, corners)
     thick = max(2, image.shape[1] // 500)
     font = max(0.6, image.shape[1] / 1600)
-
-    # blur whatever is printed on the reference (ID cards have names, schools...)
-    mask = np.zeros(image.shape[:2], np.uint8)
-    cv2.fillConvexPoly(mask, corners.astype(np.int32), 255)
-    mask = cv2.dilate(mask, np.ones((15, 15), np.uint8))
-    k = max(31, (image.shape[1] // 20) | 1)
-    blurred = cv2.GaussianBlur(cv2.GaussianBlur(image, (k, k), 0), (k, k), 0)
-    out[mask > 0] = blurred[mask > 0]
 
     cv2.polylines(out, [corners.astype(np.int32)], True, (0, 200, 0), thick)
 

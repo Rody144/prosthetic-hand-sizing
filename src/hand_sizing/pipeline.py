@@ -10,6 +10,7 @@ from .checks import UNSURE_CARD, find_problems
 from .hand import detect_hand
 from .measure import measure_hand, palm_line, scaling_percent
 from .report import annotate
+from .truesize import true_size_photo
 
 
 class MeasureError(Exception):
@@ -25,18 +26,30 @@ class PhotoResult:
     scale_percent: float | None
     problems: list[str]  # why this result may be wrong (empty = looks fine)
     annotated: np.ndarray  # BGR image
+    true_size: np.ndarray | None  # from above, 10 px = 1 mm. None if the card isn't clear
+
+
+def _min_area(ref_size: tuple[float, float]) -> float:
+    # a card is small in the photo, so accept smaller shapes for it
+    return 0.05 if ref_size[1] >= 200 else 0.003
+
+
+def flatten_photo(image: np.ndarray, ref_size: tuple[float, float]) -> np.ndarray | None:
+    """The true-size photo when there is no whole hand to measure, like the hand that needs the device."""
+    corners, sure = find_reference(image, ref_size, _min_area(ref_size))
+    if not sure:
+        return None
+    return true_size_photo(image, corners, image_to_mm_transform(corners, ref_size, image.shape))
 
 
 def measure_photo(image: np.ndarray, ref_size: tuple[float, float], design_width: float | None = None) -> PhotoResult:
-    # a card is small in the photo, so accept smaller shapes for it
-    min_area = 0.05 if ref_size[1] >= 200 else 0.003
 
     hand = detect_hand(image)
     if hand is None:
         raise MeasureError("no hand found")
 
     # the hand tells how big the card should look
-    corners, sure = find_reference(image, ref_size, min_area, hand.landmarks_px)
+    corners, sure = find_reference(image, ref_size, _min_area(ref_size), hand.landmarks_px)
     if corners is None:
         raise MeasureError("reference not found")
 
@@ -51,6 +64,8 @@ def measure_photo(image: np.ndarray, ref_size: tuple[float, float], design_width
     scale = scaling_percent(palm_mm, design_width) if design_width else None
 
     problems = find_problems(image, hand.landmarks_px, points_mm)
+    # don't trust the hand points for the flat photo if they look wrong (it can be a hand without fingers)
+    flat = true_size_photo(image, corners, transform, None if problems else hand.landmarks_px) if sure else None
     if not sure:
         problems.append(UNSURE_CARD)
 
@@ -62,4 +77,5 @@ def measure_photo(image: np.ndarray, ref_size: tuple[float, float], design_width
         scale_percent=scale,
         problems=problems,
         annotated=annotate(image, corners, hand, m, scale, palm_line(hand.landmarks_px), palm_mm, problems),
+        true_size=flat,
     )

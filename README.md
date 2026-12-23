@@ -31,6 +31,12 @@ The idea: a parent takes one photo of the child's hand next to any standard card
 
 Output: an annotated image and a row in `results/measurements.csv`.
 
+## The photo at its real size
+
+e-NABLE says the most reliable way to size a hand is to lay the design over a photo of the limb in a 3D program. So the tool can also save the photo as if it was taken straight from above, with exactly 10 pixels per mm, a ruler at the bottom and the card blurred. Put it in Blender or Fusion with the width written on it, or print it at 100% (check the ruler after printing).
+
+The demo also does this when it can't find a whole hand, because the hand that needs the device may not have all its fingers. It only needs a clear card. The flat view is right for things lying on the table. The hand is a little higher, so it can look a few percent bigger.
+
 ## Sizing a Phoenix hand
 
 The tool knows two hands from e-NABLE's [list of recommended designs](https://hub.e-nable.org/s/e-nable-devices/wiki/311/hand-designs-currently-recommended). Both need a wrist that can bend and enough palm to push with:
@@ -162,6 +168,7 @@ python -m hand_sizing photo.jpg --ref a4 --design-width 70
 ```
 
 - `--ref`: `card` (bank/ID card), `a4`, or a custom size like `148x210` (mm).
+- `--true-size`: also saves the photo at its real size.
 - `--design phoenix` or `--design phoenix-v3`: suggests the scale for that hand.
 - `--design-width`: for any other design, the palm width (mm, skin to skin) the prosthetic design fits at 100%. When given, the tool prints the suggested scale.
 

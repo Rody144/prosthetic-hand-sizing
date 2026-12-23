@@ -33,6 +33,12 @@ TEXTS = {
         "design": "Hand width that design is made for, in mm",
         "measure": "Measure",
         "result": "Result",
+        "download": "Download the photo at its real size",
+        "only_flat": "You can still download the photo at its real size, seen straight from above. "
+        "This is useful for the hand that needs the prosthetic. First check that the blurred card or paper is a clean rectangle.",
+        "flat_help": "The real-size photo is for checking the fit: 10 pixels = 1 mm. Put it in Blender or Fusion with the width written "
+        "at the bottom, and lay the design over it. To print it, choose 100% (actual size) and check the ruler. "
+        "The hand is a little higher than the card, so it can look a few percent bigger.",
         "tips": (
             "**How to take the photo**\n"
             "1. Use the **healthy** hand, so both hands end up the same size.\n"
@@ -123,6 +129,12 @@ TEXTS = {
         "design": "عرض اليد التي صُمّم لها، بالمليمتر",
         "measure": "ابدأ القياس",
         "result": "النتيجة",
+        "download": "حمّل الصورة بالمقاس الحقيقي",
+        "only_flat": "لكن يمكنك تحميل الصورة بالمقاس الحقيقي، كأنها من فوق مباشرة. "
+        "هذا مفيد لليد التي تحتاج الطرف الصناعي. تأكد أولًا أن البطاقة أو الورقة المموّهة تظهر كمستطيل سليم.",
+        "flat_help": "الصورة بالمقاس الحقيقي تساعد في مراجعة المقاس: كل 10 بكسل = 1 مم. ضعها في <bdi>Blender</bdi> أو <bdi>Fusion</bdi> "
+        "بالعرض المكتوب أسفلها، ثم ضع التصميم فوقها. ولطباعتها اختر 100% (<bdi>Actual size</bdi>) وراجع المسطرة. "
+        "اليد أعلى قليلًا من البطاقة، فقد تظهر أكبر بنسبة بسيطة.",
         "tips": (
             "**طريقة التصوير**\n"
             "1. صوّر اليد **السليمة**، لتكون اليدان بنفس الحجم.\n"
