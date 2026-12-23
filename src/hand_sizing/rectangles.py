@@ -11,7 +11,9 @@ SHAPE_TOLERANCE = 0.17  # how far long/short may be off (the phone is never exac
 # gives a faint one, on a busy background it has to be clear
 FAINT_EDGE, CLEAR_EDGE = 6, 12
 BOOST = 3  # contrast added before looking for lines
-LINES_PER_DIRECTION = 100
+LINES_PER_DIRECTION = 70
+FOCAL = 0.75  # focal length / long side of the photo, about the same for the main camera of most phones
+TILT_COST = 0.2  # between two that fit, prefer the one that needs less tilt
 PER_DIRECTION = 300
 KEEP = 100
 
@@ -33,6 +35,35 @@ def long_to_short(corners: np.ndarray) -> float:
     s = side_lengths(corners)
     a, b = s[0] + s[2], s[1] + s[3]
     return float(max(a, b) / max(min(a, b), 1e-6))
+
+
+def shape_error(quads: np.ndarray, ratio: float, photo_shape: tuple[int, ...]) -> np.ndarray:
+    # How far each quad (n x 4 x 2) is from a rectangle with this long/short ratio, 0 = exact.
+    # From a tilted phone a card looks squashed and its sides aren't parallel, so also work
+    # out the shape it would have on the table (Zhang & He, whiteboard scanning, 2003).
+    q = quads.astype(np.float64)
+    sides = np.linalg.norm(q - np.roll(q, -1, axis=1), axis=2)
+    seen = (sides[:, 0] + sides[:, 2]) / np.maximum(sides[:, 1] + sides[:, 3], 1e-6)
+    flat = np.abs(np.abs(np.log(np.maximum(seen, 1e-6))) - np.log(ratio))
+    # opposite sides of different length, or corners that aren't square, also mean a tilt
+    uneven = np.abs(np.log(np.maximum(sides[:, :2], 1e-6) / np.maximum(sides[:, 2:], 1e-6))).sum(axis=1)
+    e = np.roll(q, -1, axis=1) - q
+    across, down = e[:, 0] - e[:, 2], e[:, 1] - e[:, 3]
+    size = np.linalg.norm(across, axis=1) * np.linalg.norm(down, axis=1)
+    flat = flat + uneven / 2 + np.abs((across * down).sum(axis=1)) / np.maximum(size, 1e-6) / 2
+
+    height, width = photo_shape[:2]
+    m = np.ones((len(q), 4, 3))
+    m[..., :2] = (q - [width / 2, height / 2]) / (FOCAL * max(height, width))
+    tl, tr, br, bl = m.transpose(1, 0, 2)
+    dot = lambda a, b: (a * b).sum(axis=1, keepdims=True)
+    with np.errstate(all="ignore"):
+        k2 = dot(np.cross(tl, br), bl) / dot(np.cross(tr, br), bl)
+        k3 = dot(np.cross(tl, br), tr) / dot(np.cross(bl, br), tr)
+        across, down = k2 * tr - tl, k3 * bl - tl
+        a, d = np.linalg.norm(across, axis=1), np.linalg.norm(down, axis=1)
+        real = np.abs(np.abs(np.log(a / d)) - np.log(ratio)) + np.abs(dot(across, down)[:, 0] / (a * d)) / 2
+    return np.minimum(flat, np.where(np.isfinite(real), real, np.inf) + TILT_COST * flat)
 
 
 def _straight_edges(lab: np.ndarray, min_length: float) -> np.ndarray:
@@ -78,16 +109,16 @@ def find_rectangles(lab: np.ndarray, ratio: float, shortest: float, longest: flo
     def pairs(direction: float, across: np.ndarray):
         # two parallel edges, the right distance apart
         off = np.abs((angle - direction + 90) % 180 - 90)
-        near = np.flatnonzero(off <= 5)
+        near = np.flatnonzero(off <= 18)
         near = near[np.argsort(-length[near])][:LINES_PER_DIRECTION]
         i, j = np.triu_indices(len(near), 1)
         i, j = near[i], near[j]
         gap = np.abs((middle[i] - middle[j]) @ across)
-        ok = (gap > 0.8 * shortest / ratio) & (gap < 1.05 * longest)
+        ok = (gap > 0.6 * shortest / ratio) & (gap < 1.05 * longest)
         return i[ok], j[ok], gap[ok]
 
     corners, scores = [], []
-    for direction in range(0, 90, 5):
+    for direction in range(0, 90, 10):
         c, s = np.cos(np.radians(direction)), np.sin(np.radians(direction))
         u, v = np.array([c, s]), np.array([-s, c])
         a1, a2, height_px = pairs(direction, v)
@@ -97,7 +128,7 @@ def find_rectangles(lab: np.ndarray, ratio: float, shortest: float, longest: flo
 
         big = np.maximum(height_px[:, None], width_px)
         shape = big / np.minimum(height_px[:, None], width_px)
-        x, y = np.nonzero((np.abs(shape / ratio - 1) < SHAPE_TOLERANCE) & (big > shortest) & (big < longest))
+        x, y = np.nonzero((shape > 0.7 * ratio) & (shape < 1.5 * ratio) & (big > shortest) & (big < longest))
         a1, a2, height_px, b1, b2, width_px = a1[x], a2[x], height_px[x], b1[y], b2[y], width_px[y]
 
         # each edge has to lie along the rectangle, not further down the same line
@@ -115,6 +146,7 @@ def find_rectangles(lab: np.ndarray, ratio: float, shortest: float, longest: flo
         q = q[..., :2] / q[..., 2:]
         inside = (q.min(axis=(1, 2)) > 2) & (q[..., 0].max(axis=1) < width - 3) & (q[..., 1].max(axis=1) < height - 3)
         q = q[inside]
+        q = q[shape_error(q, ratio, lab.shape) < SHAPE_TOLERANCE]
         if not len(q):
             continue
 

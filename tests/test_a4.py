@@ -64,6 +64,24 @@ def test_rounded_card_gives_the_true_corners(angle):
         assert np.linalg.norm(found - corner, axis=1).min() < 2.5  # the rough corners were 7 px off
 
 
+@pytest.mark.parametrize("tilt", [0, 30, 50])
+def test_card_is_found_from_a_tilted_phone(tilt):
+    # look at the table from the side: the card gets squashed and its sides aren't parallel
+    f, away = 0.75 * 1600, 330.0  # focal length in px, distance in mm
+    c, s = np.cos(np.radians(tilt)), np.sin(np.radians(tilt))
+    camera = np.array([[f, 0, 600], [0, f, 800], [0, 0, 1]]) @ np.array([[1, 0, 0], [0, c, 0], [0, s, away]])
+    turn = cv2.getRotationMatrix2D((0, 0), 20, 1)[:, :2]
+    card = np.array([[-42.8, -27], [42.8, -27], [42.8, 27], [-42.8, 27]]) @ turn.T
+    corners = cv2.perspectiveTransform(card[None].astype(np.float32), camera)[0]
+    img = np.full((1600, 1200, 3), 200, np.uint8)
+    cv2.fillConvexPoly(img, np.int32(corners.round()), (110, 50, 110), cv2.LINE_AA)
+
+    found = detect_reference(img, parse_reference("card"), min_area_ratio=0.003)
+    assert found is not None
+    for corner in corners:
+        assert np.linalg.norm(found - corner, axis=1).min() < 3
+
+
 def test_order_corners_never_repeats_one():
     diamond = np.array([[100, 0], [200, 100], [100, 200], [0, 100]])
     assert len(np.unique(order_corners(diamond), axis=0)) == 4

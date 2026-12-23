@@ -5,7 +5,7 @@
 import cv2
 import numpy as np
 
-from .rectangles import edge_needed, edge_support, find_rectangles, long_to_short, order_corners, side_lengths
+from .rectangles import edge_needed, edge_support, find_rectangles, order_corners, shape_error, side_lengths
 
 A4_WIDTH_MM = 210.0
 A4_HEIGHT_MM = 297.0
@@ -109,7 +109,7 @@ def detect_reference(
 
     def score(corners: np.ndarray) -> float:
         sides = edge_support(lab_float, corners, needed)
-        off = abs(np.log(long_to_short(corners) / ratio))
+        off = shape_error(corners[None], ratio, lab.shape)[0]
         return float((sides.min() + sides.mean()) / 2 - 1.5 * max(0.0, off - 0.03))
 
     found = find_rectangles(lab, ratio, shortest, longest)
