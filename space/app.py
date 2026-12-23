@@ -8,7 +8,7 @@ import numpy as np
 from hand_sizing.a4 import REFERENCES
 from hand_sizing.designs import PHOENIX, scale_for
 from hand_sizing.pipeline import MeasureError, measure_photo
-from texts import TEXTS
+from texts import SIZING_RANGE, TEXTS
 
 # The free Space runs on ZeroGPU, which won't start unless one function is
 # marked @spaces.GPU. The measuring itself is light and runs on the CPU, so
@@ -57,33 +57,41 @@ def run(photo, ref, design="phoenix", design_width=None, lang="en"):
 
     # keep "85.7 mm" in one piece inside right-to-left text
     mm = lambda v: f"<bdi>{v:.1f} {t['mm']}</bdi>"
-    rows = [
-        f"| {t['hand']} | {t[r.handedness]} |",
+    table = "\n".join([
+        "| | |",
+        "|---|---|",
         f"| {t['length']} | **{mm(r.hand_length_mm)}** |",
-        f"| {t['knuckles']} | {mm(r.knuckle_width_mm)} |",
         f"| {t['palm']} | **{mm(r.palm_width_mm)}** |",
+    ])
+    details = [
+        f"{t['hand']}: {t[r.handedness]}",
+        f"{t['knuckles']}: {mm(r.knuckle_width_mm)}",
+        t["tested"],
     ]
-    # no print size from a measurement that looks wrong
-    after = ""
-    if not r.problems and design == "phoenix":
-        s = scale_for(PHOENIX, r.palm_width_mm, r.hand_length_mm)
-        rows.append(f"| {t['scale']} | **{s.percent}%** |")
-        after = t["print_it"].format(percent=s.percent, width=s.by_width, length=s.by_length)
-        if s.far_apart:
-            after += "\n\n" + t["far_apart"]
-    elif not r.problems and width:
-        rows.append(f"| {t['scale']} | **{r.scale_percent:.0f}%** |")
-    elif not r.problems:
-        after = t["need_width"]
 
-    text = ""
+    # the answer first, then what to do with it, the numbers after that
     if r.problems:
+        # no print size from a measurement that looks wrong
         reasons = "\n".join(f"- {t['problems'].get(p, p)}" for p in r.problems)
-        text = f"### ⚠️ {t['dont_use']}\n{t['retake']}\n{reasons}\n\n"
-    text += "| | |\n|---|---|\n" + "\n".join(rows)
-    if after:
-        text += f"\n\n{after}"
-    text += f"\n\n*{t['note']}*"
+        parts = [f"### ⚠️ {t['dont_use']}\n{t['retake']}\n{reasons}", table]
+    elif design == "phoenix":
+        s = scale_for(PHOENIX, r.palm_width_mm, r.hand_length_mm)
+        parts = ["## " + t["scale"].format(percent=s.percent)]
+        if s.far_apart:
+            parts.append(t["far_apart"])
+        fits = SIZING_RANGE[0] <= s.percent <= SIZING_RANGE[1]
+        steps = t["print_it"].format(percent=s.percent) if fits else t["out_of_range"]
+        parts += [steps, t["before"], table]
+        details.insert(0, t["why"].format(width=s.by_width, length=s.by_length))
+        details.append(t["credit"])
+    elif width:
+        parts = ["## " + t["scale"].format(percent=r.scale_percent), table]
+    else:
+        parts = [table, t["need_width"]]
+
+    more = "".join(f"<p>{d}</p>" for d in details)
+    parts += [f"*{t['note']}*", f"<details><summary>{t['more']}</summary>{more}</details>"]
+    text = "\n\n".join(parts)
 
     return cv2.cvtColor(r.annotated, cv2.COLOR_BGR2RGB), text
 

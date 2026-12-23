@@ -17,3 +17,10 @@ def test_every_warning_is_translated():
     warnings = {checks.CUT_OFF, checks.ODD_SHAPE, checks.UNSTABLE}
     for t in TEXTS.values():
         assert set(t["problems"]) == warnings
+
+
+def test_print_steps_fill_in_the_size():
+    for t in TEXTS.values():
+        assert "135" in t["print_it"].format(percent=135)
+        assert "135%" in t["scale"].format(percent=135)
+        assert "132%" in t["why"].format(width=131.8, length=141.7)
