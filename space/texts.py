@@ -84,7 +84,7 @@ TEXTS = {
         "tested": (
             "Tested on 220 photos of 110 adults: about 3% off on average, so 2 or 3 mm on an 80 mm palm, "
             "and sometimes more. Only one child has tried it. "
-            "Finding the card was tested mostly on drawn cards, not real ones."
+            "Finding the card was tested on 296 photos of real cards: it was right in 252, so check that the green outline sits on the card."
         ),
     },
     "ar": {
@@ -161,7 +161,7 @@ TEXTS = {
         "tested": (
             "جُرّبت على 220 صورة لأيدي 110 بالغين، ومتوسط الخطأ حوالي 3%، أي 2 أو 3 مم في كف عرضه 80 مم، "
             "وأحيانًا أكثر. وجرّبها طفل واحد فقط. "
-            "والعثور على البطاقة جُرّب غالبًا على بطاقات مرسومة، وليست حقيقية."
+            "والعثور على البطاقة جُرّب على 296 صورة لبطاقات حقيقية، ونجح في 252 منها، فتأكد أن الإطار الأخضر على حدود البطاقة."
         ),
     },
 }
