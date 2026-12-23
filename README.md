@@ -89,7 +89,7 @@ This showed a real problem. When the phone is tilted the card looks squashed, an
 | | Right (within 3%) | Wrong (over 10% off) | Not found |
 |---|---|---|---|
 | Before | 149 of 296 | 25 | 111 |
-| **Now** | **252 of 296** | **8** | **30** |
+| **Now** | **253 of 296** | **7** | **30** |
 
 - The rest were 3 to 10% off.
 - With the card on a plain table it was right in all 30 photos. Most of what's left is cards held at a steep angle, or lying on printed paper or next to another card.
@@ -106,6 +106,7 @@ The tool now says "retake the photo" when:
 
 - it finds the hand again in a mirrored and an upside-down copy, and the results differ by more than 10%
 - the width doesn't fit the length of a normal hand
+- it isn't clear which shape is the card, because the edges are weak or something else in the photo fits almost as well
 - part of the hand is outside the photo
 
 | Checked on | Warned |
@@ -114,6 +115,8 @@ The tool now says "retake the photo" when:
 | The photo where it measured the reflection | 1 of 1 |
 | 5 tilted copies where it made the same mistake | 5 of 5 |
 | 111 photos I cropped so the fingertips were missing | 111 of 111 |
+| Photos of real cards where it took the wrong shape | 11 of 15 |
+| 343 other photos of real cards where it was right | 31 (false alarms, mostly photos from a steep angle) |
 | 21 wrong results from photos where I covered the fingertips | **only 3 of 21** |
 
 So no warning doesn't mean the result is right. All the fingers have to be visible, and it's worth looking at the lines drawn on the photo.

@@ -5,7 +5,7 @@
 import cv2
 import numpy as np
 
-from .rectangles import edge_needed, edge_support, find_rectangles, order_corners, shape_error, side_lengths
+from .rectangles import edge_needed, edge_support, find_rectangles, order_corners, shape_error, side_lengths, sides_on_table
 
 A4_WIDTH_MM = 210.0
 A4_HEIGHT_MM = 297.0
@@ -13,6 +13,9 @@ A4_HEIGHT_MM = 297.0
 WORK_SIZE = 1000  # px, big enough to find the card, small enough to be quick
 FIT_BEST = 15
 MIN_SCORE = 0.8  # below this it is safer to say "not found"
+# below this score, or with another shape almost as good, it was often not the card
+# (15 wrong and 77 right photos of real cards)
+SURE_SCORE, SURE_LEAD = 0.85, 0.06
 HAND_LENGTH_MM = (85, 220)  # wrist to last finger point, small child to big adult
 
 # short side, long side in mm
@@ -81,12 +84,15 @@ def _smooth_lab(image: np.ndarray) -> np.ndarray:
     return cv2.GaussianBlur(cv2.cvtColor(image, cv2.COLOR_BGR2LAB), (3, 3), 0)
 
 
-def detect_reference(
-    image: np.ndarray,
-    size_mm: tuple[float, float] = REFERENCES["a4"],
-    min_area_ratio: float = 0.05,
-    hand_px: np.ndarray | None = None,
-) -> np.ndarray | None:
+def _nearest_corner(a: np.ndarray, b: np.ndarray) -> np.ndarray:
+    # how far each corner of a is from the nearest one of b
+    return np.linalg.norm(a[:, None] - b[None], axis=2).min(axis=1)
+
+
+def _candidates(
+    image: np.ndarray, size_mm: tuple[float, float], min_area_ratio: float, hand_px: np.ndarray | None
+) -> list[tuple[float, np.ndarray]]:
+    # (score, corners), best first
     # The rectangle with the clearest edges and the right shape (A4 = 1.41,
     # card = 1.59). When the hand is known it also has to be the right size next
     # to it, so the photo printed on an ID card can't pass for the whole card.
@@ -118,20 +124,39 @@ def detect_reference(
     # fitting the sides is the slow part, so only for the most promising ones
     found = sorted(((score(c), c) for c in found), key=lambda f: -f[0])[:FIT_BEST]
 
-    good = []
+    fitted_ones = []
     for before, corners in found:
         size = side_lengths(corners).mean()
         fitted = _fit_sides(lab_float, corners, 0.04 * size)
         if fitted is not None and score(fitted) >= before:
             before, corners = score(fitted), fitted
-        if before >= MIN_SCORE:
-            good.append((before, cv2.contourArea(corners), corners))
-    if not good:
-        return None
+        fitted_ones.append((before, corners / f))
+    return sorted(fitted_ones, key=lambda c: -c[0])
+
+
+def detect_reference(
+    image: np.ndarray,
+    size_mm: tuple[float, float] = REFERENCES["a4"],
+    min_area_ratio: float = 0.05,
+    hand_px: np.ndarray | None = None,
+) -> np.ndarray | None:
+    return find_reference(image, size_mm, min_area_ratio, hand_px)[0]
+
+
+def find_reference(
+    image: np.ndarray, size_mm: tuple[float, float], min_area_ratio: float, hand_px: np.ndarray | None = None
+) -> tuple[np.ndarray | None, bool]:
+    # the corners, and whether it's clear that this is the card
+    found = _candidates(image, size_mm, min_area_ratio, hand_px)
+    if not found or found[0][0] < MIN_SCORE:
+        return None, False
 
     # nearly as good: the outer one, a card can have a frame printed on it
-    best = max(g[0] for g in good)
-    corners = max((g for g in good if g[0] > best - 0.05), key=lambda g: g[1])[2] / f
+    limit = max(MIN_SCORE, found[0][0] - 0.05)
+    score, corners = max((c for c in found if c[0] >= limit), key=lambda c: cv2.contourArea(c[1]))
+    size = side_lengths(corners).mean()
+    others = [s for s, c in found if _nearest_corner(c, corners).max() > 0.08 * size]
+    sure = score >= SURE_SCORE and score - max(others, default=0.0) >= SURE_LEAD
 
     # last bit on the full photo, only a small move so it can't slip onto the print
     full = _smooth_lab(image).astype(np.float32)
@@ -140,7 +165,7 @@ def detect_reference(
         if fitted is None:
             break
         corners = fitted
-    return corners.astype(np.float32)
+    return corners.astype(np.float32), sure
 
 
 def detect_a4(image: np.ndarray, min_area_ratio: float = 0.05) -> np.ndarray | None:
@@ -148,13 +173,20 @@ def detect_a4(image: np.ndarray, min_area_ratio: float = 0.05) -> np.ndarray | N
 
 
 def image_to_mm_transform(
-    corners: np.ndarray, size_mm: tuple[float, float] = REFERENCES["a4"]
+    corners: np.ndarray,
+    size_mm: tuple[float, float] = REFERENCES["a4"],
+    photo_shape: tuple[int, ...] | None = None,
 ) -> np.ndarray:
-    # the longer side in the photo gets the longer real size, so any orientation works
+    # the longer side gets the longer real size, so any orientation works
     short, long = sorted(size_mm)
     tl, tr, br, bl = corners
     top = np.linalg.norm(tr - tl)
     left = np.linalg.norm(bl - tl)
+    if photo_shape is not None:
+        # from the side, the long side can look like the short one
+        across, down = (np.linalg.norm(side) for side in sides_on_table(corners[None], photo_shape))
+        if np.isfinite(across) and np.isfinite(down):
+            top, left = across, down
     if top >= left:
         w, h = long, short
     else:

@@ -1,6 +1,6 @@
 # everything the demo says, in both languages
 
-from hand_sizing.checks import CUT_OFF, ODD_SHAPE, UNSTABLE
+from hand_sizing.checks import CUT_OFF, ODD_SHAPE, UNSTABLE, UNSURE_CARD
 from hand_sizing.designs import PHOENIX
 
 REPO = "https://github.com/Rody144/prosthetic-hand-sizing"
@@ -78,13 +78,14 @@ TEXTS = {
             CUT_OFF: "part of the hand is outside the photo",
             ODD_SHAPE: "the hand's proportions look wrong",
             UNSTABLE: "the hand points aren't stable, the tool may be looking at the wrong thing",
+            UNSURE_CARD: "the card or paper isn't clear, so put it on a plain table with nothing similar beside it",
         },
         "note": "This is an experimental tool, not a medical device. It hasn't been properly tested on children.",
         "more": "More details",
         "tested": (
             "Tested on 220 photos of 110 adults: about 3% off on average, so 2 or 3 mm on an 80 mm palm, "
             "and sometimes more. Only one child has tried it. "
-            "Finding the card was tested on 296 photos of real cards: it was right in 252, so check that the green outline sits on the card."
+            "Finding the card was tested on 296 photos of real cards: it was right in 253, so check that the green outline sits on the card."
         ),
     },
     "ar": {
@@ -155,13 +156,14 @@ TEXTS = {
             CUT_OFF: "جزء من اليد خارج الصورة",
             ODD_SHAPE: "تناسب طول اليد مع عرضها يبدو غير صحيح",
             UNSTABLE: "تحديد نقاط اليد غير ثابت، وربما قاست الأداة شيئًا آخر",
+            UNSURE_CARD: "البطاقة أو الورقة غير واضحة، فضعها على طاولة سادة وأبعد عنها أي شيء يشبهها",
         },
         "note": "هذه أداة تجريبية، وليست جهازًا طبيًا. ولم تُختبر بشكل كافٍ على الأطفال.",
         "more": "تفاصيل أكثر",
         "tested": (
             "جُرّبت على 220 صورة لأيدي 110 بالغين، ومتوسط الخطأ حوالي 3%، أي 2 أو 3 مم في كف عرضه 80 مم، "
             "وأحيانًا أكثر. وجرّبها طفل واحد فقط. "
-            "والعثور على البطاقة جُرّب على 296 صورة لبطاقات حقيقية، ونجح في 252 منها، فتأكد أن الإطار الأخضر على حدود البطاقة."
+            "والعثور على البطاقة جُرّب على 296 صورة لبطاقات حقيقية، ونجح في 253 منها، فتأكد أن الإطار الأخضر على حدود البطاقة."
         ),
     },
 }

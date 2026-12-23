@@ -15,6 +15,7 @@ MAX_OUTSIDE = 0.03  # part of the photo's width/height
 UNSTABLE = "the hand points aren't stable, the tool may be looking at the wrong thing"
 ODD_SHAPE = "the hand's proportions look wrong"
 CUT_OFF = "part of the hand is outside the photo"
+UNSURE_CARD = "it isn't clear which shape is the card or paper"
 
 
 def points_agree(a: np.ndarray, b: np.ndarray) -> bool:

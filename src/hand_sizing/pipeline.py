@@ -5,8 +5,8 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from .a4 import detect_reference, image_to_mm_transform, pixels_to_mm
-from .checks import find_problems
+from .a4 import find_reference, image_to_mm_transform, pixels_to_mm
+from .checks import UNSURE_CARD, find_problems
 from .hand import detect_hand
 from .measure import measure_hand, palm_line, scaling_percent
 from .report import annotate
@@ -36,11 +36,11 @@ def measure_photo(image: np.ndarray, ref_size: tuple[float, float], design_width
         raise MeasureError("no hand found")
 
     # the hand tells how big the card should look
-    corners = detect_reference(image, ref_size, min_area, hand.landmarks_px)
+    corners, sure = find_reference(image, ref_size, min_area, hand.landmarks_px)
     if corners is None:
         raise MeasureError("reference not found")
 
-    transform = image_to_mm_transform(corners, ref_size)
+    transform = image_to_mm_transform(corners, ref_size, image.shape)
     points_mm = pixels_to_mm(hand.landmarks_px, transform)
     m = measure_hand(points_mm)
 
@@ -51,6 +51,8 @@ def measure_photo(image: np.ndarray, ref_size: tuple[float, float], design_width
     scale = scaling_percent(palm_mm, design_width) if design_width else None
 
     problems = find_problems(image, hand.landmarks_px, points_mm)
+    if not sure:
+        problems.append(UNSURE_CARD)
 
     return PhotoResult(
         handedness=hand.handedness,

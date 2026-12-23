@@ -14,7 +14,7 @@ def test_both_languages_have_the_same_texts():
 
 
 def test_every_warning_is_translated():
-    warnings = {checks.CUT_OFF, checks.ODD_SHAPE, checks.UNSTABLE}
+    warnings = {checks.CUT_OFF, checks.ODD_SHAPE, checks.UNSTABLE, checks.UNSURE_CARD}
     for t in TEXTS.values():
         assert set(t["problems"]) == warnings
 

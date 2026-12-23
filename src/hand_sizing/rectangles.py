@@ -37,10 +37,25 @@ def long_to_short(corners: np.ndarray) -> float:
     return float(max(a, b) / max(min(a, b), 1e-6))
 
 
+def sides_on_table(quads: np.ndarray, photo_shape: tuple[int, ...]) -> tuple[np.ndarray, np.ndarray]:
+    # The top and left side of each quad (n x 4 x 2) as they really lie in front of the
+    # camera, in 3D (Zhang & He, whiteboard scanning, 2003). The size is unknown, only
+    # their directions and how long they are next to each other mean something.
+    height, width = photo_shape[:2]
+    m = np.ones((len(quads), 4, 3))
+    m[..., :2] = (quads.astype(np.float64) - [width / 2, height / 2]) / (FOCAL * max(height, width))
+    tl, tr, br, bl = m.transpose(1, 0, 2)
+    dot = lambda a, b: (a * b).sum(axis=1, keepdims=True)
+    with np.errstate(all="ignore"):
+        k2 = dot(np.cross(tl, br), bl) / dot(np.cross(tr, br), bl)
+        k3 = dot(np.cross(tl, br), tr) / dot(np.cross(bl, br), tr)
+        return k2 * tr - tl, k3 * bl - tl
+
+
 def shape_error(quads: np.ndarray, ratio: float, photo_shape: tuple[int, ...]) -> np.ndarray:
     # How far each quad (n x 4 x 2) is from a rectangle with this long/short ratio, 0 = exact.
     # From a tilted phone a card looks squashed and its sides aren't parallel, so also work
-    # out the shape it would have on the table (Zhang & He, whiteboard scanning, 2003).
+    # out the shape it would have on the table.
     q = quads.astype(np.float64)
     sides = np.linalg.norm(q - np.roll(q, -1, axis=1), axis=2)
     seen = (sides[:, 0] + sides[:, 2]) / np.maximum(sides[:, 1] + sides[:, 3], 1e-6)
@@ -52,17 +67,10 @@ def shape_error(quads: np.ndarray, ratio: float, photo_shape: tuple[int, ...]) -
     size = np.linalg.norm(across, axis=1) * np.linalg.norm(down, axis=1)
     flat = flat + uneven / 2 + np.abs((across * down).sum(axis=1)) / np.maximum(size, 1e-6) / 2
 
-    height, width = photo_shape[:2]
-    m = np.ones((len(q), 4, 3))
-    m[..., :2] = (q - [width / 2, height / 2]) / (FOCAL * max(height, width))
-    tl, tr, br, bl = m.transpose(1, 0, 2)
-    dot = lambda a, b: (a * b).sum(axis=1, keepdims=True)
+    across, down = sides_on_table(q, photo_shape)
     with np.errstate(all="ignore"):
-        k2 = dot(np.cross(tl, br), bl) / dot(np.cross(tr, br), bl)
-        k3 = dot(np.cross(tl, br), tr) / dot(np.cross(bl, br), tr)
-        across, down = k2 * tr - tl, k3 * bl - tl
         a, d = np.linalg.norm(across, axis=1), np.linalg.norm(down, axis=1)
-        real = np.abs(np.abs(np.log(a / d)) - np.log(ratio)) + np.abs(dot(across, down)[:, 0] / (a * d)) / 2
+        real = np.abs(np.abs(np.log(a / d)) - np.log(ratio)) + np.abs((across * down).sum(axis=1) / (a * d)) / 2
     return np.minimum(flat, np.where(np.isfinite(real), real, np.inf) + TILT_COST * flat)
 
 

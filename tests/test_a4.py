@@ -2,7 +2,7 @@ import cv2
 import numpy as np
 import pytest
 
-from hand_sizing.a4 import detect_a4, detect_reference, image_to_mm_transform, order_corners, parse_reference, pixels_to_mm
+from hand_sizing.a4 import detect_a4, detect_reference, find_reference, image_to_mm_transform, order_corners, parse_reference, pixels_to_mm
 
 
 def synthetic_photo(angle_deg: float = 0.0, landscape: bool = False) -> np.ndarray:
@@ -80,6 +80,29 @@ def test_card_is_found_from_a_tilted_phone(tilt):
     assert found is not None
     for corner in corners:
         assert np.linalg.norm(found - corner, axis=1).min() < 3
+
+
+def test_long_side_is_known_from_the_side():
+    # tilted 60 degrees sideways, the long side of the card looks like the short one
+    f, c, s = 0.75 * 1600, 0.5, np.sqrt(0.75)
+    camera = np.array([[f, 0, 600], [0, f, 800], [0, 0, 1]]) @ np.array([[c, 0, 0], [0, 1, 0], [s, 0, 330]])
+    see = lambda points: cv2.perspectiveTransform(np.float32([points]), camera)[0]
+    corners = see([[-42.8, -27], [42.8, -27], [42.8, 27], [-42.8, 27]])
+    assert np.linalg.norm(corners[1] - corners[0]) < np.linalg.norm(corners[3] - corners[0])
+
+    transform = image_to_mm_transform(corners, parse_reference("card"), (1600, 1200))
+    mm = pixels_to_mm(see([[-50, 60], [50, 60]]), transform)
+    assert np.linalg.norm(mm[1] - mm[0]) == pytest.approx(100, rel=0.02)
+
+
+@pytest.mark.parametrize("cards", [1, 2])
+def test_two_cards_are_not_a_clear_card(cards):
+    img = np.full((1600, 1600, 3), 60, np.uint8)
+    for x in (400, 1100)[:cards]:
+        cv2.fillConvexPoly(img, np.int32(cv2.boxPoints(((x, 500), (257, 162), 10))), (245, 245, 245))
+    corners, sure = find_reference(img, parse_reference("card"), min_area_ratio=0.003)
+    assert corners is not None
+    assert sure == (cards == 1)
 
 
 def test_order_corners_never_repeats_one():
