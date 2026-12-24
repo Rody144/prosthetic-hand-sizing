@@ -2,6 +2,8 @@
 # in the photo. After finding its 4 corners, a homography converts table points
 # from px to mm (works even if the phone was a bit tilted).
 
+from itertools import product
+
 import cv2
 import numpy as np
 
@@ -12,6 +14,8 @@ A4_HEIGHT_MM = 297.0
 
 WORK_SIZE = 1000  # px, big enough to find the card, small enough to be quick
 FIT_BEST = 15
+MARK_SIZE = 300  # px, the long side of a card someone marked by hand
+MARK_REACH = 0.11  # how far off a click can be, part of the side
 MIN_SCORE = 0.8  # below this it is safer to say "not found"
 # below this score, or with another shape almost as good, it was often not the card
 # (15 wrong and 77 right photos of real cards)
@@ -158,6 +162,10 @@ def find_reference(
     others = [s for s, c in found if _nearest_corner(c, corners).max() > 0.08 * size]
     sure = score >= SURE_SCORE and score - max(others, default=0.0) >= SURE_LEAD
 
+    return _fit_on_full_photo(image, corners), sure
+
+
+def _fit_on_full_photo(image: np.ndarray, corners: np.ndarray) -> np.ndarray:
     # last bit on the full photo, only a small move so it can't slip onto the print
     full = _smooth_lab(image).astype(np.float32)
     for reach in (0.02, 0.015):
@@ -165,7 +173,73 @@ def find_reference(
         if fitted is None:
             break
         corners = fitted
-    return corners.astype(np.float32), sure
+    return corners.astype(np.float32)
+
+
+def can_be_corners(marked: np.ndarray) -> bool:
+    # four points around a shape with no dents, and no two in the same place
+    p = order_corners(np.asarray(marked, dtype=np.float32))
+    sides = side_lengths(p)
+    return bool(cv2.isContourConvex(p) and sides.min() > 0.15 * sides.max() and cv2.contourArea(p) > 0.1 * sides.max() ** 2)
+
+
+def corners_from_marks(image: np.ndarray, marked: np.ndarray, size_mm: tuple[float, float]) -> np.ndarray:
+    # Someone clicked near the 4 corners. A finger is a few mm off, so look for the
+    # real sides close to the clicks: the few clearest lines for each side, then
+    # the four that make the best card together.
+    marked = order_corners(np.asarray(marked, dtype=np.float32))
+    f = min(1.0, MARK_SIZE / side_lengths(marked).max())
+    small = cv2.resize(image, None, fx=f, fy=f, interpolation=cv2.INTER_AREA) if f < 1 else image
+    lab = _smooth_lab(small).astype(np.float32)
+    needed = edge_needed(lab)
+    corners = (marked * f).astype(np.float64)
+    reach = MARK_REACH * side_lengths(corners).mean()
+    sides = [_lines_near(lab, corners[i], corners[(i + 1) % 4], reach, needed) for i in range(4)]
+
+    quads, clear = [], []
+    for four in product(*sides):
+        crossings = [np.cross(four[i - 1][1], four[i][1]) for i in range(4)]
+        if min(abs(c[2]) for c in crossings) < 1e-9:
+            continue
+        quads.append([c[:2] / c[2] for c in crossings])
+        scores = [s for s, _ in four]
+        clear.append((np.mean(scores) + min(scores)) / 2)
+    if not quads:
+        return marked
+    quads = np.array(quads, dtype=np.float32)
+    off = shape_error(quads, max(size_mm) / min(size_mm), lab.shape)
+    best = quads[np.argmax(np.array(clear) - 1.5 * np.maximum(0.0, off - 0.03))]
+    return _fit_on_full_photo(image, order_corners(best / f))
+
+
+def _lines_near(lab: np.ndarray, a: np.ndarray, b: np.ndarray, reach: float, needed: float) -> list[tuple[float, np.ndarray]]:
+    # (score, line) for the clearest lines close to the side from a to b
+    t = np.linspace(0.12, 0.88, 50)  # skip the rounded ends
+    along = (b - a) / np.linalg.norm(b - a)
+    out = np.array([-along[1], along[0]])
+    moves = np.arange(-reach, reach + 0.5, max(1.0, reach / 22))
+    start, end = (m.ravel() for m in np.meshgrid(moves, moves))
+    shift = start[:, None] + (end - start)[:, None] * t
+
+    def colour(d: float) -> np.ndarray:
+        p = (a + np.outer(t, b - a)) + (shift + d)[..., None] * out
+        x, y = p[..., 0].astype(np.float32), p[..., 1].astype(np.float32)
+        return cv2.remap(lab, x, y, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+
+    change = colour(1.5) - colour(-1.5)
+    strong = np.minimum(np.linalg.norm(change.mean(axis=1), axis=1) / needed, 1.5) / 1.5
+    whole = np.minimum(np.linalg.norm(change, axis=2) / needed, 1).mean(axis=1)
+    far = ((start / reach) ** 2 + (end / reach) ** 2) / 2
+    score = (strong + whole) / 2 - 0.12 * far
+
+    lines, kept = [], []
+    for k in np.argsort(-score):
+        if all(max(abs(start[k] - start[j]), abs(end[k] - end[j])) > 0.12 * reach + 1.5 for j in kept):
+            kept.append(k)
+            lines.append((float(score[k]), np.cross([*(a + start[k] * out), 1.0], [*(b + end[k] * out), 1.0])))
+            if len(kept) == 6:
+                break
+    return lines
 
 
 def detect_a4(image: np.ndarray, min_area_ratio: float = 0.05) -> np.ndarray | None:

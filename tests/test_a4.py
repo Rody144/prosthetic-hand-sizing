@@ -2,7 +2,18 @@ import cv2
 import numpy as np
 import pytest
 
-from hand_sizing.a4 import detect_a4, detect_reference, find_reference, image_to_mm_transform, order_corners, parse_reference, pixels_to_mm
+from hand_sizing.a4 import (
+    REFERENCES,
+    can_be_corners,
+    corners_from_marks,
+    detect_a4,
+    detect_reference,
+    find_reference,
+    image_to_mm_transform,
+    order_corners,
+    parse_reference,
+    pixels_to_mm,
+)
 
 
 def synthetic_photo(angle_deg: float = 0.0, landscape: bool = False) -> np.ndarray:
@@ -155,3 +166,19 @@ def test_white_card_on_a_white_table():
     found = detect_reference(img, parse_reference("card"), 0.003, hand)
     assert found is not None
     assert np.abs(found - [[100, 600], [357, 600], [357, 762], [100, 762]]).max() < 2.5
+
+
+def test_clicks_near_the_corners_find_the_card():
+    # a white card on grey, turned and seen a little from the side
+    card = np.float32([[300, 260], [760, 330], [700, 640], [250, 540]])
+    photo = np.full((900, 1100, 3), 120, np.uint8)
+    cv2.fillConvexPoly(photo, card.astype(np.int32), (235, 235, 235), cv2.LINE_AA)
+    clicks = card + [[14, -10], [-12, 9], [10, 13], [-9, -12]]
+    found = corners_from_marks(photo, clicks[[2, 0, 3, 1]], REFERENCES["card"])  # in any order
+    assert np.abs(found - order_corners(card)).max() < 2
+
+
+def test_four_clicks_have_to_make_a_card():
+    assert can_be_corners(np.array([[0, 0], [860, 0], [860, 540], [0, 540]]))
+    assert not can_be_corners(np.array([[0, 0], [860, 0], [860, 5], [0, 540]]))  # two in one place
+    assert not can_be_corners(np.array([[0, 0], [860, 0], [200, 150], [0, 540]]))  # a dent

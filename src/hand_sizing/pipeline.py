@@ -5,10 +5,10 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from .a4 import find_reference, image_to_mm_transform, pixels_to_mm
+from .a4 import HAND_LENGTH_MM, corners_from_marks, find_reference, image_to_mm_transform, pixels_to_mm
 from .checks import UNSURE_CARD, find_problems, is_palm_up
 from .hand import detect_hand
-from .measure import measure_hand, palm_line, scaling_percent
+from .measure import MIDDLE_TIP, WRIST, measure_hand, palm_line, scaling_percent
 from .report import annotate
 from .truesize import true_size_photo
 
@@ -35,28 +35,39 @@ def _min_area(ref_size: tuple[float, float]) -> float:
     return 0.05 if ref_size[1] >= 200 else 0.003
 
 
-def flatten_photo(image: np.ndarray, ref_size: tuple[float, float]) -> np.ndarray | None:
+def flatten_photo(image: np.ndarray, ref_size: tuple[float, float], marked: np.ndarray | None = None) -> np.ndarray | None:
     """The true-size photo when there is no whole hand to measure, like the hand that needs the device."""
-    corners, sure = find_reference(image, ref_size, _min_area(ref_size))
+    if marked is not None:
+        corners, sure = corners_from_marks(image, marked, ref_size), True
+    else:
+        corners, sure = find_reference(image, ref_size, _min_area(ref_size))
     if not sure:
         return None
     return true_size_photo(image, corners, image_to_mm_transform(corners, ref_size, image.shape))
 
 
-def measure_photo(image: np.ndarray, ref_size: tuple[float, float], design_width: float | None = None) -> PhotoResult:
-
+def measure_photo(
+    image: np.ndarray, ref_size: tuple[float, float], design_width: float | None = None, marked: np.ndarray | None = None
+) -> PhotoResult:
+    # marked: the 4 corners of the card or paper (px), when someone pointed at them
     hand = detect_hand(image)
     if hand is None:
         raise MeasureError("no hand found")
 
     # the hand tells how big the card should look
-    corners, sure = find_reference(image, ref_size, _min_area(ref_size), hand.landmarks_px)
+    if marked is not None:
+        corners, sure = corners_from_marks(image, marked, ref_size), True
+    else:
+        corners, sure = find_reference(image, ref_size, _min_area(ref_size), hand.landmarks_px)
     if corners is None:
         raise MeasureError("reference not found")
 
     transform = image_to_mm_transform(corners, ref_size, image.shape)
     points_mm = pixels_to_mm(hand.landmarks_px, transform)
     m = measure_hand(points_mm)
+    if marked is not None:
+        # a hand can't be this small or big, so it wasn't the card that got marked
+        sure = HAND_LENGTH_MM[0] <= np.linalg.norm(points_mm[MIDDLE_TIP] - points_mm[WRIST]) <= HAND_LENGTH_MM[1]
 
     a, b = palm_line(points_mm)
     palm_mm = float(np.linalg.norm(a - b))
