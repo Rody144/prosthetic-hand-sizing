@@ -48,7 +48,12 @@ BUTTON_TEXTS = json.dumps({code: [TEXTS[code]["waiting"], TEXTS[code]["measure"]
 PHOTO_CHANGED = f"(photo, lang) => ({{ __type__: 'update', interactive: !!photo, value: {BUTTON_TEXTS}[lang][photo ? 1 : 0] }})"
 # doesn't look at the photo, because it may still be uploading
 LANGUAGE_CHANGED = f"(lang, old) => {{ const t = {BUTTON_TEXTS}; return t[lang][Object.values(t).some(x => x[1] === old) ? 1 : 0]; }}"
-CSS = """
+# gradio only says "Error" when the connection drops, so say what to do instead
+CSS = f"""
+span.error {{ font-size: 0 !important; }}
+span.error::after {{ content: "{TEXTS['en']['dropped']}"; font-size: 1rem; }}
+[dir=rtl] span.error::after {{ content: "{TEXTS['ar']['dropped']}" !important; }}
+""" + """
 [dir=rtl] .prose, [dir=rtl] .prose *, [dir=rtl] label, [dir=rtl] .block { direction: rtl; text-align: right; }
 [dir=rtl] label { gap: 0.5rem; }
 bdi { white-space: nowrap; }
@@ -428,7 +433,8 @@ def visitor_language(request: gr.Request):
 en = TEXTS["en"]
 
 # delete uploaded photos every hour (they're only needed for the measurement)
-with gr.Blocks(title="Prosthetic Hand Sizing", css=CSS, delete_cache=(3600, 3600)) as demo:
+UPLOAD = f"<script>{Path(__file__).with_name('upload.js').read_text(encoding='utf-8')}</script>"
+with gr.Blocks(title="Prosthetic Hand Sizing", css=CSS, head=UPLOAD, delete_cache=(3600, 3600)) as demo:
     lang = gr.Radio(LANGUAGES, value="en", label="Language / اللغة")
     intro = gr.Markdown(en["intro"])
     with gr.Row():

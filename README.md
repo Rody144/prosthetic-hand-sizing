@@ -183,6 +183,16 @@ The back of the hand is 2 to 3 cm higher than the card, so it's closer to the ph
 
 The tool works out the distance from the size of the card in the photo, and warns under 40 cm. It assumes a normal phone camera, so a zoomed or cropped photo looks closer than it was.
 
+Studies that measured real hands and also photos of them found the same thing, by very different amounts:
+
+| Study | Photos | Photo compared with the real hand |
+|---|---|---|
+| [BHaM](https://doi.org/10.1038/s41597-026-06939-4) | palm up, distance not given | length +9 ± 10 mm, width +3 ± 7 mm |
+| [HandAnthro](https://arxiv.org/abs/2609.37855) | palm up, 45 people, phone 25 to 29 cm up | palm width +7.7 mm |
+| [Habibi et al. 2013](https://pmc.ncbi.nlm.nih.gov/articles/PMC3967428/) | 204 people, camera at a fixed distance (not given) | length +1.2 mm |
+
+None of them used this tool. They support keeping the phone further away, but they don't give one number to correct with.
+
 I thought about correcting the numbers for this, but what I have doesn't agree. On the child below it would mostly fix the length (7% too long) and make the width worse (3% short already). Next to people of the same sex and height who were measured with tools ([ANSUR II](https://www.openlab.psu.edu/ansur2)), the adults above come out 2.5% wider but 7.5% shorter, and part of that is probably a different point on the wrist. So I need real hands measured with a ruler first.
 
 ## Test with a card and a ruler
