@@ -1,6 +1,6 @@
 # everything the demo says, in both languages
 
-from hand_sizing.checks import CUT_OFF, ODD_SHAPE, UNSTABLE, UNSURE_CARD
+from hand_sizing.checks import CUT_OFF, HIDDEN_TIP, ODD_SHAPE, UNSTABLE, UNSURE_CARD
 from hand_sizing.designs import PHOENIX, PHOENIX_V3, UNLIMBITED_ARM
 
 REPO = "https://github.com/Rody144/prosthetic-hand-sizing"
@@ -53,7 +53,7 @@ TEXTS = {
         "tips": (
             "**How to take the photo**\n"
             "1. Use the **healthy** hand, so both hands end up the same size.\n"
-            "2. Lay it flat on a plain table, fingers a little apart.\n"
+            "2. Lay it flat on a plain table, palm down, fingers straight and a little apart.\n"
             "3. Put the card next to the hand, not under it.\n"
             "4. Shoot from straight above, in good light, with the whole hand and card showing.\n\n"
             "A plain card works better than one with a sticker or a photo on it."
@@ -126,6 +126,7 @@ TEXTS = {
         "retake": "Retake the photo:",
         "problems": {
             CUT_OFF: "part of the hand is outside the photo",
+            HIDDEN_TIP: "the end of the middle finger may be covered or bent, so keep it straight with nothing on it",
             ODD_SHAPE: "the hand's proportions look wrong",
             UNSTABLE: "the hand points aren't stable, the tool may be looking at the wrong thing",
             UNSURE_CARD: "the card or paper isn't clear, so put it on a plain table with nothing similar beside it",
@@ -180,7 +181,7 @@ TEXTS = {
         "tips": (
             "**طريقة التصوير**\n"
             "1. صوّر اليد **السليمة**، لتكون اليدان بنفس الحجم.\n"
-            "2. افردها على طاولة سادة، والأصابع متباعدة قليلًا.\n"
+            "2. افردها على طاولة سادة وظهرها لأعلى، والأصابع مفرودة ومتباعدة قليلًا.\n"
             "3. ضع البطاقة بجانب اليد، وليس تحتها.\n"
             "4. صوّر من فوق مباشرة، في إضاءة جيدة، مع ظهور اليد والبطاقة بالكامل.\n\n"
             "البطاقة السادة أفضل من بطاقة عليها ملصق أو صورة."
@@ -253,6 +254,7 @@ TEXTS = {
         "retake": "أعد تصوير اليد، والسبب:",
         "problems": {
             CUT_OFF: "جزء من اليد خارج الصورة",
+            HIDDEN_TIP: "ربما طرف الإصبع الأوسط مغطى أو مثني، فافرده ولا تضع فوقه شيئًا",
             ODD_SHAPE: "تناسب طول اليد مع عرضها يبدو غير صحيح",
             UNSTABLE: "تحديد نقاط اليد غير ثابت، وربما قاست الأداة شيئًا آخر",
             UNSURE_CARD: "البطاقة أو الورقة غير واضحة، فضعها على طاولة سادة وأبعد عنها أي شيء يشبهها",

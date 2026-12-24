@@ -6,6 +6,7 @@ import numpy as np
 WRIST = 0
 INDEX_MCP = 5
 MIDDLE_MCP = 9
+MIDDLE_PIP = 10
 MIDDLE_DIP = 11
 MIDDLE_TIP = 12
 PINKY_MCP = 17

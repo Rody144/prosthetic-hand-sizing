@@ -1,7 +1,7 @@
 import numpy as np
 
-from hand_sizing.checks import has_odd_shape, is_cut_off, points_agree
-from hand_sizing.measure import INDEX_MCP, MIDDLE_TIP, PINKY_MCP, WRIST
+from hand_sizing.checks import has_hidden_tip, has_odd_shape, is_cut_off, points_agree
+from hand_sizing.measure import INDEX_MCP, MIDDLE_DIP, MIDDLE_MCP, MIDDLE_PIP, MIDDLE_TIP, PINKY_MCP, WRIST
 
 
 def make_hand(length=170.0, width=62.0):
@@ -26,6 +26,15 @@ def test_fingertip_outside_the_photo_is_cut_off():
     p = make_hand()
     p[MIDDLE_TIP] = [200, -40]
     assert is_cut_off(p, 400, 400)
+
+
+def test_squeezed_fingertip_is_noticed():
+    p = make_hand()
+    p[[MIDDLE_MCP, MIDDLE_PIP, MIDDLE_DIP, MIDDLE_TIP]] = [[200, 210], [200, 165], [200, 137], [200, 116]]
+    assert not has_hidden_tip(p)
+    p[MIDDLE_TIP] = [200, 122]
+    assert has_hidden_tip(p)
+    assert has_hidden_tip(p * 0.7)  # a smaller hand gives the same answer
 
 
 def test_points_agree_allows_small_changes_only():

@@ -3,17 +3,23 @@
 import numpy as np
 
 from .hand import detect_hand
-from .measure import measure_hand
+from .measure import MIDDLE_DIP, MIDDLE_MCP, MIDDLE_PIP, MIDDLE_TIP, measure_hand
 
 # The limits come from 219 good hand photos (110 adults, zenodo.org/records/17487):
 # measuring a mirrored or upside-down copy never moved a result by more than 6%,
 # and knuckle width / hand length stayed between 0.31 and 0.39.
 MAX_CHANGE = 0.10
 WIDTH_TO_LENGTH = (0.29, 0.42)
+# When the end of the middle finger is hidden, MediaPipe squeezes the fingertip point back
+# to the part it can see, so the last part of the finger looks too short next to the other two.
+# In good photos it's about 0.58 of them, and hardly ever under this
+# (4 of 335 good photos, tested in December 2026).
+MIN_FINGER_END = 0.52
 MAX_OUTSIDE = 0.03  # part of the photo's width/height
 
 UNSTABLE = "the hand points aren't stable, the tool may be looking at the wrong thing"
 ODD_SHAPE = "the hand's proportions look wrong"
+HIDDEN_TIP = "the end of the middle finger may be covered or bent"
 CUT_OFF = "part of the hand is outside the photo"
 UNSURE_CARD = "it isn't clear which shape is the card or paper"
 
@@ -37,6 +43,13 @@ def has_odd_shape(points_mm: np.ndarray) -> bool:
     m = measure_hand(points_mm)
     low, high = WIDTH_TO_LENGTH
     return not low <= m.knuckle_width_mm / m.hand_length_mm <= high
+
+
+def has_hidden_tip(points_mm: np.ndarray) -> bool:
+    p = np.asarray(points_mm, dtype=np.float64)
+    joints = p[[MIDDLE_MCP, MIDDLE_PIP, MIDDLE_DIP, MIDDLE_TIP]]
+    first, second, end = np.linalg.norm(np.diff(joints, axis=0), axis=1)
+    return bool(end < MIN_FINGER_END * np.sqrt(first * second))
 
 
 def is_stable(image: np.ndarray, points_px: np.ndarray) -> bool:
@@ -63,6 +76,8 @@ def find_problems(image: np.ndarray, points_px: np.ndarray, points_mm: np.ndarra
         problems.append(CUT_OFF)
     if has_odd_shape(points_mm):
         problems.append(ODD_SHAPE)
+    if has_hidden_tip(points_mm):
+        problems.append(HIDDEN_TIP)
     if not is_stable(image, points_px):
         problems.append(UNSTABLE)
     return problems

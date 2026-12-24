@@ -136,6 +136,7 @@ The tool now says "retake the photo" when:
 - the width doesn't fit the length of a normal hand
 - it isn't clear which shape is the card, because the edges are weak or something else in the photo fits almost as well
 - part of the hand is outside the photo
+- the last part of the middle finger looks too short next to the rest of it. That happens when something covers the fingertip, because MediaPipe squeezes its point back to the part it can see
 
 | Checked on | Warned |
 |---|---|
@@ -145,7 +146,10 @@ The tool now says "retake the photo" when:
 | 111 photos I cropped so the fingertips were missing | 111 of 111 |
 | Photos of real cards where it took the wrong shape | 11 of 15 |
 | 343 other photos of real cards where it was right | 31 (false alarms, mostly photos from a steep angle) |
-| 21 wrong results from photos where I covered the fingertips | **only 3 of 21** |
+| 213 results more than 6% wrong, from photos where I covered the fingertips | 179 (28 before the fingertip check) |
+| 335 of the same photos with nothing covered | 4 (false alarms) |
+
+The covers were drawn on photos of 110 adults, over the middle finger or all of them, in different colours and on different backgrounds. I set the limit on one hand of each person and counted on the other hand. All of these photos show the back of the hand. On a photo with the palm facing up, the check missed every covered fingertip (8 of 8), so take the photo with the palm down.
 
 So no warning doesn't mean the result is right. All the fingers have to be visible, and it's worth looking at the lines drawn on the photo.
 
@@ -192,7 +196,7 @@ Run the tests with `pytest`.
 
 ## Taking a good photo
 
-- Put the hand flat with the fingers a little apart, so all 5 fingers can be seen.
+- Put the hand flat, palm down, with the fingers straight and a little apart, so all 5 fingers can be seen.
 - Put the card next to the hand, not under it, with the whole card visible.
 - Take the photo from straight above, in good light.
 - A plain table works best. A plain bank card works better than a card with a sticker.
@@ -202,14 +206,14 @@ Run the tests with `pytest`.
 - Tested on 110 adults, but only one child. Children's proportions may differ, so it needs more young hands before anyone relies on it.
 - Hand length was about 7% longer than the ruler on the one child I tested, and I haven't explained that yet.
 - Finding the card was tested on real cards and on hands, but only a few photos have both.
-- If something covers the fingertips, the length can be wrong and the tool usually won't notice.
+- If something covers the fingertips, the length can be wrong. The tool notices most of the time, but not always, and not when the palm faces up.
 - The hand has thickness, so it sits slightly above the table plane the card defines (it can look a few percent bigger in a close photo).
 - Only the two Phoenix hands and the UnLimbited Arm are built in. For other designs you need to know the width they fit at 100%.
 
 ## Next steps
 
 - Measure the volunteer's hand again, with a plain card, to explain the length difference.
-- Notice when something covers the fingertips.
+- Notice covered fingertips when the palm faces up.
 - Compare the forearm and wrist measurements with a tape measure on real arms.
 - Test on children's hands, with a card in the photo.
 
