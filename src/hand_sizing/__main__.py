@@ -109,6 +109,8 @@ def main(argv: list[str] | None = None) -> int:
         if arm and not r.problems:
             print(f"  {arm.name}: set the hand (wrist to fingertip) to {arm.hand_setting(r.hand_length_mm)} mm. Files: {arm.url}")
             print("  it also needs the healthy forearm (wrist to elbow crease) and the distance around the other upper arm")
+        if r.palm_up:
+            print("  the palm is facing up, turn the hand over and take the photo again (the size can come out wrong)")
         if r.problems:
             print(f"  WARNING: {'; '.join(r.problems)}. Retake the photo.")
 

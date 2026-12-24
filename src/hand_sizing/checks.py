@@ -3,7 +3,7 @@
 import numpy as np
 
 from .hand import detect_hand
-from .measure import INDEX_MCP, MIDDLE_MCP, RING_MCP, measure_hand
+from .measure import INDEX_MCP, MIDDLE_MCP, PINKY_MCP, RING_MCP, WRIST, measure_hand
 
 # The limits come from 219 good hand photos (110 adults, zenodo.org/records/17487):
 # measuring a mirrored or upside-down copy never moved a result by more than 6%,
@@ -55,6 +55,14 @@ def has_hidden_tip(points_mm: np.ndarray) -> bool:
     short_end = middle[2] < MIN_FINGER_END * np.sqrt(middle[0] * middle[1])
     short_finger = middle.sum() < MIN_MIDDLE_TO_NEIGHBOURS * np.sqrt(index.sum() * ring.sum())
     return bool(short_end or short_finger)
+
+
+def is_palm_up(points: np.ndarray, handedness: str) -> bool:
+    # going from the index finger to the little one turns one way on the back of a hand and the other way on its palm.
+    # A mirrored photo still works, because MediaPipe then sees the other hand.
+    p = np.asarray(points, dtype=np.float64)
+    (ax, ay), (bx, by) = p[INDEX_MCP] - p[WRIST], p[PINKY_MCP] - p[WRIST]
+    return bool((ax * by - ay * bx > 0) == (handedness == "Left"))
 
 
 def is_stable(image: np.ndarray, points_px: np.ndarray) -> bool:

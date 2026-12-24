@@ -6,7 +6,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from .a4 import find_reference, image_to_mm_transform, pixels_to_mm
-from .checks import UNSURE_CARD, find_problems
+from .checks import UNSURE_CARD, find_problems, is_palm_up
 from .hand import detect_hand
 from .measure import measure_hand, palm_line, scaling_percent
 from .report import annotate
@@ -25,6 +25,7 @@ class PhotoResult:
     palm_width_mm: float
     scale_percent: float | None
     problems: list[str]  # why this result may be wrong (empty = looks fine)
+    palm_up: bool  # everything was tested on the back of the hand, the palm side looks narrower
     annotated: np.ndarray  # BGR image
     true_size: np.ndarray | None  # from above, 10 px = 1 mm. None if the card isn't clear
 
@@ -76,6 +77,7 @@ def measure_photo(image: np.ndarray, ref_size: tuple[float, float], design_width
         palm_width_mm=palm_mm,
         scale_percent=scale,
         problems=problems,
+        palm_up=is_palm_up(hand.landmarks_px, hand.handedness),
         annotated=annotate(image, corners, hand, m, scale, palm_line(hand.landmarks_px), palm_mm, problems),
         true_size=flat,
     )

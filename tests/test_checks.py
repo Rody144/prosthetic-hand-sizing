@@ -1,6 +1,6 @@
 import numpy as np
 
-from hand_sizing.checks import has_hidden_tip, has_odd_shape, is_cut_off, points_agree
+from hand_sizing.checks import has_hidden_tip, has_odd_shape, is_cut_off, is_palm_up, points_agree
 from hand_sizing.measure import INDEX_MCP, MIDDLE_MCP, MIDDLE_TIP, PINKY_MCP, RING_MCP, WRIST
 
 
@@ -47,6 +47,17 @@ def test_middle_finger_shorter_than_its_neighbours_is_noticed():
     # palm up, the last part still looks normal but the whole finger is too short
     assert not has_hidden_tip(make_fingers((42, 27, 24)))
     assert has_hidden_tip(make_fingers((38, 24, 22)))
+
+
+def test_palm_up_is_noticed():
+    # fingers up and the index on the left: the back of a right hand, or the palm of a left one
+    p = make_hand()
+    assert not is_palm_up(p, "Right")
+    assert is_palm_up(p, "Left")
+    turned = 400 - p  # upside down is still the same side
+    assert not is_palm_up(turned, "Right")
+    mirrored = p * [-1, 1] + [400, 0]
+    assert not is_palm_up(mirrored, "Left")
 
 
 def test_points_agree_allows_small_changes_only():
