@@ -52,7 +52,7 @@ TEXTS = {
         "This is useful for the hand that needs the prosthetic. First check that the blurred card or paper is a clean rectangle.",
         "flat_help": "The real-size photo is for checking the fit: 10 pixels = 1 mm. Put it in Blender or Fusion with the width written "
         "at the bottom, and lay the design over it. To print it, choose 100% (actual size) and check the ruler. "
-        "The hand is a little higher than the card, so it can look a few percent bigger.",
+        "The hand is a little higher than the card, so it can look a few percent bigger here. The numbers above are already corrected for that.",
         "tips": (
             "**How to take the photo**\n"
             "1. Use the **healthy** hand, so both hands end up the same size.\n"
@@ -154,8 +154,8 @@ TEXTS = {
         "into a reply to [my e-NABLE post](https://hub.e-nable.org/content/perma?id=93161) or [a GitHub issue](https://github.com/Rody144/prosthetic-hand-sizing/issues). It only has numbers. Please don't post a photo of the hand.",
         "palm_up": "⚠️ **The palm is facing up.** Turn the hand over so its back faces the camera, and take the photo again. "
         "The tool was tested on the back of the hand. With the palm up, the hand looks narrower and the size can come out wrong.",
-        "too_close": "⚠️ **The phone was close to the hand.** The hand is higher than the card, so from this close it can look 5 to 10% bigger than it is. "
-        "Take the photo again from about 50 cm, without zoom. If you zoomed in or cropped this photo, you can ignore this.",
+        "too_close": "⚠️ **The phone was close to the hand.** The hand is higher than the card, so it looks bigger from close. The tool corrects for that, but the size is less exact from this distance. "
+        "Take the photo again from about 50 cm, without zoom. If you cropped this photo, use the whole one instead, or the size can come out too small.",
         "another": "Add another photo of the same hand",
         "add_now": "Now put the new photo in place of the old one",
         "middle": "This is the middle of **{n} photos** of this hand:",
@@ -184,9 +184,8 @@ TEXTS = {
         "note": "This is an experimental tool, not a medical device. It hasn't been properly tested on children.",
         "more": "More details",
         "tested": (
-            "Tested on 220 photos of 110 adults: on average about 3% away from what researchers measured by hand on the same photos. "
-            "A real hand can be further off, because it looks a bit bigger in a photo. Only one child's hand was compared with a ruler, "
-            "and the length came out about 7% too long. "
+            "Compared with a ruler on 39 adults: on average about 4% away in length and 5% in width. "
+            "Only one child's hand was compared with a ruler: the length came out about 3% too long and the width 6% too narrow. "
             "Finding the card was tested on 296 photos of real cards: it was right in 253, so check that the green outline sits on the card."
         ),
     },
@@ -230,7 +229,7 @@ TEXTS = {
         "هذا مفيد لليد التي تحتاج الطرف الصناعي. تأكد أولًا أن البطاقة أو الورقة المموّهة تظهر كمستطيل سليم.",
         "flat_help": "الصورة بالمقاس الحقيقي تساعد في مراجعة المقاس: كل 10 بكسل = 1 مم. ضعها في <bdi>Blender</bdi> أو <bdi>Fusion</bdi> "
         "بالعرض المكتوب أسفلها، ثم ضع التصميم فوقها. ولطباعتها اختر 100% (<bdi>Actual size</bdi>) وراجع المسطرة. "
-        "اليد أعلى قليلًا من البطاقة، فقد تظهر أكبر بنسبة بسيطة.",
+        "اليد أعلى قليلًا من البطاقة، فقد تظهر هنا أكبر بنسبة بسيطة. أما الأرقام في النتيجة فهي مصحّحة.",
         "tips": (
             "**طريقة التصوير**\n"
             "1. صوّر اليد **السليمة**، لتكون اليدان بنفس الحجم.\n"
@@ -332,8 +331,8 @@ TEXTS = {
         "في رد على [منشوري في <bdi>e-NABLE</bdi>](https://hub.e-nable.org/content/perma?id=93161) أو في [<bdi>GitHub</bdi>](https://github.com/Rody144/prosthetic-hand-sizing/issues). فيه أرقام فقط. ومن فضلك لا تنشر صورة اليد.",
         "palm_up": "⚠️ **باطن الكف لأعلى.** اقلب اليد ليكون ظهرها ناحية الكاميرا، وصوّرها من جديد. "
         "الأداة جُرّبت على ظهر اليد. وعندما يكون باطن الكف لأعلى تبدو اليد أضيق، وقد يظهر المقاس غير صحيح.",
-        "too_close": "⚠️ **الهاتف كان قريبًا من اليد.** اليد أعلى من البطاقة، فتبدو من هذا القرب أكبر من حجمها بنسبة 5 إلى 10%. "
-        "صوّرها من جديد من ارتفاع حوالي 50 سم ودون تقريب (زوم). وإذا كنت قرّبت الصورة أو قصصتها، فتجاهل هذا التنبيه.",
+        "too_close": "⚠️ **الهاتف كان قريبًا من اليد.** اليد أعلى من البطاقة، فتبدو أكبر من قريب. الأداة تصحّح ذلك، لكن المقاس أقل دقة من هذه المسافة. "
+        "صوّرها من جديد من ارتفاع حوالي 50 سم ودون تقريب (زوم). وإذا كنت قصصت الصورة، فاستخدم الصورة الكاملة، وإلا فقد يظهر المقاس أصغر من الحقيقي.",
         "another": "أضف صورة أخرى لنفس اليد",
         "add_now": "ضع الآن الصورة الجديدة مكان القديمة",
         "middle": "هذه هي القيمة الوسطى من **{n} صور** لهذه اليد:",
@@ -362,9 +361,8 @@ TEXTS = {
         "note": "هذه أداة تجريبية، وليست جهازًا طبيًا. ولم تُختبر بشكل كافٍ على الأطفال.",
         "more": "تفاصيل أكثر",
         "tested": (
-            "جُرّبت على 220 صورة لأيدي 110 بالغين، ومتوسط الفرق حوالي 3% عن قياس الباحثين يدويًا على نفس الصور. "
-            "وقد يكون الفرق أكبر عن اليد الحقيقية، لأنها تبدو أكبر قليلًا في الصورة. وقورنت يد طفل واحد فقط بالمسطرة، "
-            "وظهر الطول أكبر بحوالي 7%. "
+            "قورنت بالمسطرة على 39 بالغًا، ومتوسط الفرق حوالي 4% في الطول و5% في العرض. "
+            "وقورنت يد طفل واحد فقط بالمسطرة، فظهر الطول أكبر بحوالي 3% والعرض أقل بحوالي 6%. "
             "والعثور على البطاقة جُرّب على 296 صورة لبطاقات حقيقية، ونجح في 253 منها، فتأكد أن الإطار الأخضر على حدود البطاقة."
         ),
     },
