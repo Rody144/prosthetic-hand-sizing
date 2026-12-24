@@ -127,7 +127,16 @@ This showed a real problem. When the phone is tilted the card looks squashed, an
 - It takes about 3 seconds a photo, twice as long as before.
 - There's no hand to measure in these photos, so I gave the tool a rough hand size. This tests finding the card, not the hand measurement.
 
-So always check that the green outline sits on the card.
+So always check that the green outline sits on the card. If it doesn't, or the card isn't found, the demo lets you click on its 4 corners. A finger on a phone screen isn't exact, so the tool then looks for the real edges close to the clicks.
+
+I tried this on the 43 photos that weren't right, 3 times each, with clicks moved randomly away from the real corners:
+
+| Clicks off by about | Right (within 3%), clicks as they are | Right, after looking for the edges | More than 10% off, after |
+|---|---|---|---|
+| 2 mm | 74 of 129 | **97 of 129** | 6 |
+| 3.5 mm | 33 of 129 | **94 of 129** | 5 |
+
+On 128 photos where it was already right, it stayed right in at least 127. These clicks are simulated, I haven't tried it with real fingers on a phone yet. The ones that are still off are mostly cards held in the hand or lying on printed paper, so look at the green outline here too.
 
 Photos: MIDV-2020 by Bulatov et al., CC BY-SA 2.5, faces from [Generated Photos](https://generated.photos). They aren't included in this repo.
 

@@ -124,6 +124,15 @@ TEXTS = {
             "unlimbited-arm": f"The design is by {UNLIMBITED_ARM.credit}. It's free to use, but not for selling.",
         },
         "far_apart": "⚠️ The hand's width and length point to different sizes, so have this one checked carefully.",
+        "mark_box": "No green frame on the card, or not in the right place? Mark the card yourself",
+        "mark_help": "Click on the 4 corners of the card or paper, in any order. Close is enough, the tool then looks for the exact edges. "
+        "If the corners are rounded, click where the straight sides would meet.",
+        "mark_next": "Corner {n} of 4",
+        "mark_ready": "Now press the button below.",
+        "mark_bad": "These 4 points don't make a card. Remove the last one and try again.",
+        "mark_go": "Measure with these corners",
+        "mark_flat": "If there is a card or paper in the photo, mark its corners below and you can still measure on the photo.",
+        "marked": "You marked the card yourself, so check that the green frame lies exactly on its edges.",
         "palm_up": "⚠️ **The palm is facing up.** Turn the hand over so its back faces the camera, and take the photo again. "
         "The tool was tested on the back of the hand. With the palm up, the hand looks narrower and the size can come out wrong.",
         "another": "Add another photo of the same hand",
@@ -271,6 +280,15 @@ TEXTS = {
             "unlimbited-arm": f"التصميم من <bdi>{UNLIMBITED_ARM.credit}</bdi>. استخدامه مجاني، لكن ليس للبيع.",
         },
         "far_apart": "⚠️ عرض اليد وطولها يشيران إلى مقاسين مختلفين، فراجع المقاس جيدًا مع شخص خبير.",
+        "mark_box": "لا يوجد إطار أخضر على البطاقة، أو ليس في مكانه؟ حدّدها بنفسك",
+        "mark_help": "اضغط على الأركان الأربعة للبطاقة أو الورقة، بأي ترتيب. يكفي أن تضغط قريبًا منها، ثم تبحث الأداة عن الحواف بدقة. "
+        "وإذا كانت الأركان مستديرة، فاضغط حيث يلتقي الضلعان لو كانا مستقيمين.",
+        "mark_next": "الركن {n} من 4",
+        "mark_ready": "اضغط الآن على الزر بالأسفل.",
+        "mark_bad": "هذه النقاط الأربع لا تكوّن بطاقة. احذف آخر نقطة وحاول من جديد.",
+        "mark_go": "ابدأ القياس بهذه الأركان",
+        "mark_flat": "إذا كان في الصورة بطاقة أو ورقة، فحدّد أركانها بالأسفل، ويمكنك بعدها القياس على الصورة.",
+        "marked": "أنت حدّدت البطاقة بنفسك، فتأكد أن الإطار الأخضر على حوافها تمامًا.",
         "palm_up": "⚠️ **باطن الكف لأعلى.** اقلب اليد ليكون ظهرها ناحية الكاميرا، وصوّرها من جديد. "
         "الأداة جُرّبت على ظهر اليد. وعندما يكون باطن الكف لأعلى تبدو اليد أضيق، وقد يظهر المقاس غير صحيح.",
         "another": "أضف صورة أخرى لنفس اليد",

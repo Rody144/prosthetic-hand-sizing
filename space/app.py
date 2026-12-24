@@ -11,7 +11,7 @@ import cv2
 import gradio as gr
 import numpy as np
 
-from hand_sizing.a4 import REFERENCES
+from hand_sizing.a4 import REFERENCES, can_be_corners, order_corners
 from hand_sizing.designs import ARMS, DESIGNS, scale_for
 from hand_sizing.measure import scaling_percent
 from hand_sizing.pipeline import MeasureError, flatten_photo, measure_photo
@@ -34,6 +34,7 @@ except ImportError:  # running locally
 SHOWN_PX_PER_MM = PX_PER_MM / 2  # the photo to click on, half the size of the download
 MOST_POINTS = 20
 MOST_PHOTOS = 5
+MARK_SIZE = 1000  # px, the photo to mark the card on
 # two photos of the same hand were less than this apart 9 times in 10 (86 people, 3 photos each)
 MAX_DIFFERENCE = 0.08
 
@@ -157,9 +158,58 @@ def make_sheet(rgb, title, design, m, photos, lang):
     return gr.update(value=str(path), visible=True)
 
 
-def run(photo, ref, design="phoenix", design_width=None, lang="en", photos=(), adding=False):
+def mark_parts(photo, marks, lang, is_open=False):
+    # the box to mark the card in, the photo with the marks on it, the marks, what to do next, the button
+    t = TEXTS[lang]
+    if photo is None:
+        return gr.update(visible=False), None, [], "", gr.update(interactive=False)
+    f = min(1.0, MARK_SIZE / max(photo.shape[:2]))
+    shown = cv2.resize(photo, None, fx=f, fy=f, interpolation=cv2.INTER_AREA)
+    ready = len(marks) == 4 and can_be_corners(np.array(marks))
+    points = [tuple(int(round(v * f)) for v in p) for p in marks]
+    if ready:
+        cv2.polylines(shown, [order_corners(np.array(points)).astype(np.int32)], True, (0, 200, 0), 2)
+    for p in points:
+        cv2.circle(shown, p, 7, (255, 255, 255), -1, cv2.LINE_AA)
+        cv2.circle(shown, p, 5, (230, 0, 0), -1, cv2.LINE_AA)
+    if len(marks) < 4:
+        hint = t["mark_next"].format(n=len(marks) + 1)
+    else:
+        hint = t["mark_ready"] if ready else t["mark_bad"]
+    return gr.update(visible=True, open=is_open), shown, marks, hint, gr.update(interactive=ready)
+
+
+def add_mark(photo, marks, lang, click: gr.SelectData):
+    if photo is not None and len(marks) < 4:
+        f = min(1.0, MARK_SIZE / max(photo.shape[:2]))
+        marks = marks + [[v / f for v in click.index]]
+    return mark_parts(photo, marks, lang, is_open=True)
+
+
+def undo_mark(photo, marks, lang):
+    return mark_parts(photo, marks[:-1], lang, is_open=True)
+
+
+def measure(photo, ref, design="phoenix", design_width=None, lang="en", photos=(), adding=False):
+    out = run(photo, ref, design, design_width, lang, photos, adding)
+    # no real-size photo means that it couldn't find the card, or wasn't sure
+    return *out, *mark_parts(photo, [], lang, is_open=not out[2]["visible"])
+
+
+def measure_marked(photo, ref, design, design_width, lang, photos, adding, marks):
+    if photo is None or len(marks) != 4:
+        return measure(photo, ref, design, design_width, lang, photos, adding)
+    if not adding:
+        # this photo may be in the list already, with the wrong card
+        photos, adding = photos[:-1], True
+    out = run(photo, ref, design, design_width, lang, photos, adding, marks)
+    return *out, *mark_parts(photo, marks, lang)
+
+
+def run(photo, ref, design="phoenix", design_width=None, lang="en", photos=(), adding=False, marks=None):
     t = TEXTS[lang]
     photos = list(photos) if adding else []
+    marked = np.array(marks) if marks else None
     kept = f"\n\n{t['kept'].format(n=len(photos))}" if photos else ""
     no_sheet = gr.update(value=None, visible=False)
     # when a photo can't be used, the ones before it stay
@@ -172,12 +222,14 @@ def run(photo, ref, design="phoenix", design_width=None, lang="en", photos=(), a
     width = design_width if design == "other" and design_width and design_width > 0 else None
 
     try:
-        r = measure_photo(image, REFERENCES[ref], width)
+        r = measure_photo(image, REFERENCES[ref], width, marked)
     except MeasureError as e:
         text = t["errors"].get(str(e), str(e))
         # the hand that needs the device may not look like a whole hand, but its photo is still useful
-        flat = flatten_photo(image, REFERENCES[ref]) if str(e) == "no hand found" else None
+        flat = flatten_photo(image, REFERENCES[ref], marked) if str(e) == "no hand found" else None
         if flat is None:
+            if str(e) == "no hand found":
+                text += f"\n\n{t['mark_flat']}"
             return None, text + kept, *true_size_parts(None, lang), *not_added
         return None, f"{text}\n\n{t['only_flat']}\n\n{t['flat_help']}{kept}", *true_size_parts(flat, lang, is_open=True), *not_added
 
@@ -247,6 +299,8 @@ def run(photo, ref, design="phoenix", design_width=None, lang="en", photos=(), a
         title = f"{t['palm']}: {m['palm']:.0f} {t['mm']}"
         parts = [table, t["need_width"]]
 
+    if marks:
+        parts.append(t["marked"])
     if r.palm_up:
         parts.insert(0, t["palm_up"])
     if not good and kept:
@@ -294,6 +348,13 @@ def set_language(lang):
         another_button(lang, []),
         [],
         False,
+        gr.update(label=t["mark_box"], visible=False),
+        None,
+        [],
+        "",
+        gr.update(value=t["mark_go"], interactive=False),
+        gr.update(value=t["undo"]),
+        t["mark_help"],
     )
 
 
@@ -321,6 +382,14 @@ with gr.Blocks(title="Prosthetic Hand Sizing", css=CSS, delete_cache=(3600, 3600
             # no share button: it would post the photo on a public page
             out_img = gr.Image(label=en["result"], show_share_button=False)
             out_txt = gr.Markdown()
+            with gr.Accordion(en["mark_box"], open=False, visible=False) as mark_box:
+                mark_help = gr.Markdown(en["mark_help"])
+                marks = gr.State([])
+                mark_board = gr.Image(show_label=False, interactive=False, format="jpeg", elem_classes="ruler",
+                                      show_download_button=False, show_fullscreen_button=False, show_share_button=False)
+                mark_hint = gr.Markdown()
+                mark_undo = gr.Button(en["undo"], size="sm")
+                mark_go = gr.Button(en["mark_go"], variant="secondary", interactive=False)
             sheet = gr.DownloadButton(en["sheet"], visible=False)
             another = gr.Button(en["another"], visible=False)
             photos = gr.State([])
@@ -336,15 +405,23 @@ with gr.Blocks(title="Prosthetic Hand Sizing", css=CSS, delete_cache=(3600, 3600
                 undo = gr.Button(en["undo"], size="sm")
 
     more_photos = [sheet, another, photos, adding]
-    go.click(run, [photo, ref, design, design_width, lang, photos, adding],
-             [out_img, out_txt, download, box, board, points, distances, *more_photos])
+    marking = [mark_box, mark_board, marks, mark_hint, mark_go]
+    asked = [photo, ref, design, design_width, lang, photos, adding]
+    result = [out_img, out_txt, download, box, board, points, distances, *more_photos, *marking]
+    go.click(measure, asked, result, api_name="run")
+    mark_go.click(measure_marked, [*asked, marks], result, api_name=False)
+    mark_board.select(add_mark, [photo, marks, lang], marking, api_name=False, show_progress="hidden",
+                      trigger_mode="multiple")  # or a quick second click gets lost
+    mark_undo.click(undo_mark, [photo, marks, lang], marking, api_name=False, show_progress="hidden")
+    # the marks belong to the old photo
+    photo.change(lambda: (gr.update(visible=False), []), None, [mark_box, marks], api_name=False, show_progress="hidden")
     another.click(add_photo, lang, [photo, adding, another], api_name=False)
     drawing = [board, points, distances]
     board.select(add_point, [download, points, lang], drawing, api_name=False, show_progress="hidden")
     undo.click(undo_point, [download, points, lang], drawing, api_name=False, show_progress="hidden")
     design.change(lambda d: gr.update(visible=d == "other"), design, design_width, api_name=False)
     page = [intro, photo, ref, design, design_width, tips, out_img, out_txt, download, box, board, points, distances]
-    page += [undo, box_help, *more_photos]
+    page += [undo, box_help, *more_photos, *marking, mark_undo, mark_help]
     lang.change(set_language, lang, page, js=SET_DIRECTION, api_name=False)
     photo.change(None, [photo, lang], go, js=PHOTO_CHANGED, api_name=False)
     lang.change(None, [lang, go], go, js=LANGUAGE_CHANGED, api_name=False)

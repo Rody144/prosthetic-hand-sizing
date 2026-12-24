@@ -6,6 +6,7 @@ import pytest
 
 pytest.importorskip("gradio")
 sys.path.insert(0, str(Path(__file__).parents[1] / "space"))
+import app  # noqa: E402
 from app import middle, too_different  # noqa: E402
 from sheet import PAGE, save_sheet  # noqa: E402
 
@@ -42,3 +43,24 @@ def test_everything_fits_on_the_page(tmp_path, rtl, monkeypatch):
         save_sheet(path, np.zeros((1600, 1200, 3), np.uint8), t["arm_title"].format(hand=190), t["sheet_name"], lines, before, [t["note"], SPACE], rtl)
         assert path.read_bytes().startswith(b"%PDF")
         assert pages[-1].y < PAGE[1] - 40
+
+
+def test_marking_a_card_that_was_not_found():
+    # no hand in the photo, and a card with hardly any contrast
+    picture = np.full((900, 1200, 3), 200, np.uint8)
+    picture[300:570, 400:828] = 204
+    first = app.measure(picture, "card")
+    assert not first[2]["visible"] and first[11]["open"]
+    corners = [[405, 296], [825, 304], [832, 566], [396, 573]]
+    marked = app.measure_marked(picture, "card", "phoenix", None, "en", [], False, corners)
+    assert marked[2]["visible"]  # now there is a photo at its real size
+    assert marked[13] == corners
+
+
+def test_marking_the_same_photo_again_does_not_count_it_twice(monkeypatch):
+    seen = []
+    monkeypatch.setattr(app, "run", lambda *a: seen.append(a[5:7]) or (None,) * 11)
+    photo, corners = np.zeros((90, 120, 3), np.uint8), [[10, 10], [60, 10], [60, 40], [10, 40]]
+    app.measure_marked(photo, "card", "phoenix", None, "en", ["one", "two"], False, corners)
+    app.measure_marked(photo, "card", "phoenix", None, "en", ["one"], True, corners)  # it wasn't added
+    assert seen == [(["one"], True), (["one"], True)]
