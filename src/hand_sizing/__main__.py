@@ -7,7 +7,7 @@ from pathlib import Path
 import cv2
 
 from .a4 import parse_reference
-from .designs import DESIGNS, scale_for
+from .designs import ARMS, DESIGNS, scale_for
 from .pipeline import MeasureError, measure_photo
 from .report import append_csv
 from .truesize import save_true_size
@@ -26,8 +26,8 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument(
         "--design",
-        choices=list(DESIGNS),
-        help="suggest the print scale for a known design (measure the unaffected hand)",
+        choices=[*DESIGNS, *ARMS],
+        help="suggest the size for a known design (measure the unaffected hand)",
     )
     parser.add_argument(
         "--ref",
@@ -105,6 +105,10 @@ def main(argv: list[str] | None = None) -> int:
         if fit:
             print(f"  {design.name}: {fit.by_width:.0f}% by width, {fit.by_length:.0f}% by length. Files: {design.url}")
             print(f"  space inside for the palm: about {design.inside_mm * fit.percent / 100:.0f} mm, padding included")
+        arm = ARMS.get(args.design)
+        if arm and not r.problems:
+            print(f"  {arm.name}: set the hand (wrist to fingertip) to {arm.hand_setting(r.hand_length_mm)} mm. Files: {arm.url}")
+            print("  it also needs the healthy forearm (wrist to elbow crease) and the distance around the other upper arm")
         if r.problems:
             print(f"  WARNING: {'; '.join(r.problems)}. Retake the photo.")
 

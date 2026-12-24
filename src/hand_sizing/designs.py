@@ -39,6 +39,35 @@ PHOENIX_V3 = Design(
 )
 DESIGNS = {"phoenix": PHOENIX, "phoenix-v3": PHOENIX_V3}
 
+
+@dataclass(frozen=True)
+class ArmDesign:
+    # for people whose elbow bends but who can't use a hand moved by the wrist.
+    # Its page makes the files from three lengths, there is no print scale to work out
+    name: str
+    hand_mm: tuple[int, int]  # the smallest and biggest its page accepts
+    forearm_mm: tuple[int, int]
+    upper_arm_mm: tuple[int, int]
+    url: str
+    credit: str
+
+    def hand_setting(self, hand_length_mm: float) -> int:
+        low, high = self.hand_mm
+        return min(max(round(hand_length_mm), low), high)
+
+
+# The limits are the ones on its Customizer page (read in December 2026). Its makers don't
+# go under 135 mm because small parts are a choking risk and the pins get weak.
+UNLIMBITED_ARM = ArmDesign(
+    name="UnLimbited Arm v2.1",
+    hand_mm=(135, 230),
+    forearm_mm=(120, 315),
+    upper_arm_mm=(110, 350),
+    url="https://www.thingiverse.com/thing:1672381",
+    credit="Team UnLimbited, CC BY-NC-SA 4.0",
+)
+ARMS = {"unlimbited-arm": UNLIMBITED_ARM}
+
 STEP = 5  # the sizing sheet goes in steps of 5%
 FAR_APART = 15
 

@@ -9,7 +9,7 @@ import gradio as gr
 import numpy as np
 
 from hand_sizing.a4 import REFERENCES
-from hand_sizing.designs import DESIGNS, scale_for
+from hand_sizing.designs import ARMS, DESIGNS, scale_for
 from hand_sizing.pipeline import MeasureError, flatten_photo, measure_photo
 from hand_sizing.truesize import PX_PER_MM, measure_points, save_true_size
 from texts import SIZING_RANGE, TEXTS
@@ -47,7 +47,7 @@ def ref_choices(lang):
 
 def design_choices(lang):
     t = TEXTS[lang]
-    return [(t["designs"][d], d) for d in DESIGNS] + [(t["other_design"], "other")]
+    return [(t["designs"][d], d) for d in [*DESIGNS, *ARMS]] + [(t["other_design"], "other")]
 
 
 def true_size_parts(picture, lang, is_open=False):
@@ -148,6 +148,18 @@ def run(photo, ref, design="phoenix", design_width=None, lang="en"):
         parts += [steps, t["before"].format(inside=inside), table]
         details.insert(0, t["why"].format(width=s.by_width, length=s.by_length))
         details.append(t["credit"][design])
+    elif design in ARMS:
+        arm = ARMS[design]
+        hand = arm.hand_setting(r.hand_length_mm)
+        parts = ["## " + t["arm_title"].format(hand=hand)]
+        if abs(hand - r.hand_length_mm) > 1:
+            parts.append(t["arm_limit"].format(low=arm.hand_mm[0], high=arm.hand_mm[1], length=r.hand_length_mm))
+        parts += [
+            t["arm_steps"].format(hand=hand, forearm=t["arm_forearm"][ref]),
+            t["arm_before"],
+            table,
+        ]
+        details.append(t["credit"][design])
     elif width:
         parts = ["## " + t["scale"].format(percent=r.scale_percent), table]
     else:
@@ -159,7 +171,7 @@ def run(photo, ref, design="phoenix", design_width=None, lang="en"):
     parts += [f"*{t['note']}*", f"<details><summary>{t['more']}</summary>{more}</details>"]
     text = "\n\n".join(parts)
 
-    return cv2.cvtColor(r.annotated, cv2.COLOR_BGR2RGB), text, *true_size_parts(r.true_size, lang, is_open=bool(r.problems))
+    return cv2.cvtColor(r.annotated, cv2.COLOR_BGR2RGB), text, *true_size_parts(r.true_size, lang, is_open=bool(r.problems) or (design in ARMS and ref == "a4"))
 
 
 def set_language(lang):

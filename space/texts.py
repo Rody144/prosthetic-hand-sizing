@@ -1,13 +1,14 @@
 # everything the demo says, in both languages
 
 from hand_sizing.checks import CUT_OFF, ODD_SHAPE, UNSTABLE, UNSURE_CARD
-from hand_sizing.designs import PHOENIX, PHOENIX_V3
+from hand_sizing.designs import PHOENIX, PHOENIX_V3, UNLIMBITED_ARM
 
 REPO = "https://github.com/Rody144/prosthetic-hand-sizing"
 
 # the page that makes the scaled UnLimbited Phoenix files, and the sizes it can make (%)
 SIZING_PAGE = PHOENIX.url + "/customizer"
 SIZING_RANGE = (100, 160)
+ARM_PAGE = UNLIMBITED_ARM.url + "/customizer"
 
 TEXTS = {
     "en": {
@@ -24,10 +25,11 @@ TEXTS = {
         "what_ref": "What's next to the hand?",
         "card": "Bank / ID card (85.6 × 54 mm)",
         "a4": "A4 paper (297 × 210 mm)",
-        "what_design": "Which prosthetic hand will you print?",
+        "what_design": "What will you print?",
         "designs": {
             "phoenix": "UnLimbited Phoenix: a website makes the files in your size",
             "phoenix-v3": "Phoenix v3: you change the size in the printing program",
+            "unlimbited-arm": "UnLimbited Arm: a hand and forearm, moved by bending the elbow",
         },
         "other_design": "Another design",
         "design": "Hand width that design is made for, in mm",
@@ -83,6 +85,26 @@ TEXTS = {
             f"The [design page]({SIZING_PAGE}) only makes sizes from {SIZING_RANGE[0]}% to {SIZING_RANGE[1]}%, "
             "so this hand needs Phoenix v3 instead, resized by someone experienced."
         ),
+        "arm_title": "Hand length for the arm: {hand} mm",
+        "arm_limit": "⚠️ The hand measured {length:.0f} mm, but the page only makes hands from {low} to {high} mm. "
+        "So the printed hand won't be the same size as the other one. Ask someone experienced if it's still a good choice.",
+        "arm_steps": (
+            "This arm needs **3 measurements**. The photo gives the first one:\n"
+            "1. **Wrist Joint to Fingertip: {hand} mm**\n"
+            "2. **Wrist Joint to Elbow Crease:** the **healthy** arm, from the wrist to the fold inside the elbow. {forearm}\n"
+            "3. **Bicep Circumference:** the arm that **needs** the device. Put a tape measure around the middle of the upper arm.\n\n"
+            f"Open the [design page]({ARM_PAGE}), sign in (it's free), choose left or right (the side that needs the device), "
+            "enter the 3 numbers and download the files."
+        ),
+        "arm_forearm": {
+            "card": "Use a tape measure. A card is too small to measure this far from it, but a photo with A4 paper works.",
+            "a4": "Use a tape measure, or click on both points in the photo below if the elbow fold is in it.",
+        },
+        "arm_before": (
+            "**Before you print**\n"
+            "- This design only works if the elbow can bend, because that's what closes the hand.\n"
+            "- Ask someone who has made these arms if it suits this person, and to check the 3 numbers."
+        ),
         "before": (
             "**Before you print**\n"
             "- Ask someone who has made these hands to check the size.\n"
@@ -97,6 +119,7 @@ TEXTS = {
         "credit": {
             "phoenix": f"The design is by {PHOENIX.credit}. It's free to use, but not for selling.",
             "phoenix-v3": f"The design is by {PHOENIX_V3.credit}. It's free to use if you credit them.",
+            "unlimbited-arm": f"The design is by {UNLIMBITED_ARM.credit}. It's free to use, but not for selling.",
         },
         "far_apart": "⚠️ The hand's width and length point to different sizes, so have this one checked carefully.",
         "dont_use": "Don't use this result",
@@ -129,10 +152,11 @@ TEXTS = {
         "what_ref": "ما الموجود بجانب اليد؟",
         "card": "بطاقة بنكية أو بطاقة هوية (85.6 × 54 مم)",
         "a4": "ورقة A4 (297 × 210 مم)",
-        "what_design": "أي يد صناعية ستطبع؟",
+        "what_design": "ماذا ستطبع؟",
         "designs": {
             "phoenix": "يد UnLimbited Phoenix: موقع يجهّز لك الملفات بالمقاس",
             "phoenix-v3": "يد Phoenix v3: تغيّر المقاس بنفسك في برنامج الطباعة",
+            "unlimbited-arm": "ذراع UnLimbited Arm: يد وساعد، وتتحرك بثني الكوع",
         },
         "other_design": "تصميم آخر",
         "design": "عرض اليد التي صُمّم لها، بالمليمتر",
@@ -188,6 +212,26 @@ TEXTS = {
             f"[صفحة التصميم]({SIZING_PAGE}) تجهّز المقاسات من {SIZING_RANGE[0]}% إلى {SIZING_RANGE[1]}% فقط، "
             "لذلك اختر <bdi>Phoenix v3</bdi> لهذه اليد، مع شخص خبير يغيّر حجم الملفات."
         ),
+        "arm_title": "طول اليد للذراع: {hand} مم",
+        "arm_limit": "⚠️ طول اليد <bdi>{length:.0f} مم</bdi>، لكن الصفحة تجهّز أيدي من {low} إلى {high} مم فقط. "
+        "لذلك لن تكون اليد المطبوعة بحجم اليد الأخرى. اسأل شخصًا خبيرًا إن كانت مناسبة.",
+        "arm_steps": (
+            "هذه الذراع تحتاج **3 مقاسات**، والصورة تعطيك الأول:\n"
+            "1. <bdi>**Wrist Joint to Fingertip**</bdi>: <bdi>**{hand} مم**</bdi>\n"
+            "2. <bdi>**Wrist Joint to Elbow Crease**</bdi>: الذراع **السليمة**، من الرسغ إلى ثنية الكوع من الداخل. {forearm}\n"
+            "3. <bdi>**Bicep Circumference**</bdi>: الذراع التي **تحتاج** الجهاز. لُف شريط القياس حول منتصف أعلى الذراع.\n\n"
+            f"افتح [صفحة التصميم]({ARM_PAGE})، وسجّل الدخول (مجاني)، واختر اليمنى أو اليسرى (الجهة التي تحتاج الجهاز)، "
+            "ثم اكتب المقاسات الثلاثة وحمّل الملفات."
+        ),
+        "arm_forearm": {
+            "card": "استخدم شريط القياس. البطاقة صغيرة ولا تكفي لقياس مسافة بعيدة عنها، لكن صورة مع ورقة A4 تكفي.",
+            "a4": "استخدم شريط القياس، أو اضغط على النقطتين في الصورة بالأسفل إذا كانت ثنية الكوع ظاهرة.",
+        },
+        "arm_before": (
+            "**قبل الطباعة**\n"
+            "- هذا التصميم يعمل فقط إذا كان الكوع يُثنى، لأن ثنيه هو ما يغلق اليد.\n"
+            "- اسأل شخصًا صنع هذه الأذرع من قبل إن كانت مناسبة للشخص، واطلب منه مراجعة المقاسات الثلاثة."
+        ),
         "before": (
             "**قبل الطباعة**\n"
             "- اطلب من شخص صنع هذه الأيدي من قبل أن يراجع المقاس.\n"
@@ -202,6 +246,7 @@ TEXTS = {
         "credit": {
             "phoenix": f"التصميم من <bdi>{PHOENIX.credit}</bdi>. استخدامه مجاني، لكن ليس للبيع.",
             "phoenix-v3": f"التصميم من <bdi>{PHOENIX_V3.credit}</bdi>. استخدامه مجاني، بشرط ذكر المصدر.",
+            "unlimbited-arm": f"التصميم من <bdi>{UNLIMBITED_ARM.credit}</bdi>. استخدامه مجاني، لكن ليس للبيع.",
         },
         "far_apart": "⚠️ عرض اليد وطولها يشيران إلى مقاسين مختلفين، فراجع المقاس جيدًا مع شخص خبير.",
         "dont_use": "لا تعتمد على هذه النتيجة",

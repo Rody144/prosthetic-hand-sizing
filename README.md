@@ -59,6 +59,20 @@ e-NABLE also says that sizing from two measurements is less reliable than their 
 
 The design files aren't included here. I left out the Raptor Reloaded on purpose: its own page says it's no longer recommended, because its grip is weaker than newer designs.
 
+## Sizing an UnLimbited Arm
+
+If the wrist can't move a hand but the elbow bends, there is the [UnLimbited Arm v2.1](https://www.thingiverse.com/thing:1672381) (by Team UnLimbited, CC BY-NC-SA 4.0). It has no print scale. Its Customizer page makes the files from three measurements:
+
+| Measurement | Which arm | How |
+|---|---|---|
+| Wrist to fingertip | the healthy one | from the photo |
+| Wrist to the fold of the elbow | the healthy one | tape measure, or two clicks on a photo with A4 paper |
+| Around the middle of the upper arm | the one that needs the device | tape measure |
+
+A bank card is too small for the forearm. I simulated small mistakes in finding the corners (half a pixel to 2 pixels): a 250 mm forearm came out 1 to 4% wrong on average with a card, and 0.2% or less with A4 paper. This is only a simulation, I haven't compared it with a real arm yet.
+
+The page doesn't make hands shorter than 135 mm, because small parts are a choking risk and the pins get weak. The tool says so when the hand is smaller.
+
 ## Test on 220 photos
 
 I ran the tool on a public set of hand photos from the Universities of Kent, Southampton and Dundee ([Miguel-Hurtado et al., 2016](https://zenodo.org/records/17487), CC BY-NC 4.0). It has both hands of 112 adults, with lengths and widths measured by the researchers. The rulers in the photos gave me the scale. I couldn't read them in 4 photos, which leaves 220 photos of 110 people.
@@ -171,7 +185,7 @@ python -m hand_sizing photo.jpg --ref a4 --design-width 70
 
 - `--ref`: `card` (bank/ID card), `a4`, or a custom size like `148x210` (mm).
 - `--true-size`: also saves the photo at its real size.
-- `--design phoenix` or `--design phoenix-v3`: suggests the scale for that hand.
+- `--design phoenix` or `--design phoenix-v3`: suggests the scale for that hand. `--design unlimbited-arm` gives the hand length to enter on its page.
 - `--design-width`: for any other design, the palm width (mm, skin to skin) the prosthetic design fits at 100%. When given, the tool prints the suggested scale.
 
 Run the tests with `pytest`.
@@ -190,13 +204,13 @@ Run the tests with `pytest`.
 - Finding the card was tested on real cards and on hands, but only a few photos have both.
 - If something covers the fingertips, the length can be wrong and the tool usually won't notice.
 - The hand has thickness, so it sits slightly above the table plane the card defines (it can look a few percent bigger in a close photo).
-- Only the two Phoenix hands are built in. For other designs you need to know the width they fit at 100%.
+- Only the two Phoenix hands and the UnLimbited Arm are built in. For other designs you need to know the width they fit at 100%.
 
 ## Next steps
 
 - Measure the volunteer's hand again, with a plain card, to explain the length difference.
 - Notice when something covers the fingertips.
-- Add wrist and forearm measurements for wrist-powered devices.
+- Compare the forearm and wrist measurements with a tape measure on real arms.
 - Test on children's hands, with a card in the photo.
 
 ## Author

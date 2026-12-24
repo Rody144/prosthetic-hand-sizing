@@ -2,7 +2,7 @@ import sys
 from pathlib import Path
 
 from hand_sizing import checks
-from hand_sizing.designs import DESIGNS
+from hand_sizing.designs import ARMS, DESIGNS
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "space"))
 from texts import TEXTS  # noqa: E402
@@ -31,7 +31,17 @@ def test_print_steps_fill_in_the_size():
 
 def test_every_design_has_its_texts():
     for t in TEXTS.values():
-        for texts in (t["designs"], t["print_it"], t["credit"]):
-            assert texts.keys() == DESIGNS.keys()
+        assert t["print_it"].keys() == DESIGNS.keys()
+        for texts in (t["designs"], t["credit"]):
+            assert texts.keys() == {**DESIGNS, **ARMS}.keys()
         for name, design in DESIGNS.items():
             assert design.url in t["print_it"][name]
+
+
+def test_arm_steps_fill_in_the_hand_and_link_its_page():
+    for t in TEXTS.values():
+        for forearm in t["arm_forearm"].values():
+            steps = t["arm_steps"].format(hand=186, forearm=forearm)
+            assert "186" in steps and forearm in steps
+            assert ARMS["unlimbited-arm"].url in steps
+        assert "120" in t["arm_limit"].format(length=120.2, low=135, high=230)
