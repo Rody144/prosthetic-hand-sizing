@@ -133,6 +133,24 @@ TEXTS = {
         "mark_go": "Measure with these corners",
         "mark_flat": "If there is a card or paper in the photo, mark its corners below and you can still measure on the photo.",
         "marked": "You marked the card yourself, so check that the green frame lies exactly on its edges.",
+        "compare_box": "Do you have a ruler? Check how close the tool is",
+        "compare_help": "Lay the hand flat with the back up, and measure in a straight line, like in the picture:\n\n"
+        "**1. Hand length:** from the crease between the palm and the wrist to the end of the middle finger. The crease is on the palm side, so mark its place on the side of the wrist first.\n\n"
+        "**2. Palm width:** the widest part across the knuckles, without the thumb.\n\n"
+        "Measure before looking at the tool's numbers if you can.",
+        "compare_length": "1. Hand length (mm)",
+        "compare_palm": "2. Palm width (mm)",
+        "compare_age": "Whose hand is it? (optional)",
+        "child": "A child",
+        "adult": "An adult",
+        "compare_go": "Compare",
+        "compare_check": "Check the numbers. Hand length is usually 80 to 250 mm, and palm width 35 to 130 mm.",
+        "by_tool": "Tool",
+        "by_ruler": "Ruler",
+        "difference": "Difference",
+        "compare_line": "Copy this",
+        "compare_send": "This helps me a lot, even when the difference is big. The tool doesn't save or send these numbers, so if you want to share it, copy the line below "
+        "into a reply to [my e-NABLE post](https://hub.e-nable.org/content/perma?id=93161) or [a GitHub issue](https://github.com/Rody144/prosthetic-hand-sizing/issues). It only has numbers. Please don't post a photo of the hand.",
         "palm_up": "⚠️ **The palm is facing up.** Turn the hand over so its back faces the camera, and take the photo again. "
         "The tool was tested on the back of the hand. With the palm up, the hand looks narrower and the size can come out wrong.",
         "too_close": "⚠️ **The phone was close to the hand.** The hand is higher than the card, so from this close it can look 5 to 10% bigger than it is. "
@@ -292,6 +310,24 @@ TEXTS = {
         "mark_go": "ابدأ القياس بهذه الأركان",
         "mark_flat": "إذا كان في الصورة بطاقة أو ورقة، فحدّد أركانها بالأسفل، ويمكنك بعدها القياس على الصورة.",
         "marked": "أنت حدّدت البطاقة بنفسك، فتأكد أن الإطار الأخضر على حوافها تمامًا.",
+        "compare_box": "عندك مسطرة؟ تأكد من دقة الأداة",
+        "compare_help": "ضع اليد مفرودة وظهرها لأعلى، وقِس في خط مستقيم كما في الصورة:\n\n"
+        "**1. طول اليد:** من الخط الفاصل بين الكف والرسغ حتى نهاية الإصبع الأوسط. هذا الخط في باطن اليد، فضع علامة عند مكانه على جانب الرسغ أولًا.\n\n"
+        "**2. عرض الكف:** أعرض مكان عند مفاصل الأصابع، دون الإبهام.\n\n"
+        "ومن الأفضل أن تقيس قبل أن ترى أرقام الأداة.",
+        "compare_length": "1. طول اليد (مم)",
+        "compare_palm": "2. عرض الكف (مم)",
+        "compare_age": "لمن هذه اليد؟ (اختياري)",
+        "child": "طفل",
+        "adult": "شخص بالغ",
+        "compare_go": "قارن",
+        "compare_check": "راجع الأرقام. طول اليد يكون عادة بين 80 و250 مم، وعرض الكف بين 35 و130 مم.",
+        "by_tool": "الأداة",
+        "by_ruler": "المسطرة",
+        "difference": "الفرق",
+        "compare_line": "انسخ هذا السطر",
+        "compare_send": "هذه المقارنة تساعدني كثيرًا، حتى لو كان الفرق كبيرًا. الأداة لا تحفظ هذه الأرقام ولا ترسلها، فإذا أحببت أن تشاركها فانسخ السطر بالأسفل "
+        "في رد على [منشوري في <bdi>e-NABLE</bdi>](https://hub.e-nable.org/content/perma?id=93161) أو في [<bdi>GitHub</bdi>](https://github.com/Rody144/prosthetic-hand-sizing/issues). فيه أرقام فقط. ومن فضلك لا تنشر صورة اليد.",
         "palm_up": "⚠️ **باطن الكف لأعلى.** اقلب اليد ليكون ظهرها ناحية الكاميرا، وصوّرها من جديد. "
         "الأداة جُرّبت على ظهر اليد. وعندما يكون باطن الكف لأعلى تبدو اليد أضيق، وقد يظهر المقاس غير صحيح.",
         "too_close": "⚠️ **الهاتف كان قريبًا من اليد.** اليد أعلى من البطاقة، فتبدو من هذا القرب أكبر من حجمها بنسبة 5 إلى 10%. "

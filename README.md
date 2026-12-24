@@ -226,6 +226,10 @@ python -m hand_sizing photo.jpg --ref a4 --design-width 70
 
 Run the tests with `pytest`.
 
+## Do you have a ruler?
+
+What I need most is real hands measured with a ruler. In the demo, open "Do you have a ruler?" under the result. It shows where to measure (from the wrist crease to the end of the middle finger, and across the knuckles without the thumb), and compares your numbers with the tool's. If you want to share the comparison, it gives you a line with only the numbers to copy into [an issue](https://github.com/Rody144/prosthetic-hand-sizing/issues). It doesn't save or send them, and please don't post photos of the hand.
+
 ## Taking a good photo
 
 - Put the hand flat, palm down, with the fingers straight and a little apart, so all 5 fingers can be seen.

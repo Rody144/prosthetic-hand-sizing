@@ -4,4 +4,4 @@ opencv-python-headless>=4.8
 numpy<2
 arabic-reshaper
 python-bidi
-hand-sizing @ git+https://github.com/Rody144/prosthetic-hand-sizing@a83849eed5192737e05ae0ec15612289b19aac7d
+hand-sizing @ git+https://github.com/Rody144/prosthetic-hand-sizing@303582fadfe54e332bcb1bd2e34bde26d3c99e82

@@ -53,6 +53,9 @@ CSS = """
 [dir=rtl] label { gap: 0.5rem; }
 bdi { white-space: nowrap; }
 .ruler img { cursor: crosshair; }
+.prose td, .prose th { overflow-wrap: normal; word-break: normal; }
+[dir=rtl] .copy label > span { padding-right: 2.5rem; }
+[dir=rtl] .size label > span { direction: rtl; }
 """
 
 
@@ -63,6 +66,10 @@ def ref_choices(lang):
 def design_choices(lang):
     t = TEXTS[lang]
     return [(t["designs"][d], d) for d in [*DESIGNS, *ARMS]] + [(t["other_design"], "other")]
+
+
+def age_choices(lang):
+    return [(TEXTS[lang]["child"], "child"), (TEXTS[lang]["adult"], "adult")]
 
 
 def true_size_parts(picture, lang, is_open=False):
@@ -190,10 +197,50 @@ def undo_mark(photo, marks, lang):
     return mark_parts(photo, marks[:-1], lang, is_open=True)
 
 
+def compare_parts(tool, lang):
+    # the box to compare with a ruler, what the tool measured, and empty places for the ruler and the answer
+    return gr.update(visible=tool is not None, open=False), tool, "", "", "", gr.update(value="", visible=False)
+
+
+def in_mm(text, low, high):
+    # some people write 17.5 cm, others 175 mm. None if it can't be a hand
+    try:
+        value = float(text.strip().replace(",", ".").replace("٫", "."))  # ١٧٥ works too
+    except ValueError:
+        return None
+    value = value * 10 if value < 40 else value
+    return value if low <= value <= high else None
+
+
+def compare(tool, length, palm, age, lang):
+    t = TEXTS[lang]
+    length, palm = (length or "").strip(), (palm or "").strip()
+    nothing = gr.update(value="", visible=False)
+    if not tool:
+        return "", nothing
+    ruler = {"length": in_mm(length, 80, 250), "palm": in_mm(palm, 35, 130)}
+    if (length and not ruler["length"]) or (palm and not ruler["palm"]) or not (length or palm):
+        return t["compare_check"], nothing
+    known = [k for k in ruler if ruler[k]]
+    off = {k: 100 * (tool[k] / ruler[k] - 1) for k in known}
+    rows = [f"| {t['mm']} | {t['by_tool']} | {t['by_ruler']} | {t['difference']} |", "|---|---|---|---|"]
+    for k in known:
+        rows.append(f"| {t[k]} | {tool[k]:.0f} | {ruler[k]:.0f} | **\u2066{off[k]:+.1f}%\u2069** |")
+    # always in English, so all the answers look the same
+    names = {"length": "length", "palm": "palm width"}
+    parts = [f"{names[k]}: tool {tool[k]:.1f}, ruler {ruler[k]:.0f} mm ({off[k]:+.1f}%)" for k in known]
+    if age:
+        parts.append(age)
+    parts += [tool["ref"], f"{tool['photos']} photo{'s' if tool['photos'] > 1 else ''}", f"phone about {tool['distance'] / 10:.0f} cm away"]
+    if tool["marked"]:
+        parts.append("card marked by hand")
+    return "\n".join([*rows, "", t["compare_send"]]), gr.update(value="; ".join(parts), visible=True)
+
+
 def measure(photo, ref, design="phoenix", design_width=None, lang="en", photos=(), adding=False):
     out = run(photo, ref, design, design_width, lang, photos, adding)
     # no real-size photo means that it couldn't find the card, or wasn't sure
-    return *out, *mark_parts(photo, [], lang, is_open=not out[2]["visible"])
+    return *out[:-1], *mark_parts(photo, [], lang, is_open=not out[2]["visible"]), *compare_parts(out[-1], lang)
 
 
 def measure_marked(photo, ref, design, design_width, lang, photos, adding, marks):
@@ -203,7 +250,7 @@ def measure_marked(photo, ref, design, design_width, lang, photos, adding, marks
         # this photo may be in the list already, with the wrong card
         photos, adding = photos[:-1], True
     out = run(photo, ref, design, design_width, lang, photos, adding, marks)
-    return *out, *mark_parts(photo, marks, lang)
+    return *out[:-1], *mark_parts(photo, marks, lang), *compare_parts(out[-1], lang)
 
 
 def run(photo, ref, design="phoenix", design_width=None, lang="en", photos=(), adding=False, marks=None):
@@ -213,7 +260,8 @@ def run(photo, ref, design="phoenix", design_width=None, lang="en", photos=(), a
     kept = f"\n\n{t['kept'].format(n=len(photos))}" if photos else ""
     no_sheet = gr.update(value=None, visible=False)
     # when a photo can't be used, the ones before it stay
-    not_added = (no_sheet, another_button(lang, photos), photos, bool(photos))
+    # the last one is what the tool measured, to compare with a ruler
+    not_added = (no_sheet, another_button(lang, photos), photos, bool(photos), None)
     if photo is None:
         return None, t["no_photo"] + kept, *true_size_parts(None, lang), *not_added
 
@@ -324,7 +372,9 @@ def run(photo, ref, design="phoenix", design_width=None, lang="en", photos=(), a
         return shown, text, *flat_parts, *not_added
     # no page to pass on when the photos don't agree
     page_file = no_sheet if too_different(photos) else make_sheet(shown, title, design, m, photos, lang)
-    return shown, text, *flat_parts, page_file, another_button(lang, photos), photos, False
+    tool = {"length": m["length"], "palm": m["palm"], "photos": len(photos), "distance": r.distance_mm,
+            "ref": "A4 paper" if ref == "a4" else "card", "marked": bool(marks)}
+    return shown, text, *flat_parts, page_file, another_button(lang, photos), photos, False, tool
 
 
 def set_language(lang):
@@ -357,6 +407,15 @@ def set_language(lang):
         gr.update(value=t["mark_go"], interactive=False),
         gr.update(value=t["undo"]),
         t["mark_help"],
+        gr.update(label=t["compare_box"], visible=False),
+        None,
+        gr.update(label=t["compare_length"], value=""),
+        gr.update(label=t["compare_palm"], value=""),
+        "",
+        gr.update(label=t["compare_line"], value="", visible=False),
+        t["compare_help"],
+        gr.update(label=t["compare_age"], choices=age_choices(lang), value=None),
+        t["compare_go"],
     )
 
 
@@ -392,6 +451,18 @@ with gr.Blocks(title="Prosthetic Hand Sizing", css=CSS, delete_cache=(3600, 3600
                 mark_hint = gr.Markdown()
                 mark_undo = gr.Button(en["undo"], size="sm")
                 mark_go = gr.Button(en["mark_go"], variant="secondary", interactive=False)
+            with gr.Accordion(en["compare_box"], open=False, visible=False) as compare_box:
+                compare_help = gr.Markdown(en["compare_help"])
+                gr.Image(str(Path(__file__).with_name("ruler_guide.jpg")), show_label=False, interactive=False, height=300,
+                         show_download_button=False, show_fullscreen_button=False, show_share_button=False)
+                tool = gr.State(None)
+                with gr.Row():
+                    real_length = gr.Textbox(label=en["compare_length"], placeholder="175", max_lines=1, elem_classes="size")
+                    real_palm = gr.Textbox(label=en["compare_palm"], placeholder="82", max_lines=1, elem_classes="size")
+                age = gr.Radio(age_choices("en"), label=en["compare_age"])
+                compare_go = gr.Button(en["compare_go"], variant="secondary")
+                compared = gr.Markdown()
+                line = gr.Textbox(label=en["compare_line"], visible=False, interactive=False, show_copy_button=True, lines=3, elem_classes="copy")
             sheet = gr.DownloadButton(en["sheet"], visible=False)
             another = gr.Button(en["another"], visible=False)
             photos = gr.State([])
@@ -410,21 +481,23 @@ with gr.Blocks(title="Prosthetic Hand Sizing", css=CSS, delete_cache=(3600, 3600
     # every click counts, and one at a time, or quick clicks overwrite each other
     clicks = {"api_name": False, "show_progress": "hidden", "trigger_mode": "multiple", "concurrency_limit": 1}
     marking = [mark_box, mark_board, marks, mark_hint, mark_go]
+    comparing = [compare_box, tool, real_length, real_palm, compared, line]
     asked = [photo, ref, design, design_width, lang, photos, adding]
-    result = [out_img, out_txt, download, box, board, points, distances, *more_photos, *marking]
+    result = [out_img, out_txt, download, box, board, points, distances, *more_photos, *marking, *comparing]
     go.click(measure, asked, result, api_name="run")
     mark_go.click(measure_marked, [*asked, marks], result, api_name=False)
     mark_board.select(add_mark, [photo, marks, lang], marking, **clicks, concurrency_id="marks")
     mark_undo.click(undo_mark, [photo, marks, lang], marking, **clicks, concurrency_id="marks")
     # the marks belong to the old photo
     photo.change(lambda: (gr.update(visible=False), []), None, [mark_box, marks], api_name=False, show_progress="hidden")
+    compare_go.click(compare, [tool, real_length, real_palm, age, lang], [compared, line], api_name=False)
     another.click(add_photo, lang, [photo, adding, another], api_name=False)
     drawing = [board, points, distances]
     board.select(add_point, [download, points, lang], drawing, **clicks, concurrency_id="points")
     undo.click(undo_point, [download, points, lang], drawing, **clicks, concurrency_id="points")
     design.change(lambda d: gr.update(visible=d == "other"), design, design_width, api_name=False)
     page = [intro, photo, ref, design, design_width, tips, out_img, out_txt, download, box, board, points, distances]
-    page += [undo, box_help, *more_photos, *marking, mark_undo, mark_help]
+    page += [undo, box_help, *more_photos, *marking, mark_undo, mark_help, *comparing, compare_help, age, compare_go]
     lang.change(set_language, lang, page, js=SET_DIRECTION, api_name=False)
     photo.change(None, [photo, lang], go, js=PHOTO_CHANGED, api_name=False)
     lang.change(None, [lang, go], go, js=LANGUAGE_CHANGED, api_name=False)

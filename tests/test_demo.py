@@ -59,8 +59,25 @@ def test_marking_a_card_that_was_not_found():
 
 def test_marking_the_same_photo_again_does_not_count_it_twice(monkeypatch):
     seen = []
-    monkeypatch.setattr(app, "run", lambda *a: seen.append(a[5:7]) or (None,) * 11)
+    monkeypatch.setattr(app, "run", lambda *a: seen.append(a[5:7]) or (None,) * 12)
     photo, corners = np.zeros((90, 120, 3), np.uint8), [[10, 10], [60, 10], [60, 40], [10, 40]]
     app.measure_marked(photo, "card", "phoenix", None, "en", ["one", "two"], False, corners)
     app.measure_marked(photo, "card", "phoenix", None, "en", ["one"], True, corners)  # it wasn't added
     assert seen == [(["one"], True), (["one"], True)]
+
+
+def test_comparing_with_a_ruler():
+    tool = {"length": 176.0, "palm": 84.0, "photos": 1, "distance": 503, "ref": "card", "marked": False}
+    text, line = app.compare(tool, "160", "8,0", "child", "en")  # one in mm, one in cm
+    assert "+10.0%" in text and "+5.0%" in text
+    assert line["value"] == (
+        "length: tool 176.0, ruler 160 mm (+10.0%); palm width: tool 84.0, ruler 80 mm (+5.0%); child; card; 1 photo; phone about 50 cm away"
+    )
+    assert app.compare(tool, "", "٨٠", None, "ar")[1]["visible"]  # one of them is enough
+
+
+def test_ruler_numbers_that_cannot_be_a_hand():
+    tool = {"length": 176.0, "palm": 84.0, "photos": 1, "distance": 503, "ref": "card", "marked": False}
+    for length, palm in ((None, None), ("1750", ""), ("175", "5000"), ("0", "0"), ("abc", "80"), ("nan", "")):
+        text, line = app.compare(tool, length, palm, None, "en")
+        assert text == app.TEXTS["en"]["compare_check"] and not line["visible"]
