@@ -405,20 +405,21 @@ with gr.Blocks(title="Prosthetic Hand Sizing", css=CSS, delete_cache=(3600, 3600
                 undo = gr.Button(en["undo"], size="sm")
 
     more_photos = [sheet, another, photos, adding]
+    # every click counts, and one at a time, or quick clicks overwrite each other
+    clicks = {"api_name": False, "show_progress": "hidden", "trigger_mode": "multiple", "concurrency_limit": 1}
     marking = [mark_box, mark_board, marks, mark_hint, mark_go]
     asked = [photo, ref, design, design_width, lang, photos, adding]
     result = [out_img, out_txt, download, box, board, points, distances, *more_photos, *marking]
     go.click(measure, asked, result, api_name="run")
     mark_go.click(measure_marked, [*asked, marks], result, api_name=False)
-    mark_board.select(add_mark, [photo, marks, lang], marking, api_name=False, show_progress="hidden",
-                      trigger_mode="multiple")  # or a quick second click gets lost
-    mark_undo.click(undo_mark, [photo, marks, lang], marking, api_name=False, show_progress="hidden")
+    mark_board.select(add_mark, [photo, marks, lang], marking, **clicks, concurrency_id="marks")
+    mark_undo.click(undo_mark, [photo, marks, lang], marking, **clicks, concurrency_id="marks")
     # the marks belong to the old photo
     photo.change(lambda: (gr.update(visible=False), []), None, [mark_box, marks], api_name=False, show_progress="hidden")
     another.click(add_photo, lang, [photo, adding, another], api_name=False)
     drawing = [board, points, distances]
-    board.select(add_point, [download, points, lang], drawing, api_name=False, show_progress="hidden")
-    undo.click(undo_point, [download, points, lang], drawing, api_name=False, show_progress="hidden")
+    board.select(add_point, [download, points, lang], drawing, **clicks, concurrency_id="points")
+    undo.click(undo_point, [download, points, lang], drawing, **clicks, concurrency_id="points")
     design.change(lambda d: gr.update(visible=d == "other"), design, design_width, api_name=False)
     page = [intro, photo, ref, design, design_width, tips, out_img, out_txt, download, box, board, points, distances]
     page += [undo, box_help, *more_photos, *marking, mark_undo, mark_help]
