@@ -1,6 +1,6 @@
 import numpy as np
 
-from hand_sizing.checks import has_hidden_tip, has_odd_shape, is_cut_off, is_palm_up, points_agree
+from hand_sizing.checks import camera_distance, has_hidden_tip, has_odd_shape, is_cut_off, is_palm_up, points_agree
 from hand_sizing.measure import INDEX_MCP, MIDDLE_MCP, MIDDLE_TIP, PINKY_MCP, RING_MCP, WRIST
 
 
@@ -65,3 +65,12 @@ def test_points_agree_allows_small_changes_only():
     assert points_agree(p, make_hand(length=175))
     assert not points_agree(p, make_hand(width=90))
     assert not points_agree(p, p + 100)  # same size but another place (a reflection)
+
+
+def test_distance_of_the_phone():
+    # 4000 x 3000 photo, 10 px per mm: 0.75 * 4000 / 10 = 300 mm away
+    points = np.full((21, 2), 1500.0)
+    straight = np.diag([0.1, 0.1, 1.0])
+    assert abs(camera_distance(points, straight, (3000, 4000, 3)) - 300) < 1
+    # half the size in the photo, twice as far
+    assert abs(camera_distance(points, np.diag([0.2, 0.2, 1.0]), (3000, 4000, 3)) - 600) < 1

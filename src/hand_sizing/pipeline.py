@@ -6,7 +6,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from .a4 import HAND_LENGTH_MM, corners_from_marks, find_reference, image_to_mm_transform, pixels_to_mm
-from .checks import UNSURE_CARD, find_problems, is_palm_up
+from .checks import TOO_CLOSE_MM, UNSURE_CARD, camera_distance, find_problems, is_palm_up
 from .hand import detect_hand
 from .measure import MIDDLE_TIP, WRIST, measure_hand, palm_line, scaling_percent
 from .report import annotate
@@ -26,6 +26,7 @@ class PhotoResult:
     scale_percent: float | None
     problems: list[str]  # why this result may be wrong (empty = looks fine)
     palm_up: bool  # everything was tested on the back of the hand, the palm side looks narrower
+    too_close: bool  # the phone was so close that the hand looks bigger than it is
     annotated: np.ndarray  # BGR image
     true_size: np.ndarray | None  # from above, 10 px = 1 mm. None if the card isn't clear
 
@@ -89,6 +90,7 @@ def measure_photo(
         scale_percent=scale,
         problems=problems,
         palm_up=is_palm_up(hand.landmarks_px, hand.handedness),
+        too_close=sure and camera_distance(hand.landmarks_px, transform, image.shape) < TOO_CLOSE_MM,
         annotated=annotate(image, corners, hand, m, scale, palm_line(hand.landmarks_px), palm_mm, problems),
         true_size=flat,
     )

@@ -2,8 +2,10 @@
 
 import numpy as np
 
+from .a4 import pixels_to_mm
 from .hand import detect_hand
 from .measure import INDEX_MCP, MIDDLE_MCP, PINKY_MCP, RING_MCP, WRIST, measure_hand
+from .rectangles import FOCAL
 
 # The limits come from 219 good hand photos (110 adults, zenodo.org/records/17487):
 # measuring a mirrored or upside-down copy never moved a result by more than 6%,
@@ -19,12 +21,23 @@ MIN_FINGER_END = 0.52
 # than the two next to it (about 1.1 times), and hardly ever under this when nothing covers it.
 MIN_MIDDLE_TO_NEIGHBOURS = 1.03
 MAX_OUTSIDE = 0.03  # part of the photo's width/height
+# The back of the hand is 2 to 3 cm above the table, so closer to the phone than the card.
+# From here it looks 5 to 8% too big, and more from closer.
+TOO_CLOSE_MM = 400
 
 UNSTABLE = "the hand points aren't stable, the tool may be looking at the wrong thing"
 ODD_SHAPE = "the hand's proportions look wrong"
 HIDDEN_TIP = "the end of the middle finger may be covered or bent"
 CUT_OFF = "part of the hand is outside the photo"
 UNSURE_CARD = "it isn't clear which shape is the card or paper"
+
+
+def camera_distance(points: np.ndarray, transform: np.ndarray, photo_shape: tuple[int, ...]) -> float:
+    # about how far the phone was from the table, in mm. Zoomed in or cropped photos look closer than they were
+    middle = points[[WRIST, INDEX_MCP, PINKY_MCP]].mean(axis=0)
+    here, right, down = pixels_to_mm([middle, middle + (10, 0), middle + (0, 10)], transform)
+    mm_per_px = np.linalg.svd(np.array([right - here, down - here]) / 10, compute_uv=False).min()
+    return float(FOCAL * max(photo_shape[:2]) * mm_per_px)
 
 
 def points_agree(a: np.ndarray, b: np.ndarray) -> bool:

@@ -12,7 +12,7 @@ RING_MCP = 13
 PINKY_MCP = 17
 
 # skin-to-skin palm width / joint-centre width. Median over 220 hand photos
-# (110 adults) that have hand-measured widths: https://zenodo.org/records/17487
+# (110 adults) with widths measured by hand on the same photos: https://zenodo.org/records/17487
 PALM_PER_KNUCKLE = 1.38
 
 # MediaPipe puts the fingertip point on the nail. The finger really ends this much
