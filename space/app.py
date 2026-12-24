@@ -1,6 +1,7 @@
 # web demo: upload a photo of a hand next to a card, get the measurements
 # run locally:  python space/app.py
 
+import json
 import tempfile
 from pathlib import Path
 
@@ -33,6 +34,12 @@ LANGUAGES = [("English", "en"), ("العربية", "ar")]
 
 # Arabic reads right to left, so flip the whole page
 SET_DIRECTION = "(lang) => { document.querySelector('.gradio-container').dir = lang === 'ar' ? 'rtl' : 'ltr'; return lang; }"
+# The button waits for the photo: pressing it during the upload only shows a short warning, easy to miss.
+# Both of these run in the browser, there's no need to send the photo for it.
+BUTTON_TEXTS = json.dumps({code: [TEXTS[code]["waiting"], TEXTS[code]["measure"]] for _, code in LANGUAGES})
+PHOTO_CHANGED = f"(photo, lang) => ({{ __type__: 'update', interactive: !!photo, value: {BUTTON_TEXTS}[lang][photo ? 1 : 0] }})"
+# doesn't look at the photo, because it may still be uploading
+LANGUAGE_CHANGED = f"(lang, old) => {{ const t = {BUTTON_TEXTS}; return t[lang][Object.values(t).some(x => x[1] === old) ? 1 : 0]; }}"
 CSS = """
 [dir=rtl] .prose, [dir=rtl] .prose *, [dir=rtl] label, [dir=rtl] .block { direction: rtl; text-align: right; }
 [dir=rtl] label { gap: 0.5rem; }
@@ -182,7 +189,6 @@ def set_language(lang):
         gr.update(label=t["what_ref"], choices=ref_choices(lang)),
         gr.update(label=t["what_design"], choices=design_choices(lang)),
         gr.update(label=t["design"]),
-        gr.update(value=t["measure"]),
         t["tips"],
         # clear the old result, its text is in the other language
         gr.update(label=t["result"], value=None),
@@ -215,7 +221,7 @@ with gr.Blocks(title="Prosthetic Hand Sizing", css=CSS, delete_cache=(3600, 3600
             ref = gr.Radio(ref_choices("en"), value="card", label=en["what_ref"])
             design = gr.Radio(design_choices("en"), value="phoenix", label=en["what_design"])
             design_width = gr.Number(label=en["design"], value=None, visible=False)
-            go = gr.Button(en["measure"], variant="primary")
+            go = gr.Button(en["waiting"], variant="primary", interactive=False)
             tips = gr.Markdown(en["tips"])
         with gr.Column():
             # no share button: it would post the photo on a public page
@@ -236,9 +242,11 @@ with gr.Blocks(title="Prosthetic Hand Sizing", css=CSS, delete_cache=(3600, 3600
     board.select(add_point, [download, points, lang], drawing, api_name=False, show_progress="hidden")
     undo.click(undo_point, [download, points, lang], drawing, api_name=False, show_progress="hidden")
     design.change(lambda d: gr.update(visible=d == "other"), design, design_width, api_name=False)
-    page = [intro, photo, ref, design, design_width, go, tips, out_img, out_txt, download, box, board, points, distances]
+    page = [intro, photo, ref, design, design_width, tips, out_img, out_txt, download, box, board, points, distances]
     page += [undo, box_help]
     lang.change(set_language, lang, page, js=SET_DIRECTION, api_name=False)
+    photo.change(None, [photo, lang], go, js=PHOTO_CHANGED, api_name=False)
+    lang.change(None, [lang, go], go, js=LANGUAGE_CHANGED, api_name=False)
     demo.load(visitor_language, None, lang, api_name=False)
 
 if __name__ == "__main__":
