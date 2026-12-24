@@ -301,6 +301,8 @@ def run(photo, ref, design="phoenix", design_width=None, lang="en", photos=(), a
 
     if marks:
         parts.append(t["marked"])
+    if r.too_close:
+        parts.insert(0, t["too_close"])
     if r.palm_up:
         parts.insert(0, t["palm_up"])
     if not good and kept:

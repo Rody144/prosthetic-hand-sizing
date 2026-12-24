@@ -57,7 +57,7 @@ TEXTS = {
             "1. Use the **healthy** hand, so both hands end up the same size.\n"
             "2. Lay it flat on a plain table, palm down, fingers straight and a little apart.\n"
             "3. Put the card next to the hand, not under it.\n"
-            "4. Shoot from straight above, in good light, with the whole hand and card showing.\n\n"
+            "4. Shoot from straight above, about 50 cm away and without zoom, in good light, with the whole hand and card showing.\n\n"
             "A plain card works better than one with a sticker or a photo on it."
         ),
         "no_photo": "Upload a photo first.",
@@ -135,6 +135,8 @@ TEXTS = {
         "marked": "You marked the card yourself, so check that the green frame lies exactly on its edges.",
         "palm_up": "⚠️ **The palm is facing up.** Turn the hand over so its back faces the camera, and take the photo again. "
         "The tool was tested on the back of the hand. With the palm up, the hand looks narrower and the size can come out wrong.",
+        "too_close": "⚠️ **The phone was close to the hand.** The hand is higher than the card, so from this close it can look 5 to 10% bigger than it is. "
+        "Take the photo again from about 50 cm, without zoom. If you zoomed in or cropped this photo, you can ignore this.",
         "another": "Add another photo of the same hand",
         "add_now": "Now put the new photo in place of the old one",
         "middle": "This is the middle of **{n} photos** of this hand:",
@@ -163,8 +165,9 @@ TEXTS = {
         "note": "This is an experimental tool, not a medical device. It hasn't been properly tested on children.",
         "more": "More details",
         "tested": (
-            "Tested on 220 photos of 110 adults: about 3% off on average, so 2 or 3 mm on an 80 mm palm, "
-            "and sometimes more. Only one child has tried it. "
+            "Tested on 220 photos of 110 adults: on average about 3% away from what researchers measured by hand on the same photos. "
+            "A real hand can be further off, because it looks a bit bigger in a photo. Only one child's hand was compared with a ruler, "
+            "and the length came out about 7% too long. "
             "Finding the card was tested on 296 photos of real cards: it was right in 253, so check that the green outline sits on the card."
         ),
     },
@@ -213,7 +216,7 @@ TEXTS = {
             "1. صوّر اليد **السليمة**، لتكون اليدان بنفس الحجم.\n"
             "2. افردها على طاولة سادة وظهرها لأعلى، والأصابع مفرودة ومتباعدة قليلًا.\n"
             "3. ضع البطاقة بجانب اليد، وليس تحتها.\n"
-            "4. صوّر من فوق مباشرة، في إضاءة جيدة، مع ظهور اليد والبطاقة بالكامل.\n\n"
+            "4. صوّر من فوق مباشرة، من ارتفاع حوالي 50 سم ودون تقريب (زوم)، في إضاءة جيدة، مع ظهور اليد والبطاقة بالكامل.\n\n"
             "البطاقة السادة أفضل من بطاقة عليها ملصق أو صورة."
         ),
         "no_photo": "ارفع صورة أولًا.",
@@ -291,6 +294,8 @@ TEXTS = {
         "marked": "أنت حدّدت البطاقة بنفسك، فتأكد أن الإطار الأخضر على حوافها تمامًا.",
         "palm_up": "⚠️ **باطن الكف لأعلى.** اقلب اليد ليكون ظهرها ناحية الكاميرا، وصوّرها من جديد. "
         "الأداة جُرّبت على ظهر اليد. وعندما يكون باطن الكف لأعلى تبدو اليد أضيق، وقد يظهر المقاس غير صحيح.",
+        "too_close": "⚠️ **الهاتف كان قريبًا من اليد.** اليد أعلى من البطاقة، فتبدو من هذا القرب أكبر من حجمها بنسبة 5 إلى 10%. "
+        "صوّرها من جديد من ارتفاع حوالي 50 سم ودون تقريب (زوم). وإذا كنت قرّبت الصورة أو قصصتها، فتجاهل هذا التنبيه.",
         "another": "أضف صورة أخرى لنفس اليد",
         "add_now": "ضع الآن الصورة الجديدة مكان القديمة",
         "middle": "هذه هي القيمة الوسطى من **{n} صور** لهذه اليد:",
@@ -319,8 +324,9 @@ TEXTS = {
         "note": "هذه أداة تجريبية، وليست جهازًا طبيًا. ولم تُختبر بشكل كافٍ على الأطفال.",
         "more": "تفاصيل أكثر",
         "tested": (
-            "جُرّبت على 220 صورة لأيدي 110 بالغين، ومتوسط الخطأ حوالي 3%، أي 2 أو 3 مم في كف عرضه 80 مم، "
-            "وأحيانًا أكثر. وجرّبها طفل واحد فقط. "
+            "جُرّبت على 220 صورة لأيدي 110 بالغين، ومتوسط الفرق حوالي 3% عن قياس الباحثين يدويًا على نفس الصور. "
+            "وقد يكون الفرق أكبر عن اليد الحقيقية، لأنها تبدو أكبر قليلًا في الصورة. وقورنت يد طفل واحد فقط بالمسطرة، "
+            "وظهر الطول أكبر بحوالي 7%. "
             "والعثور على البطاقة جُرّب على 296 صورة لبطاقات حقيقية، ونجح في 253 منها، فتأكد أن الإطار الأخضر على حدود البطاقة."
         ),
     },

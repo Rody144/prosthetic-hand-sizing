@@ -77,9 +77,11 @@ The page doesn't make hands shorter than 135 mm, because small parts are a choki
 
 ## Test on 220 photos
 
-I ran the tool on a public set of hand photos from the Universities of Kent, Southampton and Dundee ([Miguel-Hurtado et al., 2016](https://zenodo.org/records/17487), CC BY-NC 4.0). It has both hands of 112 adults, with lengths and widths measured by the researchers. The rulers in the photos gave me the scale. I couldn't read them in 4 photos, which leaves 220 photos of 110 people.
+I ran the tool on a public set of hand photos from the Universities of Kent, Southampton and Dundee ([Miguel-Hurtado et al., 2016](https://zenodo.org/records/17487), CC BY-NC 4.0). It has both hands of 112 adults, with lengths and widths that the researchers measured by hand on the same photos. The rulers in the photos gave me the scale. I couldn't read them in 4 photos, which leaves 220 photos of 110 people.
 
-| Measurement | Average error | Bias |
+**What this shows, and what it doesn't:** the tool agrees with a person measuring the same photo. I first described this as the error on a real hand, and that was wrong: nobody put a ruler on these hands. The hand is higher than the ruler on the table, so it looks bigger in the photo, and both the tool and the researchers measured it that way. See [How far away to hold the phone](#how-far-away-to-hold-the-phone).
+
+| Measurement | Average difference | Bias |
 |---|---|---|
 | Palm width, old method (skin colour) | 8.7% | 8% short |
 | **Palm width, now (knuckles × 1.38)** | **3.0%** | about 0% |
@@ -168,6 +170,21 @@ The covers were drawn on the photos, over the middle finger or all of them, in d
 
 So no warning doesn't mean the result is right. All the fingers have to be visible, and it's worth looking at the lines drawn on the photo.
 
+## How far away to hold the phone
+
+The back of the hand is 2 to 3 cm higher than the card, so it's closer to the phone and looks too big. How much depends on the distance. This is geometry, not a measurement:
+
+| Phone to table | Top of the hand 18 mm up | 25 mm up |
+|---|---|---|
+| 30 cm | +6.4% | +9.1% |
+| 40 cm | +4.7% | +6.7% |
+| 50 cm | +3.7% | +5.3% |
+| 70 cm | +2.6% | +3.7% |
+
+The tool works out the distance from the size of the card in the photo, and warns under 40 cm. It assumes a normal phone camera, so a zoomed or cropped photo looks closer than it was.
+
+I thought about correcting the numbers for this, but what I have doesn't agree. On the child below it would mostly fix the length (7% too long) and make the width worse (3% short already). Next to people of the same sex and height who were measured with tools ([ANSUR II](https://www.openlab.psu.edu/ansur2)), the adults above come out 2.5% wider but 7.5% shorter, and part of that is probably a different point on the wrist. So I need real hands measured with a ruler first.
+
 ## Test with a card and a ruler
 
 The hand belongs to a 13-year-old volunteer (with parental consent). I compared the tool with a ruler. There are three photos, each with a different card position and camera angle.
@@ -181,7 +198,7 @@ The hand belongs to a 13-year-old volunteer (with parental consent). I compared 
 
 What I learned:
 
-- **An early match was luck.** The first version gave 165.9 mm here, almost the same as the ruler. It had two mistakes that cancelled out: the fingertip was too short and the card corners were off. With both fixed, photos 1 and 3 average 176.5 mm, about 7% more than the ruler. I don't know yet how much of that is the tool and how much is where I put the ruler on the wrist. The back of the hand is also closer to the camera than the card, which makes it look a bit bigger. I need to measure again.
+- **An early match was luck.** The first version gave 165.9 mm here, almost the same as the ruler. It had two mistakes that cancelled out: the fingertip was too short and the card corners were off. With both fixed, photos 1 and 3 average 176.5 mm, about 7% more than the ruler. I don't know yet how much of that is the tool and how much is where I put the ruler on the wrist. The back of the hand is also closer to the camera than the card, which makes it look bigger: from 40 to 43 cm, where these were taken, that alone could be 4 to 6%. I need to measure again.
 - **Photo 2 shows why the reference matters.** The card I used has a printed sticker that doesn't reach its edges. In photo 2 the tool found the sticker instead of the card, so it thought the card was smaller and the hand came out too big. A plain bank card avoids this.
 - **Width needed a correction.** MediaPipe gives the *centre* of each knuckle, about 25 mm narrower than the skin-to-skin width a ruler measures. I first looked for the skin edge by colour, which came out about 11% short here. With the 1.38 factor, photos 1 and 3 average 82.3 mm against 85 mm, about 3% short.
 
@@ -213,18 +230,18 @@ Run the tests with `pytest`.
 
 - Put the hand flat, palm down, with the fingers straight and a little apart, so all 5 fingers can be seen.
 - Put the card next to the hand, not under it, with the whole card visible.
-- Take the photo from straight above, in good light.
+- Take the photo from straight above, about 50 cm away and without zoom, in good light.
 - A plain table works best. A plain bank card works better than a card with a sticker.
 
 ## Limitations
 
-- Tested on 110 adults, but only one child had a photo with a card. The X-rays say the width factor fits children too, but the whole measurement still needs more young hands before anyone relies on it.
+- The 110 adults were compared with measurements made on the same photos. Only one hand, a child's, was compared with a ruler. The X-rays say the width factor fits children too, but the whole measurement still needs more young hands before anyone relies on it.
 - Hand length was about 7% longer than the ruler on the one child I tested, and I haven't explained that yet.
 - Finding the card was tested on real cards and on hands, but only a few photos have both.
 - Take the photo with the palm down. With the palm up, the same hands come out narrower for their length (about 7%, on 156 people from 11k Hands), and those photos have no ruler to show which side is right. The tool tells you when the palm is up. On 535 of these photos it noticed all 193 with the palm up, and was wrong about 1 of the 342 others.
 - More photos only help with random mistakes. If the card or the hand is seen wrong the same way every time, the middle value is wrong too.
 - If something covers the fingertips, the length can be wrong. The tool notices most of the time, but it can miss it when all of them are covered.
-- The hand has thickness, so it sits slightly above the table plane the card defines (it can look a few percent bigger in a close photo).
+- The hand has thickness, so it sits slightly above the table plane the card defines (it looks a few percent bigger, and more in a close photo).
 - Only the two Phoenix hands and the UnLimbited Arm are built in. For other designs you need to know the width they fit at 100%.
 
 ## Next steps
