@@ -136,7 +136,7 @@ The tool now says "retake the photo" when:
 - the width doesn't fit the length of a normal hand
 - it isn't clear which shape is the card, because the edges are weak or something else in the photo fits almost as well
 - part of the hand is outside the photo
-- the last part of the middle finger looks too short next to the rest of it. That happens when something covers the fingertip, because MediaPipe squeezes its point back to the part it can see
+- the last part of the middle finger looks too short next to the rest of it, or the whole finger is hardly longer than the two next to it. That happens when something covers the fingertip, because MediaPipe squeezes its point back to the part it can see
 
 | Checked on | Warned |
 |---|---|
@@ -146,10 +146,13 @@ The tool now says "retake the photo" when:
 | 111 photos I cropped so the fingertips were missing | 111 of 111 |
 | Photos of real cards where it took the wrong shape | 11 of 15 |
 | 343 other photos of real cards where it was right | 31 (false alarms, mostly photos from a steep angle) |
-| 213 results more than 6% wrong, from photos where I covered the fingertips | 179 (28 before the fingertip check) |
-| 335 of the same photos with nothing covered | 4 (false alarms) |
+| 215 results more than 6% wrong, from photos where I covered the fingertips (back of the hand) | 210 (38 without the fingertip checks) |
+| 335 of the same photos with nothing covered | 7 (false alarms) |
+| New people, back of the hand: 192 covered results more than 6% wrong | 153 |
+| New people, palm up: 211 covered results more than 6% wrong | 168 (54 before I compared the fingers) |
+| The new people with nothing covered, 251 photos of the back and 282 with the palm up | 7 and 0 (false alarms from the fingertip checks) |
 
-The covers were drawn on photos of 110 adults, over the middle finger or all of them, in different colours and on different backgrounds. I set the limit on one hand of each person and counted on the other hand. All of these photos show the back of the hand. On a photo with the palm facing up, the check missed every covered fingertip (8 of 8), so take the photo with the palm down.
+The covers were drawn on the photos, over the middle finger or all of them, in different colours. The first two rows are the 110 adults from above. The new people are from [11k Hands](https://sites.google.com/view/11khands) (Afifi, 2019), which has both sides of the hand: I picked the limit for comparing the fingers on 95 people and counted on the other 95. When only the middle finger is covered it nearly always notices (185 of 188). When all the fingertips are covered it misses about 4 in 10, because the fingers next to it look shorter too. Those photos aren't included in this repo.
 
 So no warning doesn't mean the result is right. All the fingers have to be visible, and it's worth looking at the lines drawn on the photo.
 
@@ -206,14 +209,14 @@ Run the tests with `pytest`.
 - Tested on 110 adults, but only one child. Children's proportions may differ, so it needs more young hands before anyone relies on it.
 - Hand length was about 7% longer than the ruler on the one child I tested, and I haven't explained that yet.
 - Finding the card was tested on real cards and on hands, but only a few photos have both.
-- If something covers the fingertips, the length can be wrong. The tool notices most of the time, but not always, and not when the palm faces up.
+- Take the photo with the palm down. With the palm up, the same hands come out narrower for their length (about 7%, on 156 people from 11k Hands), and those photos have no ruler to show which side is right.
+- If something covers the fingertips, the length can be wrong. The tool notices most of the time, but it can miss it when all of them are covered.
 - The hand has thickness, so it sits slightly above the table plane the card defines (it can look a few percent bigger in a close photo).
 - Only the two Phoenix hands and the UnLimbited Arm are built in. For other designs you need to know the width they fit at 100%.
 
 ## Next steps
 
 - Measure the volunteer's hand again, with a plain card, to explain the length difference.
-- Notice covered fingertips when the palm faces up.
 - Compare the forearm and wrist measurements with a tape measure on real arms.
 - Test on children's hands, with a card in the photo.
 

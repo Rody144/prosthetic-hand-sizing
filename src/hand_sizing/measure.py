@@ -6,9 +6,9 @@ import numpy as np
 WRIST = 0
 INDEX_MCP = 5
 MIDDLE_MCP = 9
-MIDDLE_PIP = 10
 MIDDLE_DIP = 11
 MIDDLE_TIP = 12
+RING_MCP = 13
 PINKY_MCP = 17
 
 # skin-to-skin palm width / joint-centre width. Median over 220 hand photos

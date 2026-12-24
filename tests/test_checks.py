@@ -1,7 +1,7 @@
 import numpy as np
 
 from hand_sizing.checks import has_hidden_tip, has_odd_shape, is_cut_off, points_agree
-from hand_sizing.measure import INDEX_MCP, MIDDLE_DIP, MIDDLE_MCP, MIDDLE_PIP, MIDDLE_TIP, PINKY_MCP, WRIST
+from hand_sizing.measure import INDEX_MCP, MIDDLE_MCP, MIDDLE_TIP, PINKY_MCP, RING_MCP, WRIST
 
 
 def make_hand(length=170.0, width=62.0):
@@ -28,13 +28,25 @@ def test_fingertip_outside_the_photo_is_cut_off():
     assert is_cut_off(p, 400, 400)
 
 
-def test_squeezed_fingertip_is_noticed():
+def make_fingers(middle, neighbours=(41, 25, 19)):
+    # each finger is a straight line up from its knuckle, given as the lengths of its three parts
     p = make_hand()
-    p[[MIDDLE_MCP, MIDDLE_PIP, MIDDLE_DIP, MIDDLE_TIP]] = [[200, 210], [200, 165], [200, 137], [200, 116]]
-    assert not has_hidden_tip(p)
-    p[MIDDLE_TIP] = [200, 122]
-    assert has_hidden_tip(p)
-    assert has_hidden_tip(p * 0.7)  # a smaller hand gives the same answer
+    for x, knuckle, parts in ((180, INDEX_MCP, neighbours), (200, MIDDLE_MCP, middle), (220, RING_MCP, neighbours)):
+        p[knuckle : knuckle + 4] = [[x, 210 - y] for y in np.cumsum([0, *parts])]
+    return p
+
+
+def test_squeezed_fingertip_is_noticed():
+    assert not has_hidden_tip(make_fingers((45, 28, 21)))
+    squeezed = make_fingers((45, 28, 15))
+    assert has_hidden_tip(squeezed)
+    assert has_hidden_tip(squeezed * 0.7)  # a smaller hand gives the same answer
+
+
+def test_middle_finger_shorter_than_its_neighbours_is_noticed():
+    # palm up, the last part still looks normal but the whole finger is too short
+    assert not has_hidden_tip(make_fingers((42, 27, 24)))
+    assert has_hidden_tip(make_fingers((38, 24, 22)))
 
 
 def test_points_agree_allows_small_changes_only():

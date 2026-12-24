@@ -3,7 +3,7 @@
 import numpy as np
 
 from .hand import detect_hand
-from .measure import MIDDLE_DIP, MIDDLE_MCP, MIDDLE_PIP, MIDDLE_TIP, measure_hand
+from .measure import INDEX_MCP, MIDDLE_MCP, RING_MCP, measure_hand
 
 # The limits come from 219 good hand photos (110 adults, zenodo.org/records/17487):
 # measuring a mirrored or upside-down copy never moved a result by more than 6%,
@@ -15,6 +15,9 @@ WIDTH_TO_LENGTH = (0.29, 0.42)
 # In good photos it's about 0.58 of them, and hardly ever under this
 # (4 of 335 good photos, tested in December 2026).
 MIN_FINGER_END = 0.52
+# With the palm up the end looks longer, so that limit misses most of them. But the middle finger is longer
+# than the two next to it (about 1.1 times), and hardly ever under this when nothing covers it.
+MIN_MIDDLE_TO_NEIGHBOURS = 1.03
 MAX_OUTSIDE = 0.03  # part of the photo's width/height
 
 UNSTABLE = "the hand points aren't stable, the tool may be looking at the wrong thing"
@@ -47,9 +50,11 @@ def has_odd_shape(points_mm: np.ndarray) -> bool:
 
 def has_hidden_tip(points_mm: np.ndarray) -> bool:
     p = np.asarray(points_mm, dtype=np.float64)
-    joints = p[[MIDDLE_MCP, MIDDLE_PIP, MIDDLE_DIP, MIDDLE_TIP]]
-    first, second, end = np.linalg.norm(np.diff(joints, axis=0), axis=1)
-    return bool(end < MIN_FINGER_END * np.sqrt(first * second))
+    # the three parts of each finger, from the knuckle to the tip
+    index, middle, ring = (np.linalg.norm(np.diff(p[k : k + 4], axis=0), axis=1) for k in (INDEX_MCP, MIDDLE_MCP, RING_MCP))
+    short_end = middle[2] < MIN_FINGER_END * np.sqrt(middle[0] * middle[1])
+    short_finger = middle.sum() < MIN_MIDDLE_TO_NEIGHBOURS * np.sqrt(index.sum() * ring.sum())
+    return bool(short_end or short_finger)
 
 
 def is_stable(image: np.ndarray, points_px: np.ndarray) -> bool:
