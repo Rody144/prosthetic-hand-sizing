@@ -1,6 +1,6 @@
 import numpy as np
 
-from hand_sizing.checks import camera_distance, has_hidden_tip, has_odd_shape, is_cut_off, is_palm_up, points_agree
+from hand_sizing.checks import camera_distance, has_hidden_tip, has_odd_shape, height_correction, is_cut_off, is_palm_up, points_agree
 from hand_sizing.measure import INDEX_MCP, MIDDLE_MCP, MIDDLE_TIP, PINKY_MCP, RING_MCP, WRIST
 
 
@@ -74,3 +74,10 @@ def test_distance_of_the_phone():
     assert abs(camera_distance(points, straight, (3000, 4000, 3)) - 300) < 1
     # half the size in the photo, twice as far
     assert abs(camera_distance(points, np.diag([0.2, 0.2, 1.0]), (3000, 4000, 3)) - 600) < 1
+
+
+def test_height_correction_is_bigger_from_closer():
+    assert abs(height_correction(500) - 0.976) < 1e-9
+    assert height_correction(250) < height_correction(500) < height_correction(1000) < 1
+    # a cropped photo looks very close, that shouldn't shrink the hand any further
+    assert height_correction(50) == height_correction(200)

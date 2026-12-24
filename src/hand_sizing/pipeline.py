@@ -1,12 +1,12 @@
 # one photo in -> measurements + annotated image out
 # (the command line tool and the web demo both use this)
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import numpy as np
 
 from .a4 import HAND_LENGTH_MM, corners_from_marks, find_reference, image_to_mm_transform, pixels_to_mm
-from .checks import TOO_CLOSE_MM, UNSURE_CARD, camera_distance, find_problems, is_palm_up
+from .checks import TOO_CLOSE_MM, UNSURE_CARD, camera_distance, find_problems, height_correction, is_palm_up
 from .hand import detect_hand
 from .measure import MIDDLE_TIP, WRIST, measure_hand, palm_line, scaling_percent
 from .report import annotate
@@ -27,7 +27,7 @@ class PhotoResult:
     problems: list[str]  # why this result may be wrong (empty = looks fine)
     palm_up: bool  # everything was tested on the back of the hand, the palm side looks narrower
     distance_mm: float  # about how far the phone was
-    too_close: bool  # the phone was so close that the hand looks bigger than it is
+    too_close: bool  # the phone was so close that the correction for it is big
     annotated: np.ndarray  # BGR image
     true_size: np.ndarray | None  # from above, 10 px = 1 mm. None if the card isn't clear
 
@@ -71,8 +71,12 @@ def measure_photo(
         # a hand can't be this small or big, so it wasn't the card that got marked
         sure = HAND_LENGTH_MM[0] <= np.linalg.norm(points_mm[MIDDLE_TIP] - points_mm[WRIST]) <= HAND_LENGTH_MM[1]
 
+    # the hand is higher than the card, so it looks bigger than it is
+    distance = camera_distance(hand.landmarks_px, transform, image.shape)
+    f = height_correction(distance)
+    m = replace(m, hand_length_mm=m.hand_length_mm * f, knuckle_width_mm=m.knuckle_width_mm * f)
     a, b = palm_line(points_mm)
-    palm_mm = float(np.linalg.norm(a - b))
+    palm_mm = float(np.linalg.norm(a - b)) * f
 
     # scale from the skin width (that's what the device has to fit)
     scale = scaling_percent(palm_mm, design_width) if design_width else None
@@ -83,7 +87,6 @@ def measure_photo(
     if not sure:
         problems.append(UNSURE_CARD)
 
-    distance = camera_distance(hand.landmarks_px, transform, image.shape)
     return PhotoResult(
         handedness=hand.handedness,
         hand_length_mm=m.hand_length_mm,

@@ -112,7 +112,7 @@ def main(argv: list[str] | None = None) -> int:
         if r.palm_up:
             print("  the palm is facing up, turn the hand over and take the photo again (the size can come out wrong)")
         if r.too_close:
-            print("  the phone was close, so the hand can look 5 to 10% too big. Take the photo from about 50 cm, without zoom")
+            print("  the phone was close (or the photo is cropped), so the size is less exact. Take the photo from about 50 cm, without zoom")
         if r.problems:
             print(f"  WARNING: {'; '.join(r.problems)}. Retake the photo.")
 

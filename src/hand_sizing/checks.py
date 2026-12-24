@@ -21,8 +21,13 @@ MIN_FINGER_END = 0.52
 # than the two next to it (about 1.1 times), and hardly ever under this when nothing covers it.
 MIN_MIDDLE_TO_NEIGHBOURS = 1.03
 MAX_OUTSIDE = 0.03  # part of the photo's width/height
-# The back of the hand is 2 to 3 cm above the table, so closer to the phone than the card.
-# From here it looks 5 to 8% too big, and more from closer.
+# The hand is thicker than the card, so it's closer to the phone and looks bigger in the photo.
+# 716 adults were measured with a ruler and on a photo (BHaM, doi.org/10.1038/s41597-026-06939-4),
+# and the difference fits edges about this high above the table (13 mm for the length, 11 for the width).
+HAND_EDGE_MM = 12
+# closer than this it's more likely a cropped photo, so don't correct any further
+CLOSEST_MM = 200
+# from closer than this the correction gets big, so better take the photo again
 TOO_CLOSE_MM = 400
 
 UNSTABLE = "the hand points aren't stable, the tool may be looking at the wrong thing"
@@ -38,6 +43,11 @@ def camera_distance(points: np.ndarray, transform: np.ndarray, photo_shape: tupl
     here, right, down = pixels_to_mm([middle, middle + (10, 0), middle + (0, 10)], transform)
     mm_per_px = np.linalg.svd(np.array([right - here, down - here]) / 10, compute_uv=False).min()
     return float(FOCAL * max(photo_shape[:2]) * mm_per_px)
+
+
+def height_correction(distance_mm: float) -> float:
+    # multiply a length on the hand by this, 0.976 from 50 cm
+    return 1 - HAND_EDGE_MM / max(distance_mm, CLOSEST_MM)
 
 
 def points_agree(a: np.ndarray, b: np.ndarray) -> bool:
