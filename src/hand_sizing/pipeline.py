@@ -26,6 +26,7 @@ class PhotoResult:
     scale_percent: float | None
     problems: list[str]  # why this result may be wrong (empty = looks fine)
     palm_up: bool  # everything was tested on the back of the hand, the palm side looks narrower
+    distance_mm: float  # about how far the phone was
     too_close: bool  # the phone was so close that the hand looks bigger than it is
     annotated: np.ndarray  # BGR image
     true_size: np.ndarray | None  # from above, 10 px = 1 mm. None if the card isn't clear
@@ -82,6 +83,7 @@ def measure_photo(
     if not sure:
         problems.append(UNSURE_CARD)
 
+    distance = camera_distance(hand.landmarks_px, transform, image.shape)
     return PhotoResult(
         handedness=hand.handedness,
         hand_length_mm=m.hand_length_mm,
@@ -90,7 +92,8 @@ def measure_photo(
         scale_percent=scale,
         problems=problems,
         palm_up=is_palm_up(hand.landmarks_px, hand.handedness),
-        too_close=sure and camera_distance(hand.landmarks_px, transform, image.shape) < TOO_CLOSE_MM,
+        distance_mm=distance,
+        too_close=sure and distance < TOO_CLOSE_MM,
         annotated=annotate(image, corners, hand, m, scale, palm_line(hand.landmarks_px), palm_mm, problems),
         true_size=flat,
     )
