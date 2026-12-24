@@ -89,6 +89,7 @@ I ran the tool on a public set of hand photos from the Universities of Kent, Sou
 - **Width:** to check that 1.38 isn't just fitted to these people, I set the factor on half of them and tested on the other half, 200 times. The average error stayed at 3.0%, and 91% of the photos were within 5%.
 - **Length:** most of the missing 6% was the end of the finger, about 7 mm past MediaPipe's point. Now 84% of the photos are within 5%. The 2% that's left probably comes from the wrist, where the researchers seem to have used a slightly different point.
 - **One photo failed badly** (length 30% short): the tool measured the hand's reflection in a mirror. It now warns about this, see below.
+- **Children:** the 1.38 came from adults, so I checked it on [children's hand X-rays](https://www.kaggle.com/datasets/vaillant/rsna-pediatric-bone-age-challenge-n1200) (a sample from the RSNA bone age challenge), where both the joints and the edge of the skin can be seen. I tinted them so MediaPipe sees a hand. On 793 of the 1,200 it found the joints and the skin edge was clear. The skin was 1.39 times as wide as the joints, and 1.40 under a bone age of 10, so 1.38 is at most about 1% short for them. 95% were within 5% of it. An X-ray has no size on it, so this only checks the factor, not the millimetres. The warnings about odd proportions and covered fingertips came up on 25 of the 987 X-rays where it found a hand, so children's proportions don't set them off much.
 - **What this doesn't test:** finding the card (there isn't one in these photos), children's hands, and palm-up photos (these show the back of the hand).
 
 ## Test on drawn cards
@@ -208,7 +209,7 @@ Run the tests with `pytest`.
 
 ## Limitations
 
-- Tested on 110 adults, but only one child. Children's proportions may differ, so it needs more young hands before anyone relies on it.
+- Tested on 110 adults, but only one child had a photo with a card. The X-rays say the width factor fits children too, but the whole measurement still needs more young hands before anyone relies on it.
 - Hand length was about 7% longer than the ruler on the one child I tested, and I haven't explained that yet.
 - Finding the card was tested on real cards and on hands, but only a few photos have both.
 - Take the photo with the palm down. With the palm up, the same hands come out narrower for their length (about 7%, on 156 people from 11k Hands), and those photos have no ruler to show which side is right. The tool tells you when the palm is up. On 535 of these photos it noticed all 193 with the palm up, and was wrong about 1 of the 342 others.
