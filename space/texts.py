@@ -4,6 +4,7 @@ from hand_sizing.checks import CUT_OFF, HIDDEN_TIP, ODD_SHAPE, UNSTABLE, UNSURE_
 from hand_sizing.designs import PHOENIX, PHOENIX_V3, UNLIMBITED_ARM
 
 REPO = "https://github.com/Rody144/prosthetic-hand-sizing"
+SPACE = "https://huggingface.co/spaces/Rody144/prosthetic-hand-sizing"
 
 # the page that makes the scaled UnLimbited Phoenix files, and the sizes it can make (%)
 SIZING_PAGE = PHOENIX.url + "/customizer"
@@ -123,6 +124,24 @@ TEXTS = {
             "unlimbited-arm": f"The design is by {UNLIMBITED_ARM.credit}. It's free to use, but not for selling.",
         },
         "far_apart": "⚠️ The hand's width and length point to different sizes, so have this one checked carefully.",
+        "palm_up": "⚠️ **The palm is facing up.** Turn the hand over so its back faces the camera, and take the photo again. "
+        "The tool was tested on the back of the hand. With the palm up, the hand looks narrower and the size can come out wrong.",
+        "another": "Add another photo of the same hand",
+        "add_now": "Now put the new photo in place of the old one",
+        "middle": "This is the middle of **{n} photos** of this hand:",
+        "one_photo": "Photo {i}: length {length} · palm {palm}",
+        "kept": "This photo wasn't added. The {n} before it are still counted, so try again with a new photo.",
+        "other_side": "This looks like the other hand ({now}), but the photos before it show the {before} one.",
+        "disagree": "⚠️ The photos don't agree: they are more than {percent}% apart. Check that they're all of the same hand, "
+        "lying flat and seen from straight above, then add another one.",
+        "new_hand": "To measure a different hand, just change the photo and measure again.",
+        "sheet": "Download the result as a page (PDF)",
+        "sheet_name": "Prosthetic hand sizing · {date}",
+        "sheet_design": "Design: {name}",
+        "sheet_side": "Side that needs the device:  ☐ left  ☐ right",
+        "sheet_forearm": "Wrist joint to elbow crease (healthy arm): ________ mm",
+        "sheet_upper_arm": "Around the upper arm (the one that needs it): ________ mm",
+        "sheet_photos": "Middle of {n} photos",
         "dont_use": "Don't use this result",
         "retake": "Retake the photo:",
         "problems": {
@@ -252,6 +271,24 @@ TEXTS = {
             "unlimbited-arm": f"التصميم من <bdi>{UNLIMBITED_ARM.credit}</bdi>. استخدامه مجاني، لكن ليس للبيع.",
         },
         "far_apart": "⚠️ عرض اليد وطولها يشيران إلى مقاسين مختلفين، فراجع المقاس جيدًا مع شخص خبير.",
+        "palm_up": "⚠️ **باطن الكف لأعلى.** اقلب اليد ليكون ظهرها ناحية الكاميرا، وصوّرها من جديد. "
+        "الأداة جُرّبت على ظهر اليد. وعندما يكون باطن الكف لأعلى تبدو اليد أضيق، وقد يظهر المقاس غير صحيح.",
+        "another": "أضف صورة أخرى لنفس اليد",
+        "add_now": "ضع الآن الصورة الجديدة مكان القديمة",
+        "middle": "هذه هي القيمة الوسطى من **{n} صور** لهذه اليد:",
+        "one_photo": "الصورة {i}: الطول {length} · الكف {palm}",
+        "kept": "لم تُضف هذه الصورة. الصور السابقة ({n}) ما زالت محسوبة، فجرّب صورة جديدة.",
+        "other_side": "يبدو أن هذه هي اليد الأخرى ({now})، لكن الصور السابقة لليد {before}.",
+        "disagree": "⚠️ الصور غير متفقة: الفرق بينها أكثر من {percent}%. تأكد أنها كلها لنفس اليد، "
+        "وأن اليد مفرودة والتصوير من فوق مباشرة، ثم أضف صورة أخرى.",
+        "new_hand": "لقياس يد مختلفة، غيّر الصورة وابدأ القياس من جديد.",
+        "sheet": "حمّل النتيجة في صفحة (PDF)",
+        "sheet_name": "قياس اليد للأطراف الصناعية · {date}",
+        "sheet_design": "التصميم: {name}",
+        "sheet_side": "الجهة التي تحتاج الجهاز:  ☐ اليمنى  ☐ اليسرى",
+        "sheet_forearm": "من الرسغ إلى ثنية الكوع (الذراع السليمة): ________ مم",
+        "sheet_upper_arm": "محيط أعلى الذراع (التي تحتاج الجهاز): ________ مم",
+        "sheet_photos": "القيمة الوسطى من {n} صور",
         "dont_use": "لا تعتمد على هذه النتيجة",
         "retake": "أعد تصوير اليد، والسبب:",
         "problems": {

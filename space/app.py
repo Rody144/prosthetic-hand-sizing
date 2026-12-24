@@ -3,7 +3,9 @@
 
 import json
 import tempfile
+from datetime import date
 from pathlib import Path
+from statistics import median
 
 import cv2
 import gradio as gr
@@ -11,9 +13,11 @@ import numpy as np
 
 from hand_sizing.a4 import REFERENCES
 from hand_sizing.designs import ARMS, DESIGNS, scale_for
+from hand_sizing.measure import scaling_percent
 from hand_sizing.pipeline import MeasureError, flatten_photo, measure_photo
 from hand_sizing.truesize import PX_PER_MM, measure_points, save_true_size
-from texts import SIZING_RANGE, TEXTS
+from sheet import save_sheet
+from texts import SIZING_RANGE, SPACE, TEXTS
 
 # The free Space runs on ZeroGPU, which won't start unless one function is
 # marked @spaces.GPU. The measuring itself is light and runs on the CPU, so
@@ -29,6 +33,9 @@ except ImportError:  # running locally
 
 SHOWN_PX_PER_MM = PX_PER_MM / 2  # the photo to click on, half the size of the download
 MOST_POINTS = 20
+MOST_PHOTOS = 5
+# two photos of the same hand were less than this apart 9 times in 10 (86 people, 3 photos each)
+MAX_DIFFERENCE = 0.08
 
 LANGUAGES = [("English", "en"), ("العربية", "ar")]
 
@@ -66,11 +73,15 @@ def true_size_parts(picture, lang, is_open=False):
     return true_size_file(picture), gr.update(visible=True, open=is_open), shown, [], TEXTS[lang]["first_point"]
 
 
-def true_size_file(picture):
+def new_file(name):
     # in gradio's own folder, so it gets deleted with the uploaded photos
     folder = Path(download.GRADIO_CACHE)
     folder.mkdir(parents=True, exist_ok=True)
-    path = Path(tempfile.mkdtemp(dir=folder)) / "hand_true_size.jpg"
+    return Path(tempfile.mkdtemp(dir=folder)) / name
+
+
+def true_size_file(picture):
+    path = new_file("hand_true_size.jpg")
     save_true_size(path, picture)
     return gr.update(value=str(path), visible=True)
 
@@ -102,10 +113,59 @@ def undo_point(path, points, lang):
     return show_points(path, points[:-1], lang)
 
 
-def run(photo, ref, design="phoenix", design_width=None, lang="en"):
+def middle(photos):
+    # the middle value, so one bad photo doesn't pull the result
+    return {k: median(p[k] for p in photos) for k in ("length", "knuckles", "palm")}
+
+
+def too_different(photos):
+    # with two photos there's no way to tell which one is wrong. From three on, one odd photo is fine
+    m = middle(photos)
+    if len(photos) == 2:
+        a, b = photos
+        return any(abs(a[k] - b[k]) > MAX_DIFFERENCE * m[k] for k in ("length", "palm"))
+    odd = [p for p in photos if any(abs(p[k] - m[k]) > MAX_DIFFERENCE * m[k] for k in ("length", "palm"))]
+    return len(odd) > 1
+
+
+def another_button(lang, photos):
+    return gr.update(value=TEXTS[lang]["another"], visible=0 < len(photos) < MOST_PHOTOS, interactive=True)
+
+
+def add_photo(lang):
+    # take the old photo away and remember that the next one is the same hand
+    return None, True, gr.update(value=TEXTS[lang]["add_now"], interactive=False)
+
+
+def make_sheet(rgb, title, design, m, photos, lang):
     t = TEXTS[lang]
+    lines = [f"{t['length']}: {m['length']:.1f} {t['mm']}", f"{t['palm']}: {m['palm']:.1f} {t['mm']}"]
+    if len(photos) > 1:
+        lines.append(t["sheet_photos"].format(n=len(photos)))
+    known = {**DESIGNS, **ARMS}.get(design)
+    if known:
+        lines += [t["sheet_design"].format(name=known.name), known.url]
+    if design in ARMS:
+        lines += [t["sheet_forearm"], t["sheet_upper_arm"]]
+    before = ""
+    if design in ARMS:
+        before = t["arm_before"]
+    elif design in DESIGNS:
+        before = t["before"].format(inside=DESIGNS[design].inside_mm * scale_for(DESIGNS[design], m["palm"], m["length"]).percent / 100)
+    path = new_file("hand_result.pdf")
+    save_sheet(path, rgb, title, t["sheet_name"].format(date=date.today().isoformat()), [*lines, t["sheet_side"]], before, [t["note"], SPACE], lang == "ar")
+    return gr.update(value=str(path), visible=True)
+
+
+def run(photo, ref, design="phoenix", design_width=None, lang="en", photos=(), adding=False):
+    t = TEXTS[lang]
+    photos = list(photos) if adding else []
+    kept = f"\n\n{t['kept'].format(n=len(photos))}" if photos else ""
+    no_sheet = gr.update(value=None, visible=False)
+    # when a photo can't be used, the ones before it stay
+    not_added = (no_sheet, another_button(lang, photos), photos, bool(photos))
     if photo is None:
-        return None, t["no_photo"], *true_size_parts(None, lang)
+        return None, t["no_photo"] + kept, *true_size_parts(None, lang), *not_added
 
     # gradio gives RGB, opencv works in BGR
     image = cv2.cvtColor(np.asarray(photo), cv2.COLOR_RGB2BGR)
@@ -118,20 +178,31 @@ def run(photo, ref, design="phoenix", design_width=None, lang="en"):
         # the hand that needs the device may not look like a whole hand, but its photo is still useful
         flat = flatten_photo(image, REFERENCES[ref]) if str(e) == "no hand found" else None
         if flat is None:
-            return None, text, *true_size_parts(None, lang)
-        return None, f"{text}\n\n{t['only_flat']}\n\n{t['flat_help']}", *true_size_parts(flat, lang, is_open=True)
+            return None, text + kept, *true_size_parts(None, lang), *not_added
+        return None, f"{text}\n\n{t['only_flat']}\n\n{t['flat_help']}{kept}", *true_size_parts(flat, lang, is_open=True), *not_added
+
+    shown = cv2.cvtColor(r.annotated, cv2.COLOR_BGR2RGB)
+    if photos and not r.problems and r.handedness != photos[0]["hand"]:
+        text = t["other_side"].format(now=t[r.handedness], before=t[photos[0]["hand"]])
+        return shown, f"### ⚠️ {text}{kept}", *true_size_parts(r.true_size, lang), *not_added
+
+    good = not r.problems and not r.palm_up
+    if good:
+        photos.append({"length": r.hand_length_mm, "knuckles": r.knuckle_width_mm, "palm": r.palm_width_mm, "hand": r.handedness})
+    one = {"length": r.hand_length_mm, "knuckles": r.knuckle_width_mm, "palm": r.palm_width_mm}
+    m = middle(photos) if good else one
 
     # keep "85.7 mm" in one piece inside right-to-left text
     mm = lambda v: f"<bdi>{v:.1f} {t['mm']}</bdi>"
     table = "\n".join([
         "| | |",
         "|---|---|",
-        f"| {t['length']} | **{mm(r.hand_length_mm)}** |",
-        f"| {t['palm']} | **{mm(r.palm_width_mm)}** |",
+        f"| {t['length']} | **{mm(m['length'])}** |",
+        f"| {t['palm']} | **{mm(m['palm'])}** |",
     ])
     details = [
         f"{t['hand']}: {t[r.handedness]}",
-        f"{t['knuckles']}: {mm(r.knuckle_width_mm)}",
+        f"{t['knuckles']}: {mm(m['knuckles'])}",
         t["tested"],
     ]
 
@@ -144,8 +215,9 @@ def run(photo, ref, design="phoenix", design_width=None, lang="en"):
             parts.append(t["only_flat"])
         parts.append(table)
     elif design in DESIGNS:
-        s = scale_for(DESIGNS[design], r.palm_width_mm, r.hand_length_mm)
-        parts = ["## " + t["scale"].format(percent=s.percent)]
+        s = scale_for(DESIGNS[design], m["palm"], m["length"])
+        title = t["scale"].format(percent=s.percent)
+        parts = [f"## {title}"]
         if s.far_apart:
             parts.append(t["far_apart"])
         # only the UnLimbited one has a page that makes the files, in a few sizes
@@ -157,10 +229,11 @@ def run(photo, ref, design="phoenix", design_width=None, lang="en"):
         details.append(t["credit"][design])
     elif design in ARMS:
         arm = ARMS[design]
-        hand = arm.hand_setting(r.hand_length_mm)
-        parts = ["## " + t["arm_title"].format(hand=hand)]
-        if abs(hand - r.hand_length_mm) > 1:
-            parts.append(t["arm_limit"].format(low=arm.hand_mm[0], high=arm.hand_mm[1], length=r.hand_length_mm))
+        hand = arm.hand_setting(m["length"])
+        title = t["arm_title"].format(hand=hand)
+        parts = [f"## {title}"]
+        if abs(hand - m["length"]) > 1:
+            parts.append(t["arm_limit"].format(low=arm.hand_mm[0], high=arm.hand_mm[1], length=m["length"]))
         parts += [
             t["arm_steps"].format(hand=hand, forearm=t["arm_forearm"][ref]),
             t["arm_before"],
@@ -168,9 +241,21 @@ def run(photo, ref, design="phoenix", design_width=None, lang="en"):
         ]
         details.append(t["credit"][design])
     elif width:
-        parts = ["## " + t["scale"].format(percent=r.scale_percent), table]
+        title = t["scale"].format(percent=scaling_percent(m["palm"], width))
+        parts = [f"## {title}", table]
     else:
+        title = f"{t['palm']}: {m['palm']:.0f} {t['mm']}"
         parts = [table, t["need_width"]]
+
+    if r.palm_up:
+        parts.insert(0, t["palm_up"])
+    if not good and kept:
+        parts.append(kept.strip())
+    if good and len(photos) > 1:
+        if too_different(photos):
+            parts.insert(1, t["disagree"].format(percent=round(MAX_DIFFERENCE * 100)))
+        rows = [t["one_photo"].format(i=i, length=mm(p["length"]), palm=mm(p["palm"])) for i, p in enumerate(photos, 1)]
+        parts.append("\n".join([t["middle"].format(n=len(photos)), *(f"- {row}" for row in rows), "", t["new_hand"]]))
 
     if r.true_size is not None:
         details.insert(0, t["flat_help"])
@@ -178,7 +263,12 @@ def run(photo, ref, design="phoenix", design_width=None, lang="en"):
     parts += [f"*{t['note']}*", f"<details><summary>{t['more']}</summary>{more}</details>"]
     text = "\n\n".join(parts)
 
-    return cv2.cvtColor(r.annotated, cv2.COLOR_BGR2RGB), text, *true_size_parts(r.true_size, lang, is_open=bool(r.problems) or (design in ARMS and ref == "a4"))
+    flat_parts = true_size_parts(r.true_size, lang, is_open=bool(r.problems) or (design in ARMS and ref == "a4"))
+    if not good:
+        return shown, text, *flat_parts, *not_added
+    # no page to pass on when the photos don't agree
+    page_file = no_sheet if too_different(photos) else make_sheet(shown, title, design, m, photos, lang)
+    return shown, text, *flat_parts, page_file, another_button(lang, photos), photos, False
 
 
 def set_language(lang):
@@ -200,6 +290,10 @@ def set_language(lang):
         "",
         gr.update(value=t["undo"]),
         t["measure_help"],
+        gr.update(label=t["sheet"], value=None, visible=False),
+        another_button(lang, []),
+        [],
+        False,
     )
 
 
@@ -227,6 +321,10 @@ with gr.Blocks(title="Prosthetic Hand Sizing", css=CSS, delete_cache=(3600, 3600
             # no share button: it would post the photo on a public page
             out_img = gr.Image(label=en["result"], show_share_button=False)
             out_txt = gr.Markdown()
+            sheet = gr.DownloadButton(en["sheet"], visible=False)
+            another = gr.Button(en["another"], visible=False)
+            photos = gr.State([])
+            adding = gr.State(False)
             download = gr.DownloadButton(en["download"], visible=False)
             with gr.Accordion(en["measure_box"], open=False, visible=False) as box:
                 box_help = gr.Markdown(en["measure_help"])
@@ -237,13 +335,16 @@ with gr.Blocks(title="Prosthetic Hand Sizing", css=CSS, delete_cache=(3600, 3600
                 distances = gr.Markdown()
                 undo = gr.Button(en["undo"], size="sm")
 
-    go.click(run, [photo, ref, design, design_width, lang], [out_img, out_txt, download, box, board, points, distances])
+    more_photos = [sheet, another, photos, adding]
+    go.click(run, [photo, ref, design, design_width, lang, photos, adding],
+             [out_img, out_txt, download, box, board, points, distances, *more_photos])
+    another.click(add_photo, lang, [photo, adding, another], api_name=False)
     drawing = [board, points, distances]
     board.select(add_point, [download, points, lang], drawing, api_name=False, show_progress="hidden")
     undo.click(undo_point, [download, points, lang], drawing, api_name=False, show_progress="hidden")
     design.change(lambda d: gr.update(visible=d == "other"), design, design_width, api_name=False)
     page = [intro, photo, ref, design, design_width, tips, out_img, out_txt, download, box, board, points, distances]
-    page += [undo, box_help]
+    page += [undo, box_help, *more_photos]
     lang.change(set_language, lang, page, js=SET_DIRECTION, api_name=False)
     photo.change(None, [photo, lang], go, js=PHOTO_CHANGED, api_name=False)
     lang.change(None, [lang, go], go, js=LANGUAGE_CHANGED, api_name=False)

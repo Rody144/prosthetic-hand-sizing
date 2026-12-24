@@ -37,6 +37,8 @@ e-NABLE says the most reliable way to size a hand is to lay the design over a ph
 
 The demo also does this when it can't find a whole hand, because the hand that needs the device may not have all its fingers. It only needs a clear card. The flat view is right for things lying on the table. The hand is a little higher, so it can look a few percent bigger.
 
+In the demo you can add up to 5 photos of the same hand, and it uses the middle value, so one bad photo doesn't change the size. If the photos are more than 8% apart it asks for another one. Two photos of the same hand were usually closer than that (9 times in 10, 86 people from 11k Hands, comparing width to length). The result can also be downloaded as one A4 page, for the person who prints the hand.
+
 In the demo you can also click on two points of this photo to get the distance between them (wrist, palm, forearm). I tried guessing the forearm from the hand instead, using the ANSUR II body measurements of about 6,000 adults, but it was about 12 mm off on average, so it's better to measure it. The distance around the arm still needs a tape measure.
 
 ## Sizing a Phoenix hand
@@ -209,7 +211,8 @@ Run the tests with `pytest`.
 - Tested on 110 adults, but only one child. Children's proportions may differ, so it needs more young hands before anyone relies on it.
 - Hand length was about 7% longer than the ruler on the one child I tested, and I haven't explained that yet.
 - Finding the card was tested on real cards and on hands, but only a few photos have both.
-- Take the photo with the palm down. With the palm up, the same hands come out narrower for their length (about 7%, on 156 people from 11k Hands), and those photos have no ruler to show which side is right.
+- Take the photo with the palm down. With the palm up, the same hands come out narrower for their length (about 7%, on 156 people from 11k Hands), and those photos have no ruler to show which side is right. The tool tells you when the palm is up. On 535 of these photos it noticed all 193 with the palm up, and was wrong about 1 of the 342 others.
+- More photos only help with random mistakes. If the card or the hand is seen wrong the same way every time, the middle value is wrong too.
 - If something covers the fingertips, the length can be wrong. The tool notices most of the time, but it can miss it when all of them are covered.
 - The hand has thickness, so it sits slightly above the table plane the card defines (it can look a few percent bigger in a close photo).
 - Only the two Phoenix hands and the UnLimbited Arm are built in. For other designs you need to know the width they fit at 100%.
