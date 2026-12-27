@@ -29,6 +29,10 @@ HAND_EDGE_MM = 12
 CLOSEST_MM = 200
 # from closer than this the correction gets big, so better take the photo again
 TOO_CLOSE_MM = 400
+# A hand is about 10.9% of the person's height, from 3 years old to adults
+# (3,700 children, Snyder 1977, and 6,000 adults, ANSUR II). 98% of them are within 11% of that.
+HAND_PER_HEIGHT = 0.109
+MAX_FROM_HEIGHT = 0.15
 
 UNSTABLE = "the hand points aren't stable, the tool may be looking at the wrong thing"
 ODD_SHAPE = "the hand's proportions look wrong"
@@ -43,6 +47,12 @@ def camera_distance(points: np.ndarray, transform: np.ndarray, photo_shape: tupl
     here, right, down = pixels_to_mm([middle, middle + (10, 0), middle + (0, 10)], transform)
     mm_per_px = np.linalg.svd(np.array([right - here, down - here]) / 10, compute_uv=False).min()
     return float(FOCAL * max(photo_shape[:2]) * mm_per_px)
+
+
+def off_from_height(hand_length_mm: float, person_mm: float) -> float | None:
+    # 0.3 = the hand is 30% longer than usual for this person's height. None if the difference is normal
+    off = hand_length_mm / (HAND_PER_HEIGHT * person_mm) - 1
+    return off if abs(off) > MAX_FROM_HEIGHT else None
 
 
 def height_correction(distance_mm: float) -> float:

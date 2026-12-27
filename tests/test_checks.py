@@ -1,6 +1,6 @@
 import numpy as np
 
-from hand_sizing.checks import camera_distance, has_hidden_tip, has_odd_shape, height_correction, is_cut_off, is_palm_up, points_agree
+from hand_sizing.checks import camera_distance, has_hidden_tip, has_odd_shape, height_correction, off_from_height, is_cut_off, is_palm_up, points_agree
 from hand_sizing.measure import INDEX_MCP, MIDDLE_MCP, MIDDLE_TIP, PINKY_MCP, RING_MCP, WRIST
 
 
@@ -81,3 +81,10 @@ def test_height_correction_is_bigger_from_closer():
     assert height_correction(250) < height_correction(500) < height_correction(1000) < 1
     # a cropped photo looks very close, that shouldn't shrink the hand any further
     assert height_correction(50) == height_correction(200)
+
+
+def test_hand_that_does_not_fit_the_height():
+    assert off_from_height(153, 1400) is None
+    # a child's hand measured with the wrong card
+    assert abs(off_from_height(1.3 * 0.109 * 1400, 1400) - 0.3) < 1e-9
+    assert off_from_height(0.7 * 0.109 * 1700, 1700) < 0
