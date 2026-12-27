@@ -148,7 +148,7 @@ The tool now says "retake the photo" when:
 
 - it finds the hand again in a mirrored and an upside-down copy, and the results differ by more than 10%
 - the width doesn't fit the length of a normal hand
-- it isn't clear which shape is the card, because the edges are weak or something else in the photo fits almost as well
+- it isn't clear which shape is the card, because the edges are weak or something else in the photo fits almost as well, or the colour doesn't change the same way all along a side (that happens with lines of text and checked cloth, not with a card)
 - part of the hand is outside the photo
 - the last part of the middle finger looks too short next to the rest of it, or the whole finger is hardly longer than the two next to it. That happens when something covers the fingertip, because MediaPipe squeezes its point back to the part it can see
 
@@ -158,8 +158,8 @@ The tool now says "retake the photo" when:
 | The photo where it measured the reflection | 1 of 1 |
 | 5 tilted copies where it made the same mistake | 5 of 5 |
 | 111 photos I cropped so the fingertips were missing | 111 of 111 |
-| Photos of real cards where it took the wrong shape | 11 of 15 |
-| 343 other photos of real cards where it was right | 31 (false alarms, mostly photos from a steep angle) |
+| 14 photos of real cards where it took the wrong shape | 12 (8 before I compared the colours along the sides) |
+| 385 other photos of real cards where it was right | 36 (false alarms, 34 before) |
 | 215 results more than 6% wrong, from photos where I covered the fingertips (back of the hand) | 210 (38 without the fingertip checks) |
 | 335 of the same photos with nothing covered | 7 (false alarms) |
 | New people, back of the hand: 192 covered results more than 6% wrong | 153 |
@@ -168,18 +168,20 @@ The tool now says "retake the photo" when:
 
 The covers were drawn on the photos, over the middle finger or all of them, in different colours. The first two rows are the 110 adults from above. The new people are from [11k Hands](https://sites.google.com/view/11khands) (Afifi, 2019), which has both sides of the hand: I picked the limit for comparing the fingers on 95 people and counted on the other 95. When only the middle finger is covered it nearly always notices (185 of 188). When all the fingertips are covered it misses about 4 in 10, because the fingers next to it look shorter too. Those photos aren't included in this repo.
 
+I picked the limits for the colours on the same real card photos, so 12 of 14 may be a bit optimistic. On 54 photos of another card and 300 drawn pictures it found the same cards as before, with 4 more false alarms. In the 2 photos it still misses there is a white card next to the ID card, and it took the white one. So keep other cards out of the photo.
+
 So no warning doesn't mean the result is right. All the fingers have to be visible, and it's worth looking at the lines drawn on the photo.
 
 ### Does it fit the person's height?
 
-Sometimes the tool finds the wrong rectangle and is sure about it, and then the hand comes out much too big (16% to more than double in the photos below). So in the demo you can also write the person's height (optional, it isn't saved). A hand is about 10.9% of the height, and that hardly changes with age: 11.2% at 3 to 5 years, 10.9% at 7 to 15, 11.0% in adults (3,700 children from Snyder 1977 and 6,000 adults from ANSUR II). If the length is more than 15% away from that, the demo says so and doesn't make the page to pass on.
+Sometimes the tool finds the wrong rectangle and is sure about it, and then the hand comes out much too big (it was up to more than double in the photos below). So in the demo you can also write the person's height (optional, it isn't saved). A hand is about 10.9% of the height, and that hardly changes with age: 11.2% at 3 to 5 years, 10.9% at 7 to 15, 11.0% in adults (3,700 children from Snyder 1977 and 6,000 adults from ANSUR II). If the length is more than 15% away from that, the demo says so and doesn't make the page to pass on.
 
 I put the card mistakes from 442 photos of real cards on the hands of those children, with 5% random error added:
 
 | | Result |
 |---|---|
-| Wrong by over 10% with no warning about the card | 6 photos |
-| The height would catch | about 5 of the 6 |
+| Wrong by over 10% with no warning about the card | 2 photos (6 before I compared the colours along the sides) |
+| The height would catch | both (about 5 of the 6) |
 | Warning when the size is right | 2.6% of children |
 
 - It's for big mistakes. A hand that comes out 10% too long is only noticed about 1 time in 4.

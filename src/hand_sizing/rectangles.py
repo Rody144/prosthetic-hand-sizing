@@ -189,6 +189,24 @@ def edge_needed(lab: np.ndarray) -> float:
     return float(np.clip(usual, FAINT_EDGE, CLEAR_EDGE))
 
 
+def side_consistency(lab: np.ndarray, corners: np.ndarray) -> float:
+    # A card is one thing on top of another, so the colour changes the same way all along
+    # a side. Along lines of text, bricks or checked cloth it goes back and forth.
+    # 1 = always the same way, 0 = no direction at all. For the worst side
+    t = np.linspace(0.1, 0.9, 60)[:, None]
+    worst = 1.0
+    for a, b in zip(corners.astype(np.float64), np.roll(corners, -1, axis=0).astype(np.float64)):
+        out = np.array([a[1] - b[1], b[0] - a[0]]) / np.linalg.norm(b - a)
+        inner, outer = (
+            cv2.remap(lab, *((a + t * (b - a) + d * out).astype(np.float32).T[..., None]), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+            for d in (-5, 5)
+        )
+        change = (outer - inner)[:, 0]
+        usual = np.linalg.norm(change, axis=1).mean()
+        worst = min(worst, float(np.linalg.norm(change.mean(axis=0)) / max(usual, 1e-6)))
+    return worst
+
+
 def edge_support(lab: np.ndarray, corners: np.ndarray, needed: float) -> np.ndarray:
     # for each side, 0..1: how much of it has a colour change right across it
     t = np.linspace(0.1, 0.9, 60)[:, None]

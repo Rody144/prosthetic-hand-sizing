@@ -14,6 +14,7 @@ from hand_sizing.a4 import (
     parse_reference,
     pixels_to_mm,
 )
+from hand_sizing.rectangles import side_consistency
 
 
 def synthetic_photo(angle_deg: float = 0.0, landscape: bool = False) -> np.ndarray:
@@ -182,3 +183,16 @@ def test_four_clicks_have_to_make_a_card():
     assert can_be_corners(np.array([[0, 0], [860, 0], [860, 540], [0, 540]]))
     assert not can_be_corners(np.array([[0, 0], [860, 0], [860, 5], [0, 540]]))  # two in one place
     assert not can_be_corners(np.array([[0, 0], [860, 0], [200, 150], [0, 540]]))  # a dent
+
+
+def test_a_side_of_text_is_not_like_the_side_of_a_card():
+    photo = np.full((400, 500, 3), 120, np.uint8)
+    corners = np.array([[100, 100], [360, 100], [360, 264], [100, 264]], np.float32)
+    cv2.fillConvexPoly(photo, corners.astype(np.int32), (230, 230, 230))
+    assert side_consistency(photo.astype(np.float32), corners) > 0.95
+
+    # black and white squares that end where the sides are
+    y, x = np.indices((400, 500))
+    squares = np.where(((x - 100) // 10 + (y - 100) // 10) % 2, 250, 10).astype(np.float32)
+    cloth = np.repeat(squares[..., None], 3, axis=2)
+    assert side_consistency(cloth, corners) < 0.5

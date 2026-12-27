@@ -7,7 +7,7 @@ from itertools import product
 import cv2
 import numpy as np
 
-from .rectangles import edge_needed, edge_support, find_rectangles, order_corners, shape_error, side_lengths, sides_on_table
+from .rectangles import edge_needed, edge_support, find_rectangles, order_corners, shape_error, side_consistency, side_lengths, sides_on_table
 
 A4_WIDTH_MM = 210.0
 A4_HEIGHT_MM = 297.0
@@ -20,6 +20,8 @@ MIN_SCORE = 0.8  # below this it is safer to say "not found"
 # below this score, or with another shape almost as good, it was often not the card
 # (15 wrong and 77 right photos of real cards)
 SURE_SCORE, SURE_LEAD = 0.85, 0.06
+# text on a page or a checked cloth can look like a card too, see side_consistency
+CONSISTENT, MIXED_COST = 0.7, 0.15
 HAND_LENGTH_MM = (85, 220)  # wrist to last finger point, small child to big adult
 
 # short side, long side in mm
@@ -95,8 +97,8 @@ def _nearest_corner(a: np.ndarray, b: np.ndarray) -> np.ndarray:
 
 def _candidates(
     image: np.ndarray, size_mm: tuple[float, float], min_area_ratio: float, hand_px: np.ndarray | None
-) -> list[tuple[float, np.ndarray]]:
-    # (score, corners), best first
+) -> list[tuple[float, float, np.ndarray]]:
+    # (score, clear edges and right shape only, corners), best first
     # The rectangle with the clearest edges and the right shape (A4 = 1.41,
     # card = 1.59). When the hand is known it also has to be the right size next
     # to it, so the photo printed on an ID card can't pass for the whole card.
@@ -134,7 +136,8 @@ def _candidates(
         fitted = _fit_sides(lab_float, corners, 0.04 * size)
         if fitted is not None and score(fitted) >= before:
             before, corners = score(fitted), fitted
-        fitted_ones.append((before, corners / f))
+        mixed = MIXED_COST * max(0.0, CONSISTENT - side_consistency(lab_float, corners))
+        fitted_ones.append((before - mixed, before, corners / f))
     return sorted(fitted_ones, key=lambda c: -c[0])
 
 
@@ -152,14 +155,15 @@ def find_reference(
 ) -> tuple[np.ndarray | None, bool]:
     # the corners, and whether it's clear that this is the card
     found = _candidates(image, size_mm, min_area_ratio, hand_px)
-    if not found or found[0][0] < MIN_SCORE:
+    good = [(score, corners) for score, clear, corners in found if clear >= MIN_SCORE]
+    if not good:
         return None, False
 
     # nearly as good: the outer one, a card can have a frame printed on it
-    limit = max(MIN_SCORE, found[0][0] - 0.05)
-    score, corners = max((c for c in found if c[0] >= limit), key=lambda c: cv2.contourArea(c[1]))
+    limit = good[0][0] - 0.05
+    score, corners = max((c for c in good if c[0] >= limit), key=lambda c: cv2.contourArea(c[1]))
     size = side_lengths(corners).mean()
-    others = [s for s, c in found if _nearest_corner(c, corners).max() > 0.08 * size]
+    others = [s for s, _, c in found if _nearest_corner(c, corners).max() > 0.08 * size]
     sure = score >= SURE_SCORE and score - max(others, default=0.0) >= SURE_LEAD
 
     return _fit_on_full_photo(image, corners), sure
