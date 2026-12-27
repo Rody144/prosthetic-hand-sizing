@@ -12,6 +12,7 @@ import gradio as gr
 import numpy as np
 
 from hand_sizing.a4 import REFERENCES, can_be_corners, order_corners
+from hand_sizing.checks import HAND_PER_HEIGHT, off_from_height
 from hand_sizing.designs import ARMS, DESIGNS, scale_for
 from hand_sizing.measure import scaling_percent
 from hand_sizing.pipeline import MeasureError, flatten_photo, measure_photo
@@ -217,6 +218,16 @@ def in_mm(text, low, high):
     return value if low <= value <= high else None
 
 
+def person_height(text):
+    # 140, 140 cm or 1.40 m, in mm. None if it can't be a height
+    try:
+        value = float((text or "").lower().replace("cm", "").replace("سم", "").replace("m", "").replace("متر", "").strip().replace(",", ".").replace("٫", "."))
+    except ValueError:
+        return None
+    value = value * 100 if value < 3 else value
+    return value * 10 if 80 <= value <= 230 else None
+
+
 def compare(tool, length, palm, age, lang):
     t = TEXTS[lang]
     length, palm = (length or "").strip(), (palm or "").strip()
@@ -242,23 +253,23 @@ def compare(tool, length, palm, age, lang):
     return "\n".join([*rows, "", t["compare_send"]]), gr.update(value="; ".join(parts), visible=True)
 
 
-def measure(photo, ref, design="phoenix", design_width=None, lang="en", photos=(), adding=False):
-    out = run(photo, ref, design, design_width, lang, photos, adding)
+def measure(photo, ref, design="phoenix", design_width=None, lang="en", photos=(), adding=False, tall=""):
+    out = run(photo, ref, design, design_width, lang, photos, adding, tall)
     # no real-size photo means that it couldn't find the card, or wasn't sure
     return *out[:-1], *mark_parts(photo, [], lang, is_open=not out[2]["visible"]), *compare_parts(out[-1], lang)
 
 
-def measure_marked(photo, ref, design, design_width, lang, photos, adding, marks):
+def measure_marked(photo, ref, design, design_width, lang, photos, adding, tall, marks):
     if photo is None or len(marks) != 4:
-        return measure(photo, ref, design, design_width, lang, photos, adding)
+        return measure(photo, ref, design, design_width, lang, photos, adding, tall)
     if not adding:
         # this photo may be in the list already, with the wrong card
         photos, adding = photos[:-1], True
-    out = run(photo, ref, design, design_width, lang, photos, adding, marks)
+    out = run(photo, ref, design, design_width, lang, photos, adding, tall, marks)
     return *out[:-1], *mark_parts(photo, marks, lang), *compare_parts(out[-1], lang)
 
 
-def run(photo, ref, design="phoenix", design_width=None, lang="en", photos=(), adding=False, marks=None):
+def run(photo, ref, design="phoenix", design_width=None, lang="en", photos=(), adding=False, tall="", marks=None):
     t = TEXTS[lang]
     photos = list(photos) if adding else []
     marked = np.array(marks) if marks else None
@@ -352,12 +363,19 @@ def run(photo, ref, design="phoenix", design_width=None, lang="en", photos=(), a
         title = f"{t['palm']}: {m['palm']:.0f} {t['mm']}"
         parts = [table, t["need_width"]]
 
+    person = person_height(tall)
+    off = off_from_height(m["length"], person) if person else None
+    if tall and tall.strip() and not person:
+        parts.append(t["height_unclear"])
     if marks:
         parts.append(t["marked"])
     if r.too_close:
         parts.insert(0, t["too_close"])
     if r.palm_up:
         parts.insert(0, t["palm_up"])
+    if off is not None and not r.problems:
+        text = t["long_for_height"] if off > 0 else t["short_for_height"]
+        parts.insert(0, text.format(percent=round(abs(off) * 100), usual=mm(HAND_PER_HEIGHT * person)))
     if not good and kept:
         parts.append(kept.strip())
     if good and len(photos) > 1:
@@ -375,8 +393,8 @@ def run(photo, ref, design="phoenix", design_width=None, lang="en", photos=(), a
     flat_parts = true_size_parts(r.true_size, lang, is_open=bool(r.problems) or (design in ARMS and ref == "a4"))
     if not good:
         return shown, text, *flat_parts, *not_added
-    # no page to pass on when the photos don't agree
-    page_file = no_sheet if too_different(photos) else make_sheet(shown, title, design, m, photos, lang)
+    # no page to pass on when the photos don't agree, or the size doesn't fit the person
+    page_file = no_sheet if too_different(photos) or off is not None else make_sheet(shown, title, design, m, photos, lang)
     tool = {"length": m["length"], "palm": m["palm"], "photos": len(photos), "distance": r.distance_mm,
             "ref": "A4 paper" if ref == "a4" else "card", "marked": bool(marks)}
     return shown, text, *flat_parts, page_file, another_button(lang, photos), photos, False, tool
@@ -390,6 +408,7 @@ def set_language(lang):
         gr.update(label=t["what_ref"], choices=ref_choices(lang)),
         gr.update(label=t["what_design"], choices=design_choices(lang)),
         gr.update(label=t["design"]),
+        gr.update(label=t["height"], info=t["height_why"]),
         t["tips"],
         # clear the old result, its text is in the other language
         gr.update(label=t["result"], value=None),
@@ -443,6 +462,7 @@ with gr.Blocks(title="Prosthetic Hand Sizing", css=CSS, head=UPLOAD, delete_cach
             ref = gr.Radio(ref_choices("en"), value="card", label=en["what_ref"])
             design = gr.Radio(design_choices("en"), value="phoenix", label=en["what_design"])
             design_width = gr.Number(label=en["design"], value=None, visible=False)
+            tall = gr.Textbox(label=en["height"], info=en["height_why"], placeholder="140", max_lines=1, elem_classes="size")
             go = gr.Button(en["waiting"], variant="primary", interactive=False)
             tips = gr.Markdown(en["tips"])
         with gr.Column():
@@ -488,7 +508,7 @@ with gr.Blocks(title="Prosthetic Hand Sizing", css=CSS, head=UPLOAD, delete_cach
     clicks = {"api_name": False, "show_progress": "hidden", "trigger_mode": "multiple", "concurrency_limit": 1}
     marking = [mark_box, mark_board, marks, mark_hint, mark_go]
     comparing = [compare_box, tool, real_length, real_palm, compared, line]
-    asked = [photo, ref, design, design_width, lang, photos, adding]
+    asked = [photo, ref, design, design_width, lang, photos, adding, tall]
     result = [out_img, out_txt, download, box, board, points, distances, *more_photos, *marking, *comparing]
     go.click(measure, asked, result, api_name="run")
     mark_go.click(measure_marked, [*asked, marks], result, api_name=False)
@@ -502,7 +522,7 @@ with gr.Blocks(title="Prosthetic Hand Sizing", css=CSS, head=UPLOAD, delete_cach
     board.select(add_point, [download, points, lang], drawing, **clicks, concurrency_id="points")
     undo.click(undo_point, [download, points, lang], drawing, **clicks, concurrency_id="points")
     design.change(lambda d: gr.update(visible=d == "other"), design, design_width, api_name=False)
-    page = [intro, photo, ref, design, design_width, tips, out_img, out_txt, download, box, board, points, distances]
+    page = [intro, photo, ref, design, design_width, tall, tips, out_img, out_txt, download, box, board, points, distances]
     page += [undo, box_help, *more_photos, *marking, mark_undo, mark_help, *comparing, compare_help, age, compare_go]
     lang.change(set_language, lang, page, js=SET_DIRECTION, api_name=False)
     photo.change(None, [photo, lang], go, js=PHOTO_CHANGED, api_name=False)

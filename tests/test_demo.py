@@ -52,7 +52,7 @@ def test_marking_a_card_that_was_not_found():
     first = app.measure(picture, "card")
     assert not first[2]["visible"] and first[11]["open"]
     corners = [[405, 296], [825, 304], [832, 566], [396, 573]]
-    marked = app.measure_marked(picture, "card", "phoenix", None, "en", [], False, corners)
+    marked = app.measure_marked(picture, "card", "phoenix", None, "en", [], False, "", corners)
     assert marked[2]["visible"]  # now there is a photo at its real size
     assert marked[13] == corners
 
@@ -61,8 +61,8 @@ def test_marking_the_same_photo_again_does_not_count_it_twice(monkeypatch):
     seen = []
     monkeypatch.setattr(app, "run", lambda *a: seen.append(a[5:7]) or (None,) * 12)
     photo, corners = np.zeros((90, 120, 3), np.uint8), [[10, 10], [60, 10], [60, 40], [10, 40]]
-    app.measure_marked(photo, "card", "phoenix", None, "en", ["one", "two"], False, corners)
-    app.measure_marked(photo, "card", "phoenix", None, "en", ["one"], True, corners)  # it wasn't added
+    app.measure_marked(photo, "card", "phoenix", None, "en", ["one", "two"], False, "", corners)
+    app.measure_marked(photo, "card", "phoenix", None, "en", ["one"], True, "", corners)  # it wasn't added
     assert seen == [(["one"], True), (["one"], True)]
 
 
@@ -81,3 +81,10 @@ def test_ruler_numbers_that_cannot_be_a_hand():
     for length, palm in ((None, None), ("1750", ""), ("175", "5000"), ("0", "0"), ("abc", "80"), ("nan", "")):
         text, line = app.compare(tool, length, palm, None, "en")
         assert text == app.TEXTS["en"]["compare_check"] and not line["visible"]
+
+
+def test_height_is_read_the_way_people_write_it():
+    for text in ("140", " 140 cm", "1.40", "1,4 m", "١٤٠", "١٤٠ سم", "١٫٤ متر"):
+        assert app.person_height(text) == pytest.approx(1400), text
+    for text in ("", None, "abc", "12", "900", "nan"):
+        assert app.person_height(text) is None

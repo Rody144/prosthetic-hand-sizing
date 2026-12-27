@@ -36,6 +36,15 @@ TEXTS = {
         "design": "Hand width that design is made for, in mm",
         "measure": "Measure",
         "waiting": "Waiting for the photo…",
+        "height": "Height of the person, in cm (optional)",
+        "height_why": "Used to check the result: the length of a hand follows the height, for children too. It isn't saved.",
+        "height_unclear": "I couldn't read the height, so the size wasn't checked with it. Write it in cm, like 140.",
+        "long_for_height": "⚠️ **This hand looks {percent}% too long for this height.** It's usually around {usual}. "
+        "Check that the green outline sits exactly on the card, that you chose the right one (card or A4) and that the height is right. "
+        "If all of that is fine, measure the hand with a ruler before printing.",
+        "short_for_height": "⚠️ **This hand looks {percent}% too short for this height.** It's usually around {usual}. "
+        "Check that the green outline sits exactly on the card, that you chose the right one (card or A4) and that the height is right. "
+        "If all of that is fine, measure the hand with a ruler before printing.",
         "dropped": "That didn't work, maybe the connection dropped. Please try again.",
         "result": "Result",
         "download": "Download the photo at its real size",
@@ -213,6 +222,15 @@ TEXTS = {
         "design": "عرض اليد التي صُمّم لها، بالمليمتر",
         "measure": "ابدأ القياس",
         "waiting": "في انتظار الصورة…",
+        "height": "طول الشخص بالسنتيمتر (اختياري)",
+        "height_why": "للتأكد من النتيجة: طول اليد يتناسب مع طول الشخص، حتى عند الأطفال. ولا نحفظه.",
+        "height_unclear": "لم أتمكن من قراءة طول الشخص، فلم تُراجع النتيجة به. اكتبه بالسنتيمتر، مثل 140.",
+        "long_for_height": "⚠️ **اليد أطول من المعتاد لهذا الطول بنسبة {percent}%.** المعتاد حوالي {usual}. "
+        "تأكد أن الإطار الأخضر على حدود البطاقة تمامًا، وأنك اخترت الصحيح (بطاقة أو A4)، وأن طول الشخص مكتوب صحيحًا. "
+        "وإذا كان كل ذلك صحيحًا، فقِس اليد بالمسطرة قبل الطباعة.",
+        "short_for_height": "⚠️ **اليد أقصر من المعتاد لهذا الطول بنسبة {percent}%.** المعتاد حوالي {usual}. "
+        "تأكد أن الإطار الأخضر على حدود البطاقة تمامًا، وأنك اخترت الصحيح (بطاقة أو A4)، وأن طول الشخص مكتوب صحيحًا. "
+        "وإذا كان كل ذلك صحيحًا، فقِس اليد بالمسطرة قبل الطباعة.",
         "dropped": "لم يكتمل الطلب، ربما انقطع الإنترنت. حاول مرة أخرى.",
         "result": "النتيجة",
         "download": "حمّل الصورة بالمقاس الحقيقي",

@@ -170,6 +170,23 @@ The covers were drawn on the photos, over the middle finger or all of them, in d
 
 So no warning doesn't mean the result is right. All the fingers have to be visible, and it's worth looking at the lines drawn on the photo.
 
+### Does it fit the person's height?
+
+Sometimes the tool finds the wrong rectangle and is sure about it, and then the hand comes out much too big (16% to more than double in the photos below). So in the demo you can also write the person's height (optional, it isn't saved). A hand is about 10.9% of the height, and that hardly changes with age: 11.2% at 3 to 5 years, 10.9% at 7 to 15, 11.0% in adults (3,700 children from Snyder 1977 and 6,000 adults from ANSUR II). If the length is more than 15% away from that, the demo says so and doesn't make the page to pass on.
+
+I put the card mistakes from 245 photos of real cards on the hands of those children, with 5% random error added:
+
+| | Result |
+|---|---|
+| Wrong by over 10% with no warning about the card | 6 photos |
+| The height would catch | about 5 of the 6 |
+| Warning when the size is right | 2.6% of children |
+
+- It's for big mistakes. A hand that comes out 10% too long is only noticed about 1 time in 4.
+- It's a simulation: the cards and the children's hands come from different places.
+- Some people have a longer or shorter hand than usual for their height, and some conditions change the height or the hand. The warning means "check it", not "it's wrong".
+- The height is never used to change the size.
+
 ## How far away to hold the phone
 
 The back of the hand is 2 to 3 cm higher than the card, so it's closer to the phone and looks too big. How much depends on the distance. This is geometry, not a measurement:
