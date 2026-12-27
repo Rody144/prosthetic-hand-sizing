@@ -66,7 +66,7 @@ TEXTS = {
             "**How to take the photo**\n"
             "1. Use the **healthy** hand, so both hands end up the same size.\n"
             "2. Lay it flat on a plain table, palm down, fingers straight and a little apart.\n"
-            "3. Put the card next to the hand, not under it.\n"
+            "3. Put the card next to the hand, not under it, and keep other cards and papers out of the photo.\n"
             "4. Shoot from straight above, about 50 cm away and without zoom, in good light, with the whole hand and card showing.\n\n"
             "A plain card works better than one with a sticker or a photo on it."
         ),
@@ -252,7 +252,7 @@ TEXTS = {
             "**طريقة التصوير**\n"
             "1. صوّر اليد **السليمة**، لتكون اليدان بنفس الحجم.\n"
             "2. افردها على طاولة سادة وظهرها لأعلى، والأصابع مفرودة ومتباعدة قليلًا.\n"
-            "3. ضع البطاقة بجانب اليد، وليس تحتها.\n"
+            "3. ضع البطاقة بجانب اليد، وليس تحتها، وأبعد أي بطاقات أو أوراق أخرى عن الصورة.\n"
             "4. صوّر من فوق مباشرة، من ارتفاع حوالي 50 سم ودون تقريب (زوم)، في إضاءة جيدة، مع ظهور اليد والبطاقة بالكامل.\n\n"
             "البطاقة السادة أفضل من بطاقة عليها ملصق أو صورة."
         ),
