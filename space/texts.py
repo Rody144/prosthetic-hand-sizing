@@ -143,7 +143,7 @@ TEXTS = {
         "mark_go": "Measure with these corners",
         "mark_flat": "If there is a card or paper in the photo, mark its corners below and you can still measure on the photo.",
         "marked": "You marked the card yourself, so check that the green frame lies exactly on its edges.",
-        "compare_box": "Do you have a ruler? Check how close the tool is",
+        "compare_box": "Do you have a ruler? Get a better size",
         "compare_help": "Lay the hand flat with the back up, and measure in a straight line, like in the picture:\n\n"
         "**1. Hand length:** from the crease between the palm and the wrist to the end of the middle finger. The crease is on the palm side, so mark its place on the side of the wrist first.\n\n"
         "**2. Palm width:** the widest part across the knuckles, without the thumb.\n\n"
@@ -190,6 +190,17 @@ TEXTS = {
             UNSTABLE: "the hand points aren't stable, the tool may be looking at the wrong thing",
             UNSURE_CARD: "the card or paper isn't clear, so put it on a plain table with nothing similar beside it",
         },
+        "likely": "Real size, probably",
+        "between": "{low:.0f} to {high:.0f} mm",
+        "use_ruler": "**Measure the palm with a ruler before you print.** From a photo, the right size could be anywhere from "
+        "**{low:.0f}% to {high:.0f}%**. Write the ruler number under the photo, in \"Do you have a ruler?\", and you get the size from it.",
+        "use_ruler_arm": "**Measure the hand with a ruler before you print.** From a photo, the right length could be anywhere from "
+        "**{low:.0f} to {high:.0f} mm**.",
+        "ruler_size": "With your ruler:",
+        "ruler_inside": "The space inside is about {inside:.0f} mm at its narrowest, padding included.",
+        "ruler_palm": "Add the palm width too, it's the one that decides the print size.",
+        "ruler_sheet": "Use this size, it's better than the one from the photo. The PDF page still has the size from the photo, so write this one on it.",
+        "sheet_ruler": "The size comes from a photo. Measure the hand with a ruler before printing.",
         "note": "This is an experimental tool, not a medical device. It hasn't been properly tested on children.",
         "more": "More details",
         "tested": (
@@ -329,7 +340,7 @@ TEXTS = {
         "mark_go": "ابدأ القياس بهذه الأركان",
         "mark_flat": "إذا كان في الصورة بطاقة أو ورقة، فحدّد أركانها بالأسفل، ويمكنك بعدها القياس على الصورة.",
         "marked": "أنت حدّدت البطاقة بنفسك، فتأكد أن الإطار الأخضر على حوافها تمامًا.",
-        "compare_box": "عندك مسطرة؟ تأكد من دقة الأداة",
+        "compare_box": "عندك مسطرة؟ احصل على مقاس أدق",
         "compare_help": "ضع اليد مفرودة وظهرها لأعلى، وقِس في خط مستقيم كما في الصورة:\n\n"
         "**1. طول اليد:** من الخط الفاصل بين الكف والرسغ حتى نهاية الإصبع الأوسط. هذا الخط في باطن اليد، فضع علامة عند مكانه على جانب الرسغ أولًا.\n\n"
         "**2. عرض الكف:** أعرض مكان عند مفاصل الأصابع، دون الإبهام.\n\n"
@@ -376,6 +387,17 @@ TEXTS = {
             UNSTABLE: "تحديد نقاط اليد غير ثابت، وربما قاست الأداة شيئًا آخر",
             UNSURE_CARD: "البطاقة أو الورقة غير واضحة، فضعها على طاولة سادة وأبعد عنها أي شيء يشبهها",
         },
+        "likely": "المقاس الحقيقي غالبًا",
+        "between": "من {low:.0f} إلى {high:.0f} مم",
+        "use_ruler": "**قِس عرض الكف بالمسطرة قبل الطباعة.** من الصورة وحدها، قد يكون الحجم الصحيح "
+        "**من {low:.0f}% إلى {high:.0f}%**. اكتب قياس المسطرة تحت الصورة، في \"عندك مسطرة؟\"، وسيظهر لك الحجم على أساسه.",
+        "use_ruler_arm": "**قِس طول اليد بالمسطرة قبل الطباعة.** من الصورة وحدها، قد يكون الطول الصحيح "
+        "**من {low:.0f} إلى {high:.0f} مم**.",
+        "ruler_size": "حسب قياس المسطرة:",
+        "ruler_inside": "المساحة بالداخل حوالي {inside:.0f} مم في أضيق مكان، ومنها مكان البطانة.",
+        "ruler_palm": "اكتب عرض الكف أيضًا، فهو الذي يحدد حجم الطباعة.",
+        "ruler_sheet": "استخدم هذا الحجم، فهو أدق من الحجم المحسوب من الصورة. ملف PDF ما زال فيه حجم الصورة، فاكتب هذا الحجم عليه.",
+        "sheet_ruler": "هذا المقاس من صورة. قِس اليد بالمسطرة قبل الطباعة.",
         "note": "هذه أداة تجريبية، وليست جهازًا طبيًا. ولم تُختبر بشكل كافٍ على الأطفال.",
         "more": "تفاصيل أكثر",
         "tested": (

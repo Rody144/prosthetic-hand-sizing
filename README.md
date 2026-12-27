@@ -231,6 +231,21 @@ What this doesn't show:
 - Many of the ruler values are rounded to half a centimetre, so part of the error is the ruler's.
 - On the child below, the correction helps the length but makes the width worse.
 
+### So measure the palm with a ruler before printing
+
+An average error of 5% hides the bad cases. For 31 of the 39 people the ruler was within 7% of the tool for the length and 9% for the palm. The rest were further off, up to 12% and 17%.
+
+That changes the print size, because the palm width decides it. With the ruler width and the tool's width put through the same rule (rounded up to the next 5%):
+
+| Print size from the photo, compared with the ruler | People |
+|---|---|
+| The same | 11 of 39 |
+| One step (5%) off | 16 |
+| More than that | 12 |
+| Smaller than the ruler says | 14 |
+
+A device that's too narrow is the real problem, so the photo alone isn't enough to print from. The demo now shows the likely range next to each number and the print sizes that fit it. If you write the palm width from a ruler in "Do you have a ruler?", the size comes from the ruler instead. The photo is still useful for a first estimate from far away, and for laying the design over it.
+
 ## Test with a card and a ruler
 
 The hand belongs to a 13-year-old volunteer (with parental consent). I compared the tool with a ruler. There are three photos, each with a different card position and camera angle. The numbers here are from before the height correction.

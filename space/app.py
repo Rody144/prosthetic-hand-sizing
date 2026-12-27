@@ -12,7 +12,7 @@ import gradio as gr
 import numpy as np
 
 from hand_sizing.a4 import REFERENCES, can_be_corners, order_corners
-from hand_sizing.checks import HAND_PER_HEIGHT, off_from_height
+from hand_sizing.checks import HAND_PER_HEIGHT, likely_range, off_from_height
 from hand_sizing.designs import ARMS, DESIGNS, scale_for
 from hand_sizing.measure import scaling_percent
 from hand_sizing.pipeline import MeasureError, flatten_photo, measure_photo
@@ -151,9 +151,16 @@ def add_photo(lang):
     return None, True, gr.update(value=TEXTS[lang]["add_now"], interactive=False)
 
 
+def between(value, part, lang):
+    low, high = likely_range(value, part)
+    return TEXTS[lang]["between"].format(low=low, high=high)
+
+
 def make_sheet(rgb, title, design, m, photos, lang):
     t = TEXTS[lang]
-    lines = [f"{t['length']}: {m['length']:.1f} {t['mm']}", f"{t['palm']}: {m['palm']:.1f} {t['mm']}"]
+    lines = [f"{t[k]}: {m[k]:.1f} {t['mm']} ({t['likely']}: {between(m[k], k, lang)})" for k in ("length", "palm")]
+    if design != "other":
+        lines.append(t["sheet_ruler"])
     if len(photos) > 1:
         lines.append(t["sheet_photos"].format(n=len(photos)))
     known = {**DESIGNS, **ARMS}.get(design)
@@ -228,6 +235,27 @@ def person_height(text):
     return value * 10 if 80 <= value <= 230 else None
 
 
+def size_from_ruler(tool, ruler, t):
+    # a ruler on the hand is better than a photo, so it decides the size when there is one
+    design, palm, length = tool["design"], ruler["palm"], ruler["length"]
+    if design in ARMS:
+        if not length:
+            return []
+        title, rest = t["arm_title"].format(hand=ARMS[design].hand_setting(length)), []
+    elif not palm:
+        return [t["ruler_palm"], ""]
+    elif design in DESIGNS:
+        s = scale_for(DESIGNS[design], palm, length or tool["length"])
+        title, rest = t["scale"].format(percent=s.percent), [t["ruler_inside"].format(inside=DESIGNS[design].inside_mm * s.percent / 100)]
+        if design == "phoenix" and not SIZING_RANGE[0] <= s.percent <= SIZING_RANGE[1]:
+            rest.append(t["out_of_range"])
+    elif tool["width"]:
+        title, rest = t["scale"].format(percent=scaling_percent(palm, tool["width"])), []
+    else:
+        return []
+    return [f"### {t['ruler_size']} {title}", "", *rest, "", t["ruler_sheet"], ""]
+
+
 def compare(tool, length, palm, age, lang):
     t = TEXTS[lang]
     length, palm = (length or "").strip(), (palm or "").strip()
@@ -238,6 +266,7 @@ def compare(tool, length, palm, age, lang):
     if (length and not ruler["length"]) or (palm and not ruler["palm"]) or not (length or palm):
         return t["compare_check"], nothing
     known = [k for k in ruler if ruler[k]]
+    size = size_from_ruler(tool, ruler, t)
     off = {k: 100 * (tool[k] / ruler[k] - 1) for k in known}
     rows = [f"| {t['mm']} | {t['by_tool']} | {t['by_ruler']} | {t['difference']} |", "|---|---|---|---|"]
     for k in known:
@@ -250,7 +279,7 @@ def compare(tool, length, palm, age, lang):
     parts += [tool["ref"], f"{tool['photos']} photo{'s' if tool['photos'] > 1 else ''}", f"phone about {tool['distance'] / 10:.0f} cm away"]
     if tool["marked"]:
         parts.append("card marked by hand")
-    return "\n".join([*rows, "", t["compare_send"]]), gr.update(value="; ".join(parts), visible=True)
+    return "\n".join([*size, *rows, "", t["compare_send"]]), gr.update(value="; ".join(parts), visible=True)
 
 
 def measure(photo, ref, design="phoenix", design_width=None, lang="en", photos=(), adding=False, tall=""):
@@ -310,12 +339,14 @@ def run(photo, ref, design="phoenix", design_width=None, lang="en", photos=(), a
 
     # keep "85.7 mm" in one piece inside right-to-left text
     mm = lambda v: f"<bdi>{v:.1f} {t['mm']}</bdi>"
-    table = "\n".join([
-        "| | |",
-        "|---|---|",
-        f"| {t['length']} | **{mm(m['length'])}** |",
-        f"| {t['palm']} | **{mm(m['palm'])}** |",
-    ])
+    rows = [[t[k], f"**{mm(m[k])}**"] for k in ("length", "palm")]
+    if good:
+        rows = [["", t["by_tool"], t["likely"]], *([*row, f"<bdi>{between(m[k], k, lang)}</bdi>"] for row, k in zip(rows, ("length", "palm")))]
+    else:
+        rows = [["", ""], *rows]
+    rows.insert(1, ["---"] * len(rows[0]))
+    table = "\n".join(f"| {' | '.join(row)} |" for row in rows)
+    palm_low, palm_high = likely_range(m["palm"], "palm")
     details = [
         f"{t['hand']}: {t[r.handedness]}",
         f"{t['knuckles']}: {mm(m['knuckles'])}",
@@ -340,6 +371,9 @@ def run(photo, ref, design="phoenix", design_width=None, lang="en", photos=(), a
         fits = design != "phoenix" or SIZING_RANGE[0] <= s.percent <= SIZING_RANGE[1]
         steps = t["print_it"][design].format(percent=s.percent) if fits else t["out_of_range"]
         inside = DESIGNS[design].inside_mm * s.percent / 100
+        if good:
+            low, high = (scale_for(DESIGNS[design], v, m["length"]).percent for v in (palm_low, palm_high))
+            parts.append(t["use_ruler"].format(low=low, high=high))
         parts += [steps, t["before"].format(inside=inside), table]
         details.insert(0, t["why"].format(width=s.by_width, length=s.by_length))
         details.append(t["credit"][design])
@@ -350,6 +384,9 @@ def run(photo, ref, design="phoenix", design_width=None, lang="en", photos=(), a
         parts = [f"## {title}"]
         if abs(hand - m["length"]) > 1:
             parts.append(t["arm_limit"].format(low=arm.hand_mm[0], high=arm.hand_mm[1], length=m["length"]))
+        if good:
+            low, high = (arm.hand_setting(v) for v in likely_range(m["length"], "length"))
+            parts.append(t["use_ruler_arm"].format(low=low, high=high))
         parts += [
             t["arm_steps"].format(hand=hand, forearm=t["arm_forearm"][ref]),
             t["arm_before"],
@@ -358,7 +395,11 @@ def run(photo, ref, design="phoenix", design_width=None, lang="en", photos=(), a
         details.append(t["credit"][design])
     elif width:
         title = t["scale"].format(percent=scaling_percent(m["palm"], width))
-        parts = [f"## {title}", table]
+        parts = [f"## {title}"]
+        if good:
+            low, high = (scaling_percent(v, width) for v in (palm_low, palm_high))
+            parts.append(t["use_ruler"].format(low=low, high=high))
+        parts.append(table)
     else:
         title = f"{t['palm']}: {m['palm']:.0f} {t['mm']}"
         parts = [table, t["need_width"]]
@@ -396,7 +437,7 @@ def run(photo, ref, design="phoenix", design_width=None, lang="en", photos=(), a
     # no page to pass on when the photos don't agree, or the size doesn't fit the person
     page_file = no_sheet if too_different(photos) or off is not None else make_sheet(shown, title, design, m, photos, lang)
     tool = {"length": m["length"], "palm": m["palm"], "photos": len(photos), "distance": r.distance_mm,
-            "ref": "A4 paper" if ref == "a4" else "card", "marked": bool(marks)}
+            "ref": "A4 paper" if ref == "a4" else "card", "marked": bool(marks), "design": design, "width": width}
     return shown, text, *flat_parts, page_file, another_button(lang, photos), photos, False, tool
 
 

@@ -67,7 +67,7 @@ def test_marking_the_same_photo_again_does_not_count_it_twice(monkeypatch):
 
 
 def test_comparing_with_a_ruler():
-    tool = {"length": 176.0, "palm": 84.0, "photos": 1, "distance": 503, "ref": "card", "marked": False}
+    tool = {"length": 176.0, "palm": 84.0, "photos": 1, "distance": 503, "ref": "card", "marked": False, "design": "phoenix", "width": None}
     text, line = app.compare(tool, "160", "8,0", "child", "en")  # one in mm, one in cm
     assert "+10.0%" in text and "+5.0%" in text
     assert line["value"] == (
@@ -77,7 +77,7 @@ def test_comparing_with_a_ruler():
 
 
 def test_ruler_numbers_that_cannot_be_a_hand():
-    tool = {"length": 176.0, "palm": 84.0, "photos": 1, "distance": 503, "ref": "card", "marked": False}
+    tool = {"length": 176.0, "palm": 84.0, "photos": 1, "distance": 503, "ref": "card", "marked": False, "design": "phoenix", "width": None}
     for length, palm in ((None, None), ("1750", ""), ("175", "5000"), ("0", "0"), ("abc", "80"), ("nan", "")):
         text, line = app.compare(tool, length, palm, None, "en")
         assert text == app.TEXTS["en"]["compare_check"] and not line["visible"]
@@ -88,3 +88,11 @@ def test_height_is_read_the_way_people_write_it():
         assert app.person_height(text) == pytest.approx(1400), text
     for text in ("", None, "abc", "12", "900", "nan"):
         assert app.person_height(text) is None
+
+
+def test_the_ruler_decides_the_print_size():
+    tool = {"length": 150.0, "palm": 72.0, "photos": 1, "distance": 503, "ref": "card", "marked": False, "design": "phoenix", "width": None}
+    assert "125%" in app.compare(tool, "", "80", None, "en")[0]  # 111% from the photo
+    assert "%" not in app.size_from_ruler(tool, {"length": 150, "palm": None}, app.TEXTS["en"])[0]
+    assert "160 mm" in app.compare({**tool, "design": "unlimbited-arm"}, "160", "", None, "en")[0]
+    assert "200%" in app.compare({**tool, "design": "other", "width": 40}, "", "80", None, "en")[0]
