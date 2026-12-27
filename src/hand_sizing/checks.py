@@ -33,6 +33,8 @@ TOO_CLOSE_MM = 400
 # (3,700 children, Snyder 1977, and 6,000 adults, ANSUR II). 98% of them are within 11% of that.
 HAND_PER_HEIGHT = 0.109
 MAX_FROM_HEIGHT = 0.15
+# how far a ruler was from the tool: 31 of 39 adults were within this (BHaM photos)
+LIKELY_OFF = {"length": 0.07, "palm": 0.09}
 
 UNSTABLE = "the hand points aren't stable, the tool may be looking at the wrong thing"
 ODD_SHAPE = "the hand's proportions look wrong"
@@ -47,6 +49,12 @@ def camera_distance(points: np.ndarray, transform: np.ndarray, photo_shape: tupl
     here, right, down = pixels_to_mm([middle, middle + (10, 0), middle + (0, 10)], transform)
     mm_per_px = np.linalg.svd(np.array([right - here, down - here]) / 10, compute_uv=False).min()
     return float(FOCAL * max(photo_shape[:2]) * mm_per_px)
+
+
+def likely_range(mm: float, part: str) -> tuple[float, float]:
+    # the real size was in this range for about 8 of 10 people
+    off = LIKELY_OFF[part]
+    return mm * (1 - off), mm * (1 + off)
 
 
 def off_from_height(hand_length_mm: float, person_mm: float) -> float | None:
