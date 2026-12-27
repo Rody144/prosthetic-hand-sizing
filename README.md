@@ -174,7 +174,7 @@ So no warning doesn't mean the result is right. All the fingers have to be visib
 
 Sometimes the tool finds the wrong rectangle and is sure about it, and then the hand comes out much too big (16% to more than double in the photos below). So in the demo you can also write the person's height (optional, it isn't saved). A hand is about 10.9% of the height, and that hardly changes with age: 11.2% at 3 to 5 years, 10.9% at 7 to 15, 11.0% in adults (3,700 children from Snyder 1977 and 6,000 adults from ANSUR II). If the length is more than 15% away from that, the demo says so and doesn't make the page to pass on.
 
-I put the card mistakes from 245 photos of real cards on the hands of those children, with 5% random error added:
+I put the card mistakes from 442 photos of real cards on the hands of those children, with 5% random error added:
 
 | | Result |
 |---|---|
