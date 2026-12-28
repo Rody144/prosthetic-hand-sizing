@@ -244,7 +244,7 @@ That changes the print size, because the palm width decides it. With the ruler w
 | More than that | 12 |
 | Smaller than the ruler says | 14 |
 
-A device that's too narrow is the real problem, so the photo alone isn't enough to print from. The demo now shows the likely range next to each number and the print sizes that fit it. If you write the palm width from a ruler in "Do you have a ruler?", the size comes from the ruler instead. The photo is still useful for a first estimate from far away, and for laying the design over it.
+A device that's too narrow is the real problem, so the photo alone isn't enough to print from. The demo now shows the likely range next to each number and the print sizes that fit it. If you write the palm width from a ruler in "Do you have a ruler?", the size comes from the ruler instead, on the PDF page too. If the ruler and the photo are more than 20% apart, it asks you to measure again. The photo is still useful for a first estimate from far away, and for laying the design over it.
 
 ## Test with a card and a ruler
 

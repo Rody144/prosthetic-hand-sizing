@@ -67,8 +67,8 @@ def test_marking_the_same_photo_again_does_not_count_it_twice(monkeypatch):
 
 
 def test_comparing_with_a_ruler():
-    tool = {"length": 176.0, "palm": 84.0, "photos": 1, "distance": 503, "ref": "card", "marked": False, "design": "phoenix", "width": None}
-    text, line = app.compare(tool, "160", "8,0", "child", "en")  # one in mm, one in cm
+    tool = {"length": 176.0, "palm": 84.0, "photos": 1, "distance": 503, "ref": "card", "marked": False, "design": "phoenix", "width": None, "trusted": True}
+    text, line, _ = app.compare(tool, "160", "8,0", "child", "en")  # one in mm, one in cm
     assert "+10.0%" in text and "+5.0%" in text
     assert line["value"] == (
         "length: tool 176.0, ruler 160 mm (+10.0%); palm width: tool 84.0, ruler 80 mm (+5.0%); child; card; 1 photo; phone about 50 cm away"
@@ -77,9 +77,9 @@ def test_comparing_with_a_ruler():
 
 
 def test_ruler_numbers_that_cannot_be_a_hand():
-    tool = {"length": 176.0, "palm": 84.0, "photos": 1, "distance": 503, "ref": "card", "marked": False, "design": "phoenix", "width": None}
+    tool = {"length": 176.0, "palm": 84.0, "photos": 1, "distance": 503, "ref": "card", "marked": False, "design": "phoenix", "width": None, "trusted": True}
     for length, palm in ((None, None), ("1750", ""), ("175", "5000"), ("0", "0"), ("abc", "80"), ("nan", "")):
-        text, line = app.compare(tool, length, palm, None, "en")
+        text, line, _ = app.compare(tool, length, palm, None, "en")
         assert text == app.TEXTS["en"]["compare_check"] and not line["visible"]
 
 
@@ -91,8 +91,35 @@ def test_height_is_read_the_way_people_write_it():
 
 
 def test_the_ruler_decides_the_print_size():
-    tool = {"length": 150.0, "palm": 72.0, "photos": 1, "distance": 503, "ref": "card", "marked": False, "design": "phoenix", "width": None}
+    tool = {"length": 150.0, "palm": 72.0, "photos": 1, "distance": 503, "ref": "card", "marked": False, "design": "phoenix", "width": None, "trusted": True}
     assert "125%" in app.compare(tool, "", "80", None, "en")[0]  # 111% from the photo
-    assert "%" not in app.size_from_ruler(tool, {"length": 150, "palm": None}, app.TEXTS["en"])[0]
+    assert app.size_from_ruler(tool, {"length": 150, "palm": None}, app.TEXTS["en"]) is None
     assert "160 mm" in app.compare({**tool, "design": "unlimbited-arm"}, "160", "", None, "en")[0]
     assert "200%" in app.compare({**tool, "design": "other", "width": 40}, "", "80", None, "en")[0]
+
+
+def test_the_page_gets_the_ruler_size(monkeypatch):
+    pages = []
+    monkeypatch.setattr(app, "save_sheet", lambda path, rgb, title, name, lines, before, small, rtl: pages.append((title, "\n".join(lines), before)))
+    photo = np.zeros((90, 120, 3), np.uint8)
+    tool = {"length": 150.0, "palm": 72.0, "photos": 3, "distance": 503, "ref": "card", "marked": False, "design": "phoenix", "width": None, "trusted": True}
+    assert app.compare(tool, "", "80", None, "en", photo)[2]["visible"]
+    title, lines, before = pages[-1]
+    assert "125%" in title and "80 mm (measured with a ruler)" in lines and "150.0 mm" in lines
+    assert "72.0" not in lines and "64 mm" in before  # 51 mm at 125%
+
+    # the photo was wrong, so none of its numbers go on the page
+    app.compare({**tool, "trusted": False}, "", "80", None, "en", photo)
+    assert "150.0" not in pages[-1][1]
+    # so far apart that one of them must be wrong
+    text = app.compare(tool, "", "110", None, "en", photo)[0]
+    assert app.TEXTS["en"]["ruler_far"] in text and app.TEXTS["en"]["ruler_far"] in pages[-1][1]
+    # only the length: it can't give a print size, so the page stays as it was
+    count = len(pages)
+    app.compare(tool, "150", "", None, "en", photo)
+    assert len(pages) == count
+
+
+def test_only_one_place_to_upload_a_photo():
+    images = [b for b in app.demo.blocks.values() if isinstance(b, app.gr.Image)]
+    assert [b.interactive is not False for b in images].count(True) == 1

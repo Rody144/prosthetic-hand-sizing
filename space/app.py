@@ -65,6 +65,9 @@ bdi { white-space: nowrap; }
 """
 
 
+RULER_FAR = 20  # %, further than for any of the 39 adults, so something was measured wrong
+
+
 def ref_choices(lang):
     return [(TEXTS[lang]["card"], "card"), (TEXTS[lang]["a4"], "a4")]
 
@@ -156,13 +159,25 @@ def between(value, part, lang):
     return TEXTS[lang]["between"].format(low=low, high=high)
 
 
-def make_sheet(rgb, title, design, m, photos, lang):
+def make_sheet(rgb, title, design, m, photos, lang, ruler=None, odd=False):
+    # m: from the photo, photos: how many, ruler: what someone measured on the hand (it wins)
+    # odd: the ruler and the photo are far apart
     t = TEXTS[lang]
-    lines = [f"{t[k]}: {m[k]:.1f} {t['mm']} ({t['likely']}: {between(m[k], k, lang)})" for k in ("length", "palm")]
-    if design != "other":
+    ruler = ruler or {}
+    lines = []
+    for k in ("length", "palm"):
+        if ruler.get(k):
+            lines.append(f"{t[k]}: {ruler[k]:.0f} {t['mm']} ({t['sheet_by_ruler']})")
+        elif k in m:
+            lines.append(f"{t[k]}: {m[k]:.1f} {t['mm']} ({t['likely']}: {between(m[k], k, lang)})")
+    if odd:
+        lines.append(t["ruler_far"])
+    if ruler:
+        lines.append(t["sheet_on_photo"])
+    elif design != "other":
         lines.append(t["sheet_ruler"])
-    if len(photos) > 1:
-        lines.append(t["sheet_photos"].format(n=len(photos)))
+    if photos > 1:
+        lines.append(t["sheet_photos"].format(n=photos))
     known = {**DESIGNS, **ARMS}.get(design)
     if known:
         lines += [t["sheet_design"].format(name=known.name), known.url]
@@ -172,10 +187,11 @@ def make_sheet(rgb, title, design, m, photos, lang):
     if design in ARMS:
         before = t["arm_before"]
     elif design in DESIGNS:
-        before = t["before"].format(inside=DESIGNS[design].inside_mm * scale_for(DESIGNS[design], m["palm"], m["length"]).percent / 100)
+        palm = ruler.get("palm") or m["palm"]
+        before = t["before"].format(inside=DESIGNS[design].inside_mm * scale_for(DESIGNS[design], palm, palm).percent / 100)
     path = new_file("hand_result.pdf")
     save_sheet(path, rgb, title, t["sheet_name"].format(date=date.today().isoformat()), [*lines, t["sheet_side"]], before, [t["note"], SPACE], lang == "ar")
-    return gr.update(value=str(path), visible=True)
+    return gr.update(value=str(path), visible=True, label=t["sheet_with_ruler"] if ruler else t["sheet"])
 
 
 def mark_parts(photo, marks, lang, is_open=False):
@@ -237,37 +253,52 @@ def person_height(text):
 
 def size_from_ruler(tool, ruler, t):
     # a ruler on the hand is better than a photo, so it decides the size when there is one
+    # the title and what to know about it, or None if it can't be worked out
     design, palm, length = tool["design"], ruler["palm"], ruler["length"]
-    if design in ARMS:
-        if not length:
-            return []
-        title, rest = t["arm_title"].format(hand=ARMS[design].hand_setting(length)), []
-    elif not palm:
-        return [t["ruler_palm"], ""]
-    elif design in DESIGNS:
+    if design in ARMS and length:
+        arm = ARMS[design]
+        hand = arm.hand_setting(length)
+        limit = [t["arm_limit"].format(low=arm.hand_mm[0], high=arm.hand_mm[1], length=length)] if abs(hand - length) > 1 else []
+        return t["arm_title"].format(hand=hand), limit
+    if design in DESIGNS and palm:
         s = scale_for(DESIGNS[design], palm, length or tool["length"])
-        title, rest = t["scale"].format(percent=s.percent), [t["ruler_inside"].format(inside=DESIGNS[design].inside_mm * s.percent / 100)]
+        notes = [t["ruler_inside"].format(inside=DESIGNS[design].inside_mm * s.percent / 100)]
         if design == "phoenix" and not SIZING_RANGE[0] <= s.percent <= SIZING_RANGE[1]:
-            rest.append(t["out_of_range"])
-    elif tool["width"]:
-        title, rest = t["scale"].format(percent=scaling_percent(palm, tool["width"])), []
-    else:
-        return []
-    return [f"### {t['ruler_size']} {title}", "", *rest, "", t["ruler_sheet"], ""]
+            notes.append(t["out_of_range"])
+        return t["scale"].format(percent=s.percent), notes
+    if design == "other" and palm and tool["width"]:
+        return t["scale"].format(percent=scaling_percent(palm, tool["width"])), []
+    return None
 
 
-def compare(tool, length, palm, age, lang):
+def compare(tool, length, palm, age, lang, shown=None):
     t = TEXTS[lang]
     length, palm = (length or "").strip(), (palm or "").strip()
     nothing = gr.update(value="", visible=False)
     if not tool:
-        return "", nothing
+        return "", nothing, gr.skip()
     ruler = {"length": in_mm(length, 80, 250), "palm": in_mm(palm, 35, 130)}
     if (length and not ruler["length"]) or (palm and not ruler["palm"]) or not (length or palm):
-        return t["compare_check"], nothing
+        return t["compare_check"], nothing, gr.skip()
     known = [k for k in ruler if ruler[k]]
-    size = size_from_ruler(tool, ruler, t)
     off = {k: 100 * (tool[k] / ruler[k] - 1) for k in known}
+    odd = max(abs(v) for v in off.values()) > RULER_FAR
+
+    text, page_file = [t["ruler_far"], ""] if odd else [], gr.skip()
+    size = size_from_ruler(tool, ruler, t)
+    if size:
+        title, notes = size
+        text += [f"### {t['ruler_size']} {title}", ""]
+        for note in [*notes, t["ruler_sheet"]]:
+            text += [note, ""]
+        if shown is not None:
+            # leave out the numbers from the photo when they looked wrong
+            m = {k: tool[k] for k in ("length", "palm")} if tool["trusted"] and not odd else {}
+            photos = tool["photos"] if len(known) < 2 and m else 1
+            page_file = make_sheet(shown, title, tool["design"], m, photos, lang, ruler, odd)
+    elif tool["design"] in DESIGNS:
+        text += [t["ruler_palm"], ""]
+
     rows = [f"| {t['mm']} | {t['by_tool']} | {t['by_ruler']} | {t['difference']} |", "|---|---|---|---|"]
     for k in known:
         rows.append(f"| {t[k]} | {tool[k]:.0f} | {ruler[k]:.0f} | **\u2066{off[k]:+.1f}%\u2069** |")
@@ -279,7 +310,7 @@ def compare(tool, length, palm, age, lang):
     parts += [tool["ref"], f"{tool['photos']} photo{'s' if tool['photos'] > 1 else ''}", f"phone about {tool['distance'] / 10:.0f} cm away"]
     if tool["marked"]:
         parts.append("card marked by hand")
-    return "\n".join([*size, *rows, "", t["compare_send"]]), gr.update(value="; ".join(parts), visible=True)
+    return "\n".join([*text, *rows, "", t["compare_send"]]), gr.update(value="; ".join(parts), visible=True), page_file
 
 
 def measure(photo, ref, design="phoenix", design_width=None, lang="en", photos=(), adding=False, tall=""):
@@ -435,9 +466,10 @@ def run(photo, ref, design="phoenix", design_width=None, lang="en", photos=(), a
     if not good:
         return shown, text, *flat_parts, *not_added
     # no page to pass on when the photos don't agree, or the size doesn't fit the person
-    page_file = no_sheet if too_different(photos) or off is not None else make_sheet(shown, title, design, m, photos, lang)
+    trusted = not too_different(photos) and off is None
+    page_file = make_sheet(shown, title, design, m, len(photos), lang) if trusted else no_sheet
     tool = {"length": m["length"], "palm": m["palm"], "photos": len(photos), "distance": r.distance_mm,
-            "ref": "A4 paper" if ref == "a4" else "card", "marked": bool(marks), "design": design, "width": width}
+            "ref": "A4 paper" if ref == "a4" else "card", "marked": bool(marks), "design": design, "width": width, "trusted": trusted}
     return shown, text, *flat_parts, page_file, another_button(lang, photos), photos, False, tool
 
 
@@ -508,7 +540,7 @@ with gr.Blocks(title="Prosthetic Hand Sizing", css=CSS, head=UPLOAD, delete_cach
             tips = gr.Markdown(en["tips"])
         with gr.Column():
             # no share button: it would post the photo on a public page
-            out_img = gr.Image(label=en["result"], show_share_button=False)
+            out_img = gr.Image(label=en["result"], interactive=False, show_share_button=False)
             out_txt = gr.Markdown()
             with gr.Accordion(en["mark_box"], open=False, visible=False) as mark_box:
                 mark_help = gr.Markdown(en["mark_help"])
@@ -557,7 +589,7 @@ with gr.Blocks(title="Prosthetic Hand Sizing", css=CSS, head=UPLOAD, delete_cach
     mark_undo.click(undo_mark, [photo, marks, lang], marking, **clicks, concurrency_id="marks")
     # the marks belong to the old photo
     photo.change(lambda: (gr.update(visible=False), []), None, [mark_box, marks], api_name=False, show_progress="hidden")
-    compare_go.click(compare, [tool, real_length, real_palm, age, lang], [compared, line], api_name=False)
+    compare_go.click(compare, [tool, real_length, real_palm, age, lang, out_img], [compared, line, sheet], api_name=False)
     another.click(add_photo, lang, [photo, adding, another], api_name=False)
     drawing = [board, points, distances]
     board.select(add_point, [download, points, lang], drawing, **clicks, concurrency_id="points")
