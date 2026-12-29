@@ -143,3 +143,26 @@ def test_a_photo_that_cannot_be_opened(tmp_path, lang):
     picture = box.preprocess(ImageData(path=str(path), orig_name="photo.heic"))
     out = app.measure(picture, "card", lang=lang)
     assert out[0] is None and out[1] == TEXTS[lang]["cant_open"]
+
+
+def test_an_iphone_photo(tmp_path):
+    from gradio.data_classes import ImageData
+    from PIL import Image
+
+    # half red, half blue, with the turn that phones write in the file
+    picture = Image.new("RGB", (3000, 1500), "red")
+    picture.paste("blue", (1500, 0, 3000, 1500))
+    turn = Image.Exif()
+    turn[0x0112] = 6
+    heic, jpg = tmp_path / "photo.heic", tmp_path / "photo.jpg"
+    picture.save(heic, exif=turn.tobytes())  # as bytes, or the turn is lost
+    picture.save(jpg, exif=turn)
+
+    read = app.photo.preprocess(ImageData(path=str(heic), orig_name="photo.heic"))
+    same = app.photo.preprocess(ImageData(path=str(jpg), orig_name="photo.jpg"))
+    assert read.shape == same.shape and abs(read.astype(int) - same).mean() < 5
+
+    shown = Image.open(app.show_iphone_photo({"path": str(heic)}))
+    assert shown.format == "JPEG" and shown.size == (1000, 2000)
+    # other photos stay as they are
+    assert not isinstance(app.show_iphone_photo({"path": str(jpg)}), str)

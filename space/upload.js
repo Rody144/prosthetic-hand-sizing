@@ -25,6 +25,20 @@
     }
   }
 
+  // Windows doesn't know what an iPhone photo (.heic) is, so the page would refuse it
+  const type = Object.getOwnPropertyDescriptor(Blob.prototype, "type").get;
+  Object.defineProperty(File.prototype, "type", {
+    configurable: true,
+    get() {
+      return /\.hei[cf]$/i.test(this.name) ? "image/heic" : type.call(this);
+    },
+  });
+  // and wouldn't list it when choosing a photo. Not on phones: an iPhone makes it a JPG by itself.
+  document.addEventListener("click", (e) => {
+    if (e.target.type === "file" && e.target.accept === "image/*" && matchMedia("(pointer: fine)").matches)
+      e.target.accept = "image/*,.heic,.heif";
+  }, true);
+
   window.fetch = async (url, options) => {
     const isUpload = String(url?.url ?? url).includes("/gradio_api/upload?") && options?.body instanceof FormData;
     if (!isUpload) return send(url, options);

@@ -10,6 +10,8 @@ from statistics import median
 import cv2
 import gradio as gr
 import numpy as np
+import pillow_heif
+from PIL import Image, ImageOps
 
 from hand_sizing.a4 import REFERENCES, can_be_corners, order_corners
 from hand_sizing.checks import HAND_PER_HEIGHT, likely_range, off_from_height
@@ -32,9 +34,12 @@ try:
 except ImportError:  # running locally
     pass
 
+pillow_heif.register_heif_opener()  # iPhone photos
+
 SHOWN_PX_PER_MM = PX_PER_MM / 2  # the photo to click on, half the size of the download
 MOST_POINTS = 20
 MOST_PHOTOS = 5
+LONGEST = 2000  # px, same as in upload.js
 MARK_SIZE = 1000  # px, the photo to mark the card on
 # two photos of the same hand were less than this apart 9 times in 10 (86 people, 3 photos each)
 MAX_DIFFERENCE = 0.08
@@ -64,7 +69,7 @@ SHOW_RESULT = """() => setTimeout(() => {
 # 4:3 like a normal photo, the distance check counts on it.
 CAMERA = gr.WebcamOptions(mirror=False, constraints={"video": {
     "facingMode": {"ideal": "environment"}, "width": {"ideal": 2048}, "height": {"ideal": 1536}}})
-# what the photo box gives when the file is damaged, or a kind it can't open (like HEIC from an iPhone)
+# what the photo box gives when the file is damaged, or not a photo
 UNREADABLE = "unreadable"
 # gradio only says "Error" when the connection drops, so say what to do instead
 CSS = f"""
@@ -116,6 +121,21 @@ def open_photo(box, data, normal=gr.Image.preprocess):
 # Without this the page says that the connection dropped. It's on the class because gradio
 # makes the box again when the language changes, and a change to one box would get lost.
 gr.Image.preprocess = open_photo
+
+
+def show_iphone_photo(file):
+    # most browsers can't show HEIC, so the box would look broken. Swap it for a JPG of the same photo.
+    try:
+        with Image.open(file["path"]) as picture:
+            if picture.format != "HEIF":
+                return gr.skip()
+            picture = ImageOps.exif_transpose(picture).convert("RGB")
+    except (OSError, TypeError):  # not a photo, or removed already
+        return gr.skip()
+    picture.thumbnail((LONGEST, LONGEST))
+    path = new_file("photo.jpg")
+    picture.save(path, quality=90)
+    return str(path)
 
 
 def true_size_parts(picture, lang, is_open=False):
@@ -638,6 +658,7 @@ with gr.Blocks(title="Prosthetic Hand Sizing", css=CSS, head=UPLOAD, delete_cach
     page = [intro, photo, ref, design, design_width, tall, tips, out_img, out_txt, download, box, board, points, distances]
     page += [undo, box_help, *more_photos, *marking, mark_undo, mark_help, *comparing, compare_help, age, compare_go]
     lang.change(set_language, lang, page, js=SET_DIRECTION, api_name=False)
+    photo.upload(show_iphone_photo, photo, photo, preprocess=False, api_name=False, show_progress="hidden")
     photo.change(None, [photo, lang], go, js=PHOTO_CHANGED, api_name=False)
     lang.change(None, [lang, go], go, js=LANGUAGE_CHANGED, api_name=False)
     demo.load(visitor_language, None, lang, api_name=False)
