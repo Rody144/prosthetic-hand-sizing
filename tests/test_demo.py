@@ -123,3 +123,9 @@ def test_the_page_gets_the_ruler_size(monkeypatch):
 def test_only_one_place_to_upload_a_photo():
     images = [b for b in app.demo.blocks.values() if isinstance(b, app.gr.Image)]
     assert [b.interactive is not False for b in images].count(True) == 1
+
+
+def test_the_camera_does_not_mirror_the_hand():
+    camera = app.photo.webcam_options
+    assert camera.mirror is False
+    assert camera.constraints["video"]["facingMode"] == {"ideal": "environment"}

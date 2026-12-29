@@ -49,6 +49,21 @@ BUTTON_TEXTS = json.dumps({code: [TEXTS[code]["waiting"], TEXTS[code]["measure"]
 PHOTO_CHANGED = f"(photo, lang) => ({{ __type__: 'update', interactive: !!photo, value: {BUTTON_TEXTS}[lang][photo ? 1 : 0] }})"
 # doesn't look at the photo, because it may still be uploading
 LANGUAGE_CHANGED = f"(lang, old) => {{ const t = {BUTTON_TEXTS}; return t[lang][Object.values(t).some(x => x[1] === old) ? 1 : 0]; }}"
+# On a phone the result is below everything else, so go to it. Next to the photo it's already in view.
+# The picture first (to check the green frame), the answer is right under it.
+SHOW_RESULT = """() => setTimeout(() => {
+  const picture = document.querySelector('#result-picture'), text = document.querySelector('#result-text');
+  const go = document.querySelector('#measure');
+  if (picture.getBoundingClientRect().top < go.getBoundingClientRect().bottom) return;
+  const place = picture.querySelector('img') ? picture : text;
+  // on huggingface.co the page around this one is what scrolls
+  if (window.parentIFrame) window.parentIFrame.scrollToOffset(0, place.getBoundingClientRect().top + window.scrollY);
+  else place.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}, 300)"""
+# The back camera on a phone. Not mirrored, or a right hand becomes a left one.
+# 4:3 like a normal photo, the distance check counts on it.
+CAMERA = gr.WebcamOptions(mirror=False, constraints={"video": {
+    "facingMode": {"ideal": "environment"}, "width": {"ideal": 2048}, "height": {"ideal": 1536}}})
 # gradio only says "Error" when the connection drops, so say what to do instead
 CSS = f"""
 span.error {{ font-size: 0 !important; }}
@@ -59,6 +74,8 @@ span.error::after {{ content: "{TEXTS['en']['dropped']}"; font-size: 1rem; }}
 [dir=rtl] label { gap: 0.5rem; }
 bdi { white-space: nowrap; }
 .ruler img { cursor: crosshair; }
+/* a long title made a grey scroll bar under the box on phones */
+.block:has(> .label-wrap) { overflow: hidden !important; }
 .prose td, .prose th { overflow-wrap: normal; word-break: normal; }
 [dir=rtl] .copy label > span { padding-right: 2.5rem; }
 [dir=rtl] .size label > span { direction: rtl; }
@@ -531,17 +548,18 @@ with gr.Blocks(title="Prosthetic Hand Sizing", css=CSS, head=UPLOAD, delete_cach
     intro = gr.Markdown(en["intro"])
     with gr.Row():
         with gr.Column():
-            photo = gr.Image(label=en["photo"], type="numpy", sources=["upload", "webcam"], placeholder=en["upload"])
+            tips = gr.Markdown(en["tips"])
+            photo = gr.Image(label=en["photo"], type="numpy", sources=["upload", "webcam"], placeholder=en["upload"],
+                             webcam_options=CAMERA)
             ref = gr.Radio(ref_choices("en"), value="card", label=en["what_ref"])
             design = gr.Radio(design_choices("en"), value="phoenix", label=en["what_design"])
             design_width = gr.Number(label=en["design"], value=None, visible=False)
             tall = gr.Textbox(label=en["height"], info=en["height_why"], placeholder="140", max_lines=1, elem_classes="size")
-            go = gr.Button(en["waiting"], variant="primary", interactive=False)
-            tips = gr.Markdown(en["tips"])
+            go = gr.Button(en["waiting"], variant="primary", interactive=False, elem_id="measure")
         with gr.Column():
             # no share button: it would post the photo on a public page
-            out_img = gr.Image(label=en["result"], interactive=False, show_share_button=False)
-            out_txt = gr.Markdown()
+            out_img = gr.Image(label=en["result"], interactive=False, show_share_button=False, elem_id="result-picture")
+            out_txt = gr.Markdown(elem_id="result-text")
             with gr.Accordion(en["mark_box"], open=False, visible=False) as mark_box:
                 mark_help = gr.Markdown(en["mark_help"])
                 marks = gr.State([])
@@ -583,8 +601,8 @@ with gr.Blocks(title="Prosthetic Hand Sizing", css=CSS, head=UPLOAD, delete_cach
     comparing = [compare_box, tool, real_length, real_palm, compared, line]
     asked = [photo, ref, design, design_width, lang, photos, adding, tall]
     result = [out_img, out_txt, download, box, board, points, distances, *more_photos, *marking, *comparing]
-    go.click(measure, asked, result, api_name="run")
-    mark_go.click(measure_marked, [*asked, marks], result, api_name=False)
+    go.click(measure, asked, result, api_name="run").then(None, js=SHOW_RESULT)
+    mark_go.click(measure_marked, [*asked, marks], result, api_name=False).then(None, js=SHOW_RESULT)
     mark_board.select(add_mark, [photo, marks, lang], marking, **clicks, concurrency_id="marks")
     mark_undo.click(undo_mark, [photo, marks, lang], marking, **clicks, concurrency_id="marks")
     # the marks belong to the old photo
