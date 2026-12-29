@@ -32,6 +32,37 @@ def blur_reference(image: np.ndarray, corners: np.ndarray) -> np.ndarray:
     return out
 
 
+def _label(
+    image: np.ndarray,
+    text: str,
+    start: np.ndarray,
+    towards: np.ndarray,
+    size: float,
+    color: tuple[int, int, int],
+    other: tuple[np.ndarray, np.ndarray] | None = None,
+) -> tuple[np.ndarray, np.ndarray]:
+    # a white box with a colored edge, right after "start" on the way to "towards"
+    face = cv2.FONT_HERSHEY_DUPLEX
+    font = max(size, 12) / cv2.getTextSize("8", face, 1, 1)[0][1]
+    pen = max(1, round(font * 1.5))
+    (w, h), _ = cv2.getTextSize(text, face, font, pen)
+    half = np.array([w / 2 + 0.5 * h, h])
+    way = (towards - start) / max(float(np.linalg.norm(towards - start)), 1.0)
+    center = start + way * (np.abs(way) @ half + 0.4 * h)
+    # keep it inside the photo
+    last = np.array(image.shape[1::-1]) - half - 1
+    center = np.maximum(np.minimum(center, last), half)
+    # and off the other box (a hand lying sideways, close to the edge)
+    if other is not None and (np.abs(center - other[0]) < half + other[1]).all():
+        step = half[1] + other[1][1] + 0.3 * h
+        center[1] = other[0][1] + (step if other[0][1] + step <= last[1] else -step)
+    a, b = _pt(center - half), _pt(center + half)
+    cv2.rectangle(image, a, b, (255, 255, 255), -1)
+    cv2.rectangle(image, a, b, color, 2 * pen)
+    cv2.putText(image, text, _pt(center + [-w / 2, h / 2]), face, font, (0, 0, 0), pen, cv2.LINE_AA)
+    return center, half
+
+
 def annotate(
     image: np.ndarray,
     corners: np.ndarray,
@@ -59,16 +90,16 @@ def annotate(
     cv2.line(out, _pt(palm_line_px[0]), _pt(palm_line_px[1]), (0, 230, 255), thick * 2)
     cv2.line(out, _pt(lm[INDEX_MCP]), _pt(lm[PINKY_MCP]), (255, 0, 200), thick * 2)
 
-    lines = [
-        f"Hand length: {m.hand_length_mm:.1f} mm",
-        f"Knuckle width (joint centres): {m.knuckle_width_mm:.1f} mm",
-        f"Palm width (skin): {palm_width_mm:.1f} mm",
-    ]
-    if scale_pct is not None:
-        lines.append(f"Suggested print scale: {scale_pct:.0f}%")
+    # the numbers go next to their lines, so they need no words and can be big enough for a phone
+    knuckles = (lm[INDEX_MCP] + lm[PINKY_MCP]) / 2
+    size = 0.06 * float(np.linalg.norm(fingertip(lm) - lm[WRIST]))  # px, height of the letters
+    palm = _label(out, f"{palm_width_mm:.0f} mm", knuckles, lm[WRIST], size, (0, 230, 255))
+    forearm = 2 * lm[WRIST] - knuckles
+    _label(out, f"{m.hand_length_mm:.0f} mm", lm[WRIST], forearm, size, (255, 140, 0), palm)
 
     y = int(40 * font)
-    for text in lines:
+    if scale_pct is not None:
+        text = f"Suggested print scale: {scale_pct:.0f}%"
         cv2.putText(out, text, (20, y), cv2.FONT_HERSHEY_SIMPLEX, font, (0, 0, 0), thick * 3)
         cv2.putText(out, text, (20, y), cv2.FONT_HERSHEY_SIMPLEX, font, (255, 255, 255), thick)
         y += int(45 * font)
