@@ -256,6 +256,24 @@ Children outgrow these hands, and I couldn't find a number for when to print a b
 - It isn't tested on children who wear these hands, and a hand with a limb difference may grow differently.
 - Under 3 years old it shows a warning, because [e-NABLE says](https://enablingthefuture.org/faqs/) the small parts are a choking risk.
 
+### Can the wrist move the hand?
+
+The wrist is the motor of the Phoenix hands: bending it closes the fingers. [e-NABLE says](https://enablingthefuture.org/which-design/) it should bend at least 30 degrees each way, but a photo of the healthy hand says nothing about that. So at the end of the demo there is a separate check for the arm that needs the hand.
+
+![Where to click: the forearm, the wrist and the end of the palm](space/wrist_guide.jpg)
+
+Take two photos from the side, one with the wrist bent towards the palm and one towards the back of the hand. Click on 3 points in each, and you get the two angles and one of three answers:
+
+| Smaller angle | Answer |
+|---|---|
+| 40° or more | It seems to bend enough |
+| 20° to 40° | Too close to tell, measure it with a goniometer |
+| Under 20° | Probably not enough, ask a physiotherapist and look at the elbow-powered arm |
+
+- **Why the middle is so wide:** in the [Cyborg Beast study](https://doi.org/10.1186/s13104-015-0971-9) (9 children), wrist angles from photos were about 10 degrees away from a goniometer. I also simulated the clicks: with each one about 5 mm off on a small palm (50 mm), 9 of 10 angles were within 11 degrees.
+- **I haven't compared it with a goniometer yet.** So far it was only tested on drawn arms.
+- The angle isn't everything. The wrist also needs the strength to pull the strings, without pain, and a photo can't show that.
+
 ## Test with a card and a ruler
 
 The hand belongs to a 13-year-old volunteer (with parental consent). I compared the tool with a ruler. There are three photos, each with a different card position and camera angle. The numbers here are from before the height correction.
@@ -310,6 +328,7 @@ What I need most is real hands measured with a ruler. In the demo, open "Do you 
 
 ## Limitations
 
+- The wrist check hasn't been tested on real wrists yet.
 - The tool was compared with a ruler on 39 adults and one child. The other 110 adults were compared with measurements made on the same photos. The X-rays say the width factor fits children too, but the whole measurement still needs more young hands before anyone relies on it.
 - On the one child I tested, the length comes out about 3% too long and the width about 6% too narrow.
 - Finding the card was tested on real cards and on hands, but only a few photos have both.
@@ -324,6 +343,7 @@ What I need most is real hands measured with a ruler. In the demo, open "Do you 
 - Measure the volunteer's hand again, with a plain card, to explain the length difference.
 - Compare the forearm and wrist measurements with a tape measure on real arms.
 - Test on children's hands, with a card in the photo.
+- Compare the wrist check with a goniometer.
 
 ## Author
 

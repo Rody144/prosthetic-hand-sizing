@@ -187,6 +187,43 @@ TEXTS = {
         "by_ruler": "Ruler",
         "difference": "Difference",
         "compare_line": "Copy this",
+        "wrist_box": "Can the wrist move the hand? Check it with 2 photos",
+        "wrist_help": (
+            "The wrist is the motor of the Phoenix hands: bending it closes the fingers. "
+            "[e-NABLE says](https://enablingthefuture.org/which-design/) it should bend at least 30 degrees each way. "
+            "Check this before printing, on the arm that **needs** the hand.\n\n"
+            "1. Rest the forearm on a table, with the wrist just past the edge.\n"
+            "2. Hold the phone at the height of the wrist, looking straight at it **from the side**.\n"
+            "3. Take one photo with the wrist bent towards the palm, and one bent towards the back of the hand. As far as it goes by itself: "
+            "don't push it, and stop if it hurts.\n"
+            "4. Click on the 3 points, like in the picture: the middle of the forearm, the middle of the wrist, and the end of the palm (where the fingers start). "
+            "No card is needed."
+        ),
+        "wrist_ways": {"down": "Bent towards the palm", "up": "Bent towards the back of the hand"},
+        "wrist_photo": "Photo from the side",
+        "wrist_points": [
+            "**1.** Click on the middle of the forearm, far from the wrist.",
+            "**2.** Now the middle of the wrist, where it bends.",
+            "**3.** Now the end of the palm, where the fingers start.",
+        ],
+        "wrist_angle": "### {angle:.0f}°",
+        "wrist_bad": "These points can't be right: two of them are too close, or the bend is more than a wrist can do. Remove the last point and try again.",
+        "wrist_again": "Use another photo",
+        "wrist_other": "Now do the other photo to get the answer.",
+        "wrist_result": {
+            "yes": "### ✅ The wrist seems to bend enough\nBoth angles are well over the 30 degrees that e-NABLE asks for.",
+            "unsure": (
+                "### ⚠️ Too close to tell\nA photo can be about 10 degrees off, and one of the angles is too close to 30 degrees. "
+                "Ask a physiotherapist to measure it with a goniometer before printing."
+            ),
+            "no": (
+                "### ⚠️ The wrist probably doesn't bend enough\nOne of the angles is well under 30 degrees, so a hand moved by the wrist may not close or open well. "
+                "Ask a physiotherapist to measure it. If the elbow bends well, look at the **UnLimbited Arm**, which is moved by the elbow."
+            ),
+        },
+        "wrist_strength": "The angle isn't everything. The wrist also has to be strong enough to pull the strings, without pain, and there has to be enough palm to push with. A photo can't show that.",
+        "check_wrist": "**Not sure about the wrist?** Check it with 2 photos in \"Can the wrist move the hand?\", at the end of this page.",
+        "sheet_wrist": "Wrist bend (needs 30° or more): to the palm ____°  to the back ____°",
         "compare_send": "This helps me a lot, even when the difference is big. The tool doesn't save or send these numbers, so if you want to share it, copy the line below "
         "into a reply to [my e-NABLE post](https://hub.e-nable.org/content/perma?id=93161) or [a GitHub issue](https://github.com/Rody144/prosthetic-hand-sizing/issues). It only has numbers. Please don't post a photo of the hand.",
         "palm_up": "⚠️ **The palm is facing up.** Turn the hand over so its back faces the camera, and take the photo again. "
@@ -416,6 +453,43 @@ TEXTS = {
         "by_ruler": "المسطرة",
         "difference": "الفرق",
         "compare_line": "انسخ هذا السطر",
+        "wrist_box": "هل يستطيع الرسغ تحريك اليد؟ افحصه بصورتين",
+        "wrist_help": (
+            "الرسغ هو محرك أيدي <bdi>Phoenix</bdi>: عندما ينثني تنغلق الأصابع. "
+            "[تقول <bdi>e-NABLE</bdi>](https://enablingthefuture.org/which-design/) إنه يجب أن ينثني 30 درجة على الأقل في كل اتجاه. "
+            "افحص هذا قبل الطباعة، على الذراع التي **تحتاج** اليد.\n\n"
+            "1. ضع الساعد على طاولة، والرسغ بعد الحافة مباشرة.\n"
+            "2. أمسك الهاتف على ارتفاع الرسغ، وصوّره **من الجنب** تمامًا.\n"
+            "3. خذ صورة والرسغ مثني ناحية باطن الكف، وصورة وهو مثني ناحية ظهر اليد. إلى أقصى ما يصل إليه وحده: "
+            "لا تدفعه، وتوقف إذا شعر الشخص بألم.\n"
+            "4. اضغط على النقاط الثلاث كما في الرسم: منتصف الساعد، ثم منتصف الرسغ، ثم نهاية الكف (حيث تبدأ الأصابع). "
+            "لا تحتاج إلى بطاقة."
+        ),
+        "wrist_ways": {"down": "مثني ناحية باطن الكف", "up": "مثني ناحية ظهر اليد"},
+        "wrist_photo": "صورة من الجنب",
+        "wrist_points": [
+            "**1.** اضغط على منتصف الساعد، بعيدًا عن الرسغ.",
+            "**2.** والآن منتصف الرسغ، حيث ينثني.",
+            "**3.** والآن نهاية الكف، حيث تبدأ الأصابع.",
+        ],
+        "wrist_angle": "### {angle:.0f} درجة",
+        "wrist_bad": "هذه النقاط غير صحيحة: اثنتان منها قريبتان جدًا، أو الزاوية أكبر مما يستطيع الرسغ. احذف آخر نقطة وحاول من جديد.",
+        "wrist_again": "استخدم صورة أخرى",
+        "wrist_other": "والآن أكمل الصورة الثانية لتظهر النتيجة.",
+        "wrist_result": {
+            "yes": "### ✅ يبدو أن الرسغ ينثني بشكل كافٍ\nالزاويتان أكبر بوضوح من 30 درجة التي تطلبها <bdi>e-NABLE</bdi>.",
+            "unsure": (
+                "### ⚠️ النتيجة غير مؤكدة\nالقياس من صورة قد يخطئ بحوالي 10 درجات، وإحدى الزاويتين قريبة جدًا من 30 درجة. "
+                "اطلب من أخصائي علاج طبيعي أن يقيسها بالجونيوميتر (مقياس الزوايا) قبل الطباعة."
+            ),
+            "no": (
+                "### ⚠️ الرسغ على الأغلب لا ينثني بشكل كافٍ\nإحدى الزاويتين أقل بوضوح من 30 درجة، فقد لا تنغلق أو تنفتح اليد التي يحركها الرسغ جيدًا. "
+                "اطلب من أخصائي علاج طبيعي أن يقيسها. وإذا كان الكوع ينثني جيدًا، فانظر إلى <bdi>**UnLimbited Arm**</bdi>، لأن الكوع هو الذي يحركها."
+            ),
+        },
+        "wrist_strength": "الزاوية ليست كل شيء. يجب أيضًا أن يكون الرسغ قويًا بما يكفي لشد الخيوط من غير ألم، وأن يوجد جزء كافٍ من الكف. والصورة لا توضح ذلك.",
+        "check_wrist": "**لست متأكدًا من الرسغ؟** افحصه بصورتين في \"هل يستطيع الرسغ تحريك اليد؟\" في آخر الصفحة.",
+        "sheet_wrist": "الرسغ ينثني (المطلوب 30 درجة أو أكثر): ناحية باطن الكف ____   ناحية ظهر اليد ____",
         "compare_send": "هذه المقارنة تساعدني كثيرًا، حتى لو كان الفرق كبيرًا. الأداة لا تحفظ هذه الأرقام ولا ترسلها، فإذا أحببت أن تشاركها فانسخ السطر بالأسفل "
         "في رد على [منشوري في <bdi>e-NABLE</bdi>](https://hub.e-nable.org/content/perma?id=93161) أو في [<bdi>GitHub</bdi>](https://github.com/Rody144/prosthetic-hand-sizing/issues). فيه أرقام فقط. ومن فضلك لا تنشر صورة اليد.",
         "palm_up": "⚠️ **باطن الكف لأعلى.** اقلب اليد ليكون ظهرها ناحية الكاميرا، وصوّرها من جديد. "

@@ -37,7 +37,7 @@ def test_everything_fits_on_the_page(tmp_path, rtl, monkeypatch):
     pages = []
     make = sheet.Page
     monkeypatch.setattr(sheet, "Page", lambda rtl: pages.append(make(rtl)) or pages[-1])
-    lines = [t["length"], t["palm"], t["sheet_photos"], t["sheet_design"], ARMS["unlimbited-arm"].url, t["sheet_forearm"], t["sheet_upper_arm"], t["sheet_side"], f"{t['growth_sheet']} {t['growth_years']}"]
+    lines = [t["length"], t["palm"], t["sheet_photos"], t["sheet_design"], ARMS["unlimbited-arm"].url, t["sheet_forearm"], t["sheet_upper_arm"], t["sheet_side"], t["sheet_wrist"], f"{t['growth_sheet']} {t['growth_years']}"]
     for before in (t["arm_before"], t["before"].format(inside=66)):
         path = tmp_path / "result.pdf"
         save_sheet(path, np.zeros((1600, 1200, 3), np.uint8), t["arm_title"].format(hand=190), t["sheet_name"], lines, before, [t["note"], SPACE], rtl)
@@ -120,9 +120,9 @@ def test_the_page_gets_the_ruler_size(monkeypatch):
     assert len(pages) == count
 
 
-def test_only_one_place_to_upload_a_photo():
+def test_only_the_photo_boxes_take_a_photo():
     images = [b for b in app.demo.blocks.values() if isinstance(b, app.gr.Image)]
-    assert [b.interactive is not False for b in images].count(True) == 1
+    assert {b.elem_id for b in images if b.interactive is not False} == {"hand-photo", "wrist-down", "wrist-up"}
 
 
 def test_the_camera_does_not_mirror_the_hand():
@@ -203,3 +203,33 @@ def test_the_growth_plan_follows_the_ruler(monkeypatch):
     text = app.compare(tool, "", "65", "child", "en", np.zeros((90, 120, 3), np.uint8))[0]
     assert "**100%**" in text and "**115%**" in text
     assert "115%" in pages[-1]
+
+
+@pytest.mark.parametrize("lang", ["en", "ar"])
+def test_wrist_from_two_side_photos(lang):
+    from types import SimpleNamespace
+
+    t = app.TEXTS[lang]
+    photo = np.zeros((1500, 2000, 3), np.uint8)  # shown at half its size
+    points = []
+    for click in ((100, 300), (500, 300), (600, 400), (700, 700)):  # the last one is extra
+        _, board, points, angle, hint, *_ = app.wrist_parts(photo, points, lang)
+        _, board, points, angle, hint, *_ = app.add_wrist_point(photo, points, lang, SimpleNamespace(index=click))
+    assert len(points) == 3 and angle == pytest.approx(45) and "45" in hint
+    assert board["value"].shape == (750, 1000, 3) and not photo.any()  # it draws on a copy
+    assert app.undo_wrist_point(photo, points, lang)[3] is None
+    assert app.add_wrist_point(photo, [], lang, SimpleNamespace(index=[None, None]))[2] == []  # the photo was still loading
+    assert app.wrist_parts(photo, [[0, 0], [900, 0], [901, 0]], lang)[4] == t["wrist_bad"]
+    assert app.wrist_parts(app.UNREADABLE, [], lang)[4] == t["cant_open"]
+
+    assert app.wrist_answer(None, None, lang)[0] == ""
+    assert app.wrist_answer(50.0, None, lang)[0] == t["wrist_other"]
+    for angles, answer in (((50.0, 45.0), "yes"), ((50.0, 31.0), "unsure"), ((8.0, 50.0), "no")):
+        text, line = app.wrist_answer(*angles, lang)
+        assert t["wrist_result"][answer] in text and f"{angles[0]:.0f} degrees towards the palm" in line["value"]
+
+
+@pytest.mark.parametrize("lang", ["en", "ar"])
+def test_changing_the_language_updates_every_part(lang):
+    change = next(f for f in app.demo.fns.values() if f.fn is app.set_language)
+    assert len(app.set_language(lang)) == len(change.outputs)

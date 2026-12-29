@@ -20,6 +20,7 @@ from hand_sizing.growth import GROWN, TOO_YOUNG, palm_later
 from hand_sizing.measure import scaling_percent
 from hand_sizing.pipeline import MeasureError, flatten_photo, measure_photo
 from hand_sizing.truesize import PX_PER_MM, measure_points, save_true_size
+from hand_sizing.wrist import bend_angle, in_order, points_usable, wrist_enough
 from sheet import save_sheet
 from texts import SIZING_RANGE, SPACE, TEXTS
 
@@ -45,6 +46,7 @@ MARK_SIZE = 1000  # px, the photo to mark the card on
 # two photos of the same hand were less than this apart 9 times in 10 (86 people, 3 photos each)
 MAX_DIFFERENCE = 0.08
 
+WAYS = ("down", "up")  # towards the palm, towards the back of the hand
 LANGUAGES = [("English", "en"), ("العربية", "ar")]
 
 # Arabic reads right to left, so flip the whole page
@@ -78,9 +80,9 @@ span.error {{ font-size: 0 !important; }}
 span.error::after {{ content: "{TEXTS['en']['dropped']}"; font-size: 1rem; }}
 [dir=rtl] span.error::after {{ content: "{TEXTS['ar']['dropped']}" !important; }}
 /* in the photo box it's more often a kind of file it doesn't take */
-#hand-photo span.error {{ white-space: normal; text-align: center; margin: 0 1rem; }}
-#hand-photo span.error::after {{ content: "{TEXTS['en']['photo_failed']}"; }}
-[dir=rtl] #hand-photo span.error::after {{ content: "{TEXTS['ar']['photo_failed']}" !important; }}
+.one-photo span.error {{ white-space: normal; text-align: center; margin: 0 1rem; }}
+.one-photo span.error::after {{ content: "{TEXTS['en']['photo_failed']}"; }}
+[dir=rtl] .one-photo span.error::after {{ content: "{TEXTS['ar']['photo_failed']}" !important; }}
 """ + """
 [dir=rtl] .prose, [dir=rtl] .prose *, [dir=rtl] label, [dir=rtl] .block { direction: rtl; text-align: right; }
 [dir=rtl] label { gap: 0.5rem; }
@@ -166,6 +168,11 @@ def true_size_file(picture):
     return gr.update(value=str(path), visible=True)
 
 
+def on_photo(click):
+    # a click before the photo has loaded comes without a place
+    return click.index is not None and None not in click.index
+
+
 def show_points(path, points, lang):
     t = TEXTS[lang]
     # always draw on the clean photo
@@ -184,7 +191,7 @@ def show_points(path, points, lang):
 
 
 def add_point(path, points, lang, click: gr.SelectData):
-    if len(points) < MOST_POINTS:
+    if len(points) < MOST_POINTS and on_photo(click):
         points = points + [[v / SHOWN_PX_PER_MM for v in click.index]]
     return show_points(path, points, lang)
 
@@ -246,6 +253,8 @@ def make_sheet(rgb, title, design, m, photos, lang, ruler=None, odd=False, age=N
         lines += [t["sheet_design"].format(name=known.name), known.url]
     if design in ARMS:
         lines += [t["sheet_forearm"], t["sheet_upper_arm"]]
+    if design in DESIGNS:
+        lines.append(t["sheet_wrist"])
     before = ""
     if design in ARMS:
         before = t["arm_before"]
@@ -282,7 +291,7 @@ def mark_parts(photo, marks, lang, is_open=False):
 
 
 def add_mark(photo, marks, lang, click: gr.SelectData):
-    if photo is not None and len(marks) < 4:
+    if photo is not None and len(marks) < 4 and on_photo(click):
         f = min(1.0, MARK_SIZE / max(photo.shape[:2]))
         marks = marks + [[v / f for v in click.index]]
     return mark_parts(photo, marks, lang, is_open=True)
@@ -290,6 +299,55 @@ def add_mark(photo, marks, lang, click: gr.SelectData):
 
 def undo_mark(photo, marks, lang):
     return mark_parts(photo, marks[:-1], lang, is_open=True)
+
+
+def wrist_parts(photo, points, lang):
+    # one side photo: the box to put it in, the photo to click on, the points, the angle, what to do next, the buttons
+    t = TEXTS[lang]
+    hide, show = gr.update(visible=False), gr.update(visible=True)
+    if photo is None or photo is UNREADABLE:
+        return gr.update(visible=True, value=None), gr.update(value=None, visible=False), [], None, t["cant_open"] if photo is UNREADABLE else "", hide, hide
+    f = min(1.0, MARK_SIZE / max(photo.shape[:2]))
+    shown = cv2.resize(photo, None, fx=f, fy=f, interpolation=cv2.INTER_AREA)
+    points = in_order(points) if len(points) == 3 else points
+    spots = [tuple(int(round(v * f)) for v in p) for p in points]
+    line = max(3, round(max(shown.shape[:2]) / 200))
+    for a, b in zip(spots, spots[1:]):
+        cv2.line(shown, a, b, (22, 92, 200), line, cv2.LINE_AA)
+    for p in spots:
+        cv2.circle(shown, p, 2 * line + 2, (255, 255, 255), -1, cv2.LINE_AA)
+        cv2.circle(shown, p, 2 * line, (230, 0, 0), -1, cv2.LINE_AA)
+    angle = None
+    if len(points) < 3:
+        hint = t["wrist_points"][len(points)]
+    elif points_usable(points, photo.shape):
+        angle = bend_angle(*points)
+        hint = t["wrist_angle"].format(angle=angle)
+    else:
+        hint = t["wrist_bad"]
+    return hide, gr.update(value=shown, visible=True), points, angle, hint, show, show
+
+
+def add_wrist_point(photo, points, lang, click: gr.SelectData):
+    if photo is not None and len(points) < 3 and on_photo(click):
+        f = min(1.0, MARK_SIZE / max(photo.shape[:2]))
+        points = points + [[v / f for v in click.index]]
+    return wrist_parts(photo, points, lang)
+
+
+def undo_wrist_point(photo, points, lang):
+    return wrist_parts(photo, points[:-1], lang)
+
+
+def wrist_answer(down, up, lang):
+    t = TEXTS[lang]
+    if down is None and up is None:
+        return "", gr.update(value="", visible=False)
+    if down is None or up is None:
+        return t["wrist_other"], gr.update(value="", visible=False)
+    # always in English, so all the answers look the same
+    line = f"Wrist bend from side photos: {down:.0f} degrees towards the palm, {up:.0f} degrees towards the back of the hand (about 10 degrees either way)"
+    return "\n\n".join([t["wrist_result"][wrist_enough(down, up)], t["wrist_strength"]]), gr.update(value=line, visible=True)
 
 
 def compare_parts(tool, lang):
@@ -510,7 +568,7 @@ def run(photo, ref, design="phoenix", design_width=None, lang="en", photos=(), a
         if good:
             low, high = (scale_for(DESIGNS[design], v, m["length"]).percent for v in (palm_low, palm_high))
             parts.append(t["use_ruler"].format(low=low, high=high))
-        parts += [steps, t["before"].format(inside=inside), table]
+        parts += [steps, t["before"].format(inside=inside), t["check_wrist"], table]
         details.insert(0, t["why"].format(width=s.by_width, length=s.by_length))
         details.append(t["credit"][design])
     elif design in ARMS:
@@ -624,6 +682,13 @@ def set_language(lang):
         t["compare_help"],
         gr.update(label=t["compare_age"], choices=age_choices(lang), value=None),
         t["compare_go"],
+        gr.update(label=t["wrist_box"]),
+        t["wrist_help"],
+        *(v for way in WAYS for v in (
+            f"**{t['wrist_ways'][way]}**", gr.update(label=t["wrist_photo"], placeholder=t["upload"], value=None, visible=True),
+            gr.update(value=None, visible=False), [], None, "", gr.update(value=t["undo"], visible=False), gr.update(value=t["wrist_again"], visible=False))),
+        "",
+        gr.update(label=t["compare_line"], value="", visible=False),
     )
 
 
@@ -644,7 +709,7 @@ with gr.Blocks(title="Prosthetic Hand Sizing", css=CSS, head=UPLOAD, delete_cach
         with gr.Column():
             tips = gr.Markdown(en["tips"])
             photo = gr.Image(label=en["photo"], type="numpy", sources=["upload", "webcam"], placeholder=en["upload"],
-                         webcam_options=CAMERA, elem_id="hand-photo")
+                         webcam_options=CAMERA, elem_id="hand-photo", elem_classes="one-photo")
             ref = gr.Radio(ref_choices("en"), value="card", label=en["what_ref"])
             design = gr.Radio(design_choices("en"), value="phoenix", label=en["what_design"])
             design_width = gr.Number(label=en["design"], value=None, visible=False)
@@ -689,6 +754,29 @@ with gr.Blocks(title="Prosthetic Hand Sizing", css=CSS, head=UPLOAD, delete_cach
                 distances = gr.Markdown()
                 undo = gr.Button(en["undo"], size="sm")
 
+    with gr.Accordion(en["wrist_box"], open=False, elem_id="wrist") as wrist_box:
+        wrist_help = gr.Markdown(en["wrist_help"])
+        gr.Image(str(Path(__file__).with_name("wrist_guide.jpg")), show_label=False, interactive=False, height=300,
+                 show_download_button=False, show_fullscreen_button=False, show_share_button=False)
+        sides = []
+        with gr.Row():
+            for way in WAYS:
+                with gr.Column():
+                    sides.append([
+                        gr.Markdown(f"**{en['wrist_ways'][way]}**"),
+                        gr.Image(label=en["wrist_photo"], type="numpy", sources=["upload", "webcam"], placeholder=en["upload"],
+                                 webcam_options=CAMERA, elem_id=f"wrist-{way}", elem_classes="one-photo"),
+                        gr.Image(show_label=False, interactive=False, visible=False, format="jpeg", elem_classes="ruler",
+                                 show_download_button=False, show_fullscreen_button=False, show_share_button=False),
+                        gr.State([]),
+                        gr.State(None),
+                        gr.Markdown(),
+                        gr.Button(en["undo"], size="sm", visible=False),
+                        gr.Button(en["wrist_again"], size="sm", visible=False),
+                    ])
+        wrist_text = gr.Markdown()
+        wrist_line = gr.Textbox(label=en["compare_line"], visible=False, interactive=False, show_copy_button=True, lines=3, elem_classes="copy")
+
     more_photos = [sheet, another, photos, adding]
     # every click counts, and one at a time, or quick clicks overwrite each other
     clicks = {"api_name": False, "show_progress": "hidden", "trigger_mode": "multiple", "concurrency_limit": 1}
@@ -707,9 +795,20 @@ with gr.Blocks(title="Prosthetic Hand Sizing", css=CSS, head=UPLOAD, delete_cach
     drawing = [board, points, distances]
     board.select(add_point, [download, points, lang], drawing, **clicks, concurrency_id="points")
     undo.click(undo_point, [download, points, lang], drawing, **clicks, concurrency_id="points")
+    angles = [side[4] for side in sides]
+    for _, side_photo, *parts, back, again in sides:
+        side_board, side_points = parts[:2]
+        out = [side_photo, *parts, back, again]
+        answer = {"fn": wrist_answer, "inputs": [*angles, lang], "outputs": [wrist_text, wrist_line], "api_name": False, "show_progress": "hidden"}
+        # the photo stays in its box, hidden, and the one to click on takes its place
+        side_photo.input(lambda photo, lang: wrist_parts(photo, [], lang), [side_photo, lang], out, api_name=False, show_progress="hidden").then(**answer)
+        side_board.select(add_wrist_point, [side_photo, side_points, lang], out, **clicks, concurrency_id="wrist").then(**answer)
+        back.click(undo_wrist_point, [side_photo, side_points, lang], out, **clicks, concurrency_id="wrist").then(**answer)
+        again.click(lambda lang: wrist_parts(None, [], lang), lang, out, api_name=False, show_progress="hidden").then(**answer)
     design.change(lambda d: gr.update(visible=d == "other"), design, design_width, api_name=False)
     page = [intro, photo, ref, design, design_width, tall, years, tips, out_img, out_txt, download, box, board, points, distances]
     page += [undo, box_help, *more_photos, *marking, mark_undo, mark_help, *comparing, compare_help, age, compare_go]
+    page += [wrist_box, wrist_help, *(part for side in sides for part in side), wrist_text, wrist_line]
     lang.change(set_language, lang, page, js=SET_DIRECTION, api_name=False)
     photo.upload(show_iphone_photo, photo, photo, preprocess=False, api_name=False, show_progress="hidden")
     photo.change(None, [photo, lang], go, js=PHOTO_CHANGED, api_name=False)
