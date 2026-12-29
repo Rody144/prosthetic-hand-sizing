@@ -113,9 +113,14 @@ def age_choices(lang):
 
 def open_photo(box, data, normal=gr.Image.preprocess):
     try:
-        return normal(box, data)
+        picture = normal(box, data)
     except OSError:
         return UNREADABLE
+    # some browsers send the full photo, and 48 megapixels takes minutes to measure
+    if isinstance(picture, np.ndarray) and max(picture.shape[:2]) > LONGEST:
+        f = LONGEST / max(picture.shape[:2])
+        picture = cv2.resize(picture, None, fx=f, fy=f, interpolation=cv2.INTER_AREA)
+    return picture
 
 
 # Without this the page says that the connection dropped. It's on the class because gradio

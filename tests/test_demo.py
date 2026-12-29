@@ -166,3 +166,13 @@ def test_an_iphone_photo(tmp_path):
     assert shown.format == "JPEG" and shown.size == (1000, 2000)
     # other photos stay as they are
     assert not isinstance(app.show_iphone_photo({"path": str(jpg)}), str)
+
+
+def test_a_big_photo_gets_smaller(tmp_path):
+    from gradio.data_classes import ImageData
+    from PIL import Image
+
+    for size, shape in [((6000, 4500), (1500, 2000, 3)), ((800, 600), (600, 800, 3))]:
+        path = tmp_path / "photo.jpg"
+        Image.new("RGB", size, "gray").save(path)
+        assert app.photo.preprocess(ImageData(path=str(path), orig_name="photo.jpg")).shape == shape
