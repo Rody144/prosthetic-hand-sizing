@@ -5,4 +5,4 @@ numpy<2
 arabic-reshaper
 python-bidi
 pillow-heif==1.8.1
-hand-sizing @ git+https://github.com/Rody144/prosthetic-hand-sizing@5d3e5ea971f053b11d4f3d149147a55e952800a7
+hand-sizing @ git+https://github.com/Rody144/prosthetic-hand-sizing@0ba03fc367db620cab791f0e10047d4a2cb95f1e
