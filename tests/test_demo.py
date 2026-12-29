@@ -129,3 +129,17 @@ def test_the_camera_does_not_mirror_the_hand():
     camera = app.photo.webcam_options
     assert camera.mirror is False
     assert camera.constraints["video"]["facingMode"] == {"ideal": "environment"}
+
+
+@pytest.mark.parametrize("lang", ["en", "ar"])
+def test_a_photo_that_cannot_be_opened(tmp_path, lang):
+    from gradio.data_classes import ImageData
+    from texts import TEXTS
+
+    path = tmp_path / "photo.heic"
+    path.write_bytes(b"\0\0\0\x18ftypheic" + b"\0" * 100)
+    # gradio makes the box again when its language changes
+    box = type(app.photo)(**app.photo.constructor_args)
+    picture = box.preprocess(ImageData(path=str(path), orig_name="photo.heic"))
+    out = app.measure(picture, "card", lang=lang)
+    assert out[0] is None and out[1] == TEXTS[lang]["cant_open"]

@@ -64,15 +64,23 @@ SHOW_RESULT = """() => setTimeout(() => {
 # 4:3 like a normal photo, the distance check counts on it.
 CAMERA = gr.WebcamOptions(mirror=False, constraints={"video": {
     "facingMode": {"ideal": "environment"}, "width": {"ideal": 2048}, "height": {"ideal": 1536}}})
+# what the photo box gives when the file is damaged, or a kind it can't open (like HEIC from an iPhone)
+UNREADABLE = "unreadable"
 # gradio only says "Error" when the connection drops, so say what to do instead
 CSS = f"""
 span.error {{ font-size: 0 !important; }}
 span.error::after {{ content: "{TEXTS['en']['dropped']}"; font-size: 1rem; }}
 [dir=rtl] span.error::after {{ content: "{TEXTS['ar']['dropped']}" !important; }}
+/* in the photo box it's more often a kind of file it doesn't take */
+#hand-photo span.error {{ white-space: normal; text-align: center; margin: 0 1rem; }}
+#hand-photo span.error::after {{ content: "{TEXTS['en']['photo_failed']}"; }}
+[dir=rtl] #hand-photo span.error::after {{ content: "{TEXTS['ar']['photo_failed']}" !important; }}
 """ + """
 [dir=rtl] .prose, [dir=rtl] .prose *, [dir=rtl] label, [dir=rtl] .block { direction: rtl; text-align: right; }
 [dir=rtl] label { gap: 0.5rem; }
 bdi { white-space: nowrap; }
+/* the name of the box was on top of the numbers in the picture */
+#result-picture:has(img) label { display: none; }
 .ruler img { cursor: crosshair; }
 /* a long title made a grey scroll bar under the box on phones */
 .block:has(> .label-wrap) { overflow: hidden !important; }
@@ -96,6 +104,18 @@ def design_choices(lang):
 
 def age_choices(lang):
     return [(TEXTS[lang]["child"], "child"), (TEXTS[lang]["adult"], "adult")]
+
+
+def open_photo(box, data, normal=gr.Image.preprocess):
+    try:
+        return normal(box, data)
+    except OSError:
+        return UNREADABLE
+
+
+# Without this the page says that the connection dropped. It's on the class because gradio
+# makes the box again when the language changes, and a change to one box would get lost.
+gr.Image.preprocess = open_photo
 
 
 def true_size_parts(picture, lang, is_open=False):
@@ -214,7 +234,7 @@ def make_sheet(rgb, title, design, m, photos, lang, ruler=None, odd=False):
 def mark_parts(photo, marks, lang, is_open=False):
     # the box to mark the card in, the photo with the marks on it, the marks, what to do next, the button
     t = TEXTS[lang]
-    if photo is None:
+    if photo is None or photo is UNREADABLE:
         return gr.update(visible=False), None, [], "", gr.update(interactive=False)
     f = min(1.0, MARK_SIZE / max(photo.shape[:2]))
     shown = cv2.resize(photo, None, fx=f, fy=f, interpolation=cv2.INTER_AREA)
@@ -357,6 +377,8 @@ def run(photo, ref, design="phoenix", design_width=None, lang="en", photos=(), a
     not_added = (no_sheet, another_button(lang, photos), photos, bool(photos), None)
     if photo is None:
         return None, t["no_photo"] + kept, *true_size_parts(None, lang), *not_added
+    if photo is UNREADABLE:
+        return None, t["cant_open"] + kept, *true_size_parts(None, lang), *not_added
 
     # gradio gives RGB, opencv works in BGR
     image = cv2.cvtColor(np.asarray(photo), cv2.COLOR_RGB2BGR)
@@ -550,7 +572,7 @@ with gr.Blocks(title="Prosthetic Hand Sizing", css=CSS, head=UPLOAD, delete_cach
         with gr.Column():
             tips = gr.Markdown(en["tips"])
             photo = gr.Image(label=en["photo"], type="numpy", sources=["upload", "webcam"], placeholder=en["upload"],
-                             webcam_options=CAMERA)
+                         webcam_options=CAMERA, elem_id="hand-photo")
             ref = gr.Radio(ref_choices("en"), value="card", label=en["what_ref"])
             design = gr.Radio(design_choices("en"), value="phoenix", label=en["what_design"])
             design_width = gr.Number(label=en["design"], value=None, visible=False)

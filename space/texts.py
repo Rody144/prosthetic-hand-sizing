@@ -71,6 +71,10 @@ TEXTS = {
             "A plain card works better than one with a sticker or a photo on it."
         ),
         "no_photo": "Upload a photo first.",
+        "photo_failed": "The photo didn't go through. If it's an iPhone photo (HEIC), upload it from the phone itself or save it as JPG first. "
+        "If not, check the internet and try again.",
+        "cant_open": "This photo can't be opened. It may be damaged, or an iPhone photo (HEIC). "
+        "Open this page on the phone and upload it from there, or save the photo as JPG first.",
         "errors": {
             "reference not found": "Couldn't find the card/paper. Make sure all 4 corners are visible and it isn't touching the photo's edge.",
             "no hand found": "Couldn't find a hand. Try a flat, open hand with all 5 fingers visible.",
@@ -272,6 +276,10 @@ TEXTS = {
             "البطاقة السادة أفضل من بطاقة عليها ملصق أو صورة."
         ),
         "no_photo": "ارفع صورة أولًا.",
+        "photo_failed": "لم تُرفع الصورة. إذا كانت صورة آيفون بصيغة HEIC، فارفعها من الهاتف نفسه أو احفظها بصيغة JPG أولًا. "
+        "وإلا فتأكد من الإنترنت وحاول مرة أخرى.",
+        "cant_open": "لم أستطع فتح هذه الصورة. قد يكون الملف تالفًا، أو صورة آيفون بصيغة HEIC. "
+        "افتح هذه الصفحة من الهاتف وارفع الصورة منه، أو احفظ الصورة بصيغة JPG أولًا.",
         "errors": {
             "reference not found": "لم أجد البطاقة أو الورقة. تأكد من ظهور أركانها الأربعة، وأنها لا تلمس حافة الصورة.",
             "no hand found": "لم أجد يدًا في الصورة. جرّب يدًا مفرودة، مع ظهور الأصابع الخمسة.",
