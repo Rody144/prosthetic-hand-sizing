@@ -16,6 +16,7 @@ from PIL import Image, ImageOps
 from hand_sizing.a4 import REFERENCES, can_be_corners, order_corners
 from hand_sizing.checks import HAND_PER_HEIGHT, likely_range, off_from_height
 from hand_sizing.designs import ARMS, DESIGNS, scale_for
+from hand_sizing.growth import GROWN, TOO_YOUNG, palm_later
 from hand_sizing.measure import scaling_percent
 from hand_sizing.pipeline import MeasureError, flatten_photo, measure_photo
 from hand_sizing.truesize import PX_PER_MM, measure_points, save_true_size
@@ -221,7 +222,7 @@ def between(value, part, lang):
     return TEXTS[lang]["between"].format(low=low, high=high)
 
 
-def make_sheet(rgb, title, design, m, photos, lang, ruler=None, odd=False):
+def make_sheet(rgb, title, design, m, photos, lang, ruler=None, odd=False, age=None):
     # m: from the photo, photos: how many, ruler: what someone measured on the hand (it wins)
     # odd: the ruler and the photo are far apart
     t = TEXTS[lang]
@@ -251,6 +252,9 @@ def make_sheet(rgb, title, design, m, photos, lang, ruler=None, odd=False):
     elif design in DESIGNS:
         palm = ruler.get("palm") or m["palm"]
         before = t["before"].format(inside=DESIGNS[design].inside_mm * scale_for(DESIGNS[design], palm, palm).percent / 100)
+        plan = growth_plan(design, palm, age)[1:]
+        if plan:
+            lines.append(f"{t['growth_sheet']} " + " · ".join(f"{t['growth_years'][n]} {percent}%" for n, _, percent in plan))
     path = new_file("hand_result.pdf")
     save_sheet(path, rgb, title, t["sheet_name"].format(date=date.today().isoformat()), [*lines, t["sheet_side"]], before, [t["note"], SPACE], lang == "ar")
     return gr.update(value=str(path), visible=True, label=t["sheet_with_ruler"] if ruler else t["sheet"])
@@ -313,6 +317,40 @@ def person_height(text):
     return value * 10 if 80 <= value <= 230 else None
 
 
+def years_old(text):
+    # 7, 7.5 or "7 years". None if it can't be an age
+    text = (text or "").lower()
+    for word in ("years", "year", "سنوات", "سنين", "سنة", "عام"):
+        text = text.replace(word, "")
+    try:
+        value = float(text.strip().replace(",", ".").replace("٫", "."))
+    except ValueError:
+        return None
+    return value if 0 < value <= 110 else None
+
+
+def growth_plan(design, palm, age):
+    # palm width and print size now and in the next years: [(years, mm, percent)]
+    if design not in DESIGNS or not age:
+        return []
+    later = [(n, palm_later(palm, age, n)) for n in range(4)]
+    plan = [(n, mm, scale_for(DESIGNS[design], mm, mm).percent) for n, mm in later if mm]
+    return plan if len(plan) > 1 else []
+
+
+def growth_text(design, palm, age, t):
+    if not age or age >= GROWN:
+        return []
+    if age < TOO_YOUNG:
+        return [t["too_young"]]
+    plan = growth_plan(design, palm, age)
+    if not plan:
+        return [t["growth_teen"]] if design in DESIGNS and age > 11 else []
+    rows = [f"| {t['growth_when']} | {t['palm']} | {t['growth_size']} |", "|---|---|---|"]
+    rows += [f"| {t['growth_years'][n]} | <bdi>{mm:.0f} {t['mm']}</bdi> | **{percent}%** |" for n, mm, percent in plan]
+    return [t["growth"].format(mm=plan[1][1] - plan[0][1]), "\n".join(rows), t["growth_note"]]
+
+
 def size_from_ruler(tool, ruler, t):
     # a ruler on the hand is better than a photo, so it decides the size when there is one
     # the title and what to know about it, or None if it can't be worked out
@@ -353,11 +391,14 @@ def compare(tool, length, palm, age, lang, shown=None):
         text += [f"### {t['ruler_size']} {title}", ""]
         for note in [*notes, t["ruler_sheet"]]:
             text += [note, ""]
+        if palm and not odd:
+            for part in growth_text(tool["design"], ruler["palm"], tool.get("years"), t):
+                text += [part, ""]
         if shown is not None:
             # leave out the numbers from the photo when they looked wrong
             m = {k: tool[k] for k in ("length", "palm")} if tool["trusted"] and not odd else {}
             photos = tool["photos"] if len(known) < 2 and m else 1
-            page_file = make_sheet(shown, title, tool["design"], m, photos, lang, ruler, odd)
+            page_file = make_sheet(shown, title, tool["design"], m, photos, lang, ruler, odd, tool.get("years"))
     elif tool["design"] in DESIGNS:
         text += [t["ruler_palm"], ""]
 
@@ -375,23 +416,23 @@ def compare(tool, length, palm, age, lang, shown=None):
     return "\n".join([*text, *rows, "", t["compare_send"]]), gr.update(value="; ".join(parts), visible=True), page_file
 
 
-def measure(photo, ref, design="phoenix", design_width=None, lang="en", photos=(), adding=False, tall=""):
-    out = run(photo, ref, design, design_width, lang, photos, adding, tall)
+def measure(photo, ref, design="phoenix", design_width=None, lang="en", photos=(), adding=False, tall="", years=""):
+    out = run(photo, ref, design, design_width, lang, photos, adding, tall, years)
     # no real-size photo means that it couldn't find the card, or wasn't sure
     return *out[:-1], *mark_parts(photo, [], lang, is_open=not out[2]["visible"]), *compare_parts(out[-1], lang)
 
 
-def measure_marked(photo, ref, design, design_width, lang, photos, adding, tall, marks):
+def measure_marked(photo, ref, design, design_width, lang, photos, adding, tall, years, marks):
     if photo is None or len(marks) != 4:
-        return measure(photo, ref, design, design_width, lang, photos, adding, tall)
+        return measure(photo, ref, design, design_width, lang, photos, adding, tall, years)
     if not adding:
         # this photo may be in the list already, with the wrong card
         photos, adding = photos[:-1], True
-    out = run(photo, ref, design, design_width, lang, photos, adding, tall, marks)
+    out = run(photo, ref, design, design_width, lang, photos, adding, tall, years, marks)
     return *out[:-1], *mark_parts(photo, marks, lang), *compare_parts(out[-1], lang)
 
 
-def run(photo, ref, design="phoenix", design_width=None, lang="en", photos=(), adding=False, tall="", marks=None):
+def run(photo, ref, design="phoenix", design_width=None, lang="en", photos=(), adding=False, tall="", years="", marks=None):
     t = TEXTS[lang]
     photos = list(photos) if adding else []
     marked = np.array(marks) if marks else None
@@ -503,6 +544,11 @@ def run(photo, ref, design="phoenix", design_width=None, lang="en", photos=(), a
     off = off_from_height(m["length"], person) if person else None
     if tall and tall.strip() and not person:
         parts.append(t["height_unclear"])
+    old = years_old(years)
+    if good:
+        parts += growth_text(design, m["palm"], old, t)
+    if years and years.strip() and not old:
+        parts.append(t["age_unclear"])
     if marks:
         parts.append(t["marked"])
     if r.too_close:
@@ -531,9 +577,9 @@ def run(photo, ref, design="phoenix", design_width=None, lang="en", photos=(), a
         return shown, text, *flat_parts, *not_added
     # no page to pass on when the photos don't agree, or the size doesn't fit the person
     trusted = not too_different(photos) and off is None
-    page_file = make_sheet(shown, title, design, m, len(photos), lang) if trusted else no_sheet
+    page_file = make_sheet(shown, title, design, m, len(photos), lang, age=old) if trusted else no_sheet
     tool = {"length": m["length"], "palm": m["palm"], "photos": len(photos), "distance": r.distance_mm,
-            "ref": "A4 paper" if ref == "a4" else "card", "marked": bool(marks), "design": design, "width": width, "trusted": trusted}
+            "ref": "A4 paper" if ref == "a4" else "card", "marked": bool(marks), "design": design, "width": width, "trusted": trusted, "years": old}
     return shown, text, *flat_parts, page_file, another_button(lang, photos), photos, False, tool
 
 
@@ -546,6 +592,7 @@ def set_language(lang):
         gr.update(label=t["what_design"], choices=design_choices(lang)),
         gr.update(label=t["design"]),
         gr.update(label=t["height"], info=t["height_why"]),
+        gr.update(label=t["age"], info=t["age_why"]),
         t["tips"],
         # clear the old result, its text is in the other language
         gr.update(label=t["result"], value=None),
@@ -602,6 +649,7 @@ with gr.Blocks(title="Prosthetic Hand Sizing", css=CSS, head=UPLOAD, delete_cach
             design = gr.Radio(design_choices("en"), value="phoenix", label=en["what_design"])
             design_width = gr.Number(label=en["design"], value=None, visible=False)
             tall = gr.Textbox(label=en["height"], info=en["height_why"], placeholder="140", max_lines=1, elem_classes="size")
+            years = gr.Textbox(label=en["age"], info=en["age_why"], placeholder="7", max_lines=1, elem_classes="size")
             go = gr.Button(en["waiting"], variant="primary", interactive=False, elem_id="measure")
         with gr.Column():
             # no share button: it would post the photo on a public page
@@ -646,7 +694,7 @@ with gr.Blocks(title="Prosthetic Hand Sizing", css=CSS, head=UPLOAD, delete_cach
     clicks = {"api_name": False, "show_progress": "hidden", "trigger_mode": "multiple", "concurrency_limit": 1}
     marking = [mark_box, mark_board, marks, mark_hint, mark_go]
     comparing = [compare_box, tool, real_length, real_palm, compared, line]
-    asked = [photo, ref, design, design_width, lang, photos, adding, tall]
+    asked = [photo, ref, design, design_width, lang, photos, adding, tall, years]
     result = [out_img, out_txt, download, box, board, points, distances, *more_photos, *marking, *comparing]
     go.click(measure, asked, result, api_name="run").then(None, js=SHOW_RESULT)
     mark_go.click(measure_marked, [*asked, marks], result, api_name=False).then(None, js=SHOW_RESULT)
@@ -660,7 +708,7 @@ with gr.Blocks(title="Prosthetic Hand Sizing", css=CSS, head=UPLOAD, delete_cach
     board.select(add_point, [download, points, lang], drawing, **clicks, concurrency_id="points")
     undo.click(undo_point, [download, points, lang], drawing, **clicks, concurrency_id="points")
     design.change(lambda d: gr.update(visible=d == "other"), design, design_width, api_name=False)
-    page = [intro, photo, ref, design, design_width, tall, tips, out_img, out_txt, download, box, board, points, distances]
+    page = [intro, photo, ref, design, design_width, tall, years, tips, out_img, out_txt, download, box, board, points, distances]
     page += [undo, box_help, *more_photos, *marking, mark_undo, mark_help, *comparing, compare_help, age, compare_go]
     lang.change(set_language, lang, page, js=SET_DIRECTION, api_name=False)
     photo.upload(show_iphone_photo, photo, photo, preprocess=False, api_name=False, show_progress="hidden")

@@ -38,6 +38,30 @@ TEXTS = {
         "waiting": "Waiting for the photo…",
         "height": "Height of the person, in cm (optional)",
         "height_why": "Used to check the result: the length of a hand follows the height, for children too. It isn't saved.",
+        "age": "Age of the person, in years (optional)",
+        "age_why": "For a child: shows when the hand will probably get too small. It isn't saved.",
+        "age_unclear": "I couldn't read the age, so there's no growth plan. Write it in years, like 7.",
+        "growth": (
+            "### How long will this size last?\n"
+            "At this age the palm usually gets about **{mm:.1f} mm** wider in a year. Each 5% of print size is about 3 mm, "
+            "so measure again **every year**, or as soon as the hand feels tight."
+        ),
+        "growth_when": "When",
+        "growth_size": "Print size",
+        "growth_years": ["Now", "In 1 year", "In 2 years", "In 3 years"],
+        "growth_note": (
+            "It's an estimate, from the average palms of about 2,500 children (USA, 1977). Every child grows differently, "
+            "so don't print the bigger sizes before measuring again."
+        ),
+        "growth_teen": (
+            "**Measure again every 6 months.** Between 12 and 15, boys' palms usually grow fast (about 4 mm a year) "
+            "and girls' palms nearly stop, so I don't guess the next sizes."
+        ),
+        "growth_sheet": "Probably needed later (measure again first):",
+        "too_young": (
+            "⚠️ **Not for a child under 3.** e-NABLE says the person should be at least 3 years old, "
+            "because the small parts are a choking risk."
+        ),
         "height_unclear": "I couldn't read the height, so the size wasn't checked with it. Write it in cm, like 140.",
         "long_for_height": "⚠️ **This hand looks {percent}% too long for this height.** It's usually around {usual}. "
         "Check that the green outline sits exactly on the card, that you chose the right one (card or A4) and that the height is right. "
@@ -126,7 +150,7 @@ TEXTS = {
             "- Ask someone who has made these hands to check the size.\n"
             "- Measure the widest part of the palm that will go **inside** the prosthetic. The space there will be about "
             "**{inside:.0f} mm** at its narrowest, and the padding needs some of it. If the palm doesn't fit, print a bigger size.\n"
-            "- This design only works if the wrist can bend and there is enough palm to push with."
+            "- This design only works if the wrist can bend (e-NABLE says at least 30 degrees each way) and most of the palm is there to push with."
         ),
         "why": (
             "The palm width needs {width:.0f}% and the hand length needs {length:.0f}%. "
@@ -243,6 +267,30 @@ TEXTS = {
         "waiting": "في انتظار الصورة…",
         "height": "طول الشخص بالسنتيمتر (اختياري)",
         "height_why": "للتأكد من النتيجة: طول اليد يتناسب مع طول الشخص، حتى عند الأطفال. ولا نحفظه.",
+        "age": "عمر الشخص بالسنوات (اختياري)",
+        "age_why": "للأطفال: يوضح متى ستصبح اليد صغيرة على الأغلب. ولا نحفظه.",
+        "age_unclear": "لم أتمكن من قراءة العمر، فلم تظهر خطة النمو. اكتبه بالسنوات، مثل 7.",
+        "growth": (
+            "### إلى متى يكفي هذا المقاس؟\n"
+            "في هذا العمر يزيد عرض الكف عادة حوالي <bdi>**{mm:.1f} مم**</bdi> في السنة. وكل 5% في حجم الطباعة تساوي حوالي 3 مم، "
+            "لذلك أعد القياس **كل سنة**، أو عندما تصبح اليد ضيقة."
+        ),
+        "growth_when": "متى",
+        "growth_size": "حجم الطباعة",
+        "growth_years": ["الآن", "بعد سنة", "بعد سنتين", "بعد 3 سنوات"],
+        "growth_note": (
+            "هذا تقدير من متوسط عرض الكف عند حوالي 2500 طفل (أمريكا، 1977). كل طفل ينمو بشكل مختلف، "
+            "فلا تطبع المقاسات الأكبر قبل أن تقيس من جديد."
+        ),
+        "growth_teen": (
+            "**أعد القياس كل 6 أشهر.** بين 12 و15 سنة ينمو كف الأولاد عادة بسرعة (حوالي 4 مم في السنة)، "
+            "ويكاد يتوقف عند البنات، لذلك لا أخمّن المقاسات القادمة."
+        ),
+        "growth_sheet": "المتوقع لاحقًا (بعد إعادة القياس):",
+        "too_young": (
+            "⚠️ **غير مناسبة لطفل أقل من 3 سنوات.** تقول e-NABLE إن العمر يجب ألا يقل عن 3 سنوات، "
+            "لأن القطع الصغيرة قد تسبب الاختناق."
+        ),
         "height_unclear": "لم أتمكن من قراءة طول الشخص، فلم تُراجع النتيجة به. اكتبه بالسنتيمتر، مثل 140.",
         "long_for_height": "⚠️ **اليد أطول من المعتاد لهذا الطول بنسبة {percent}%.** المعتاد حوالي {usual}. "
         "تأكد أن الإطار الأخضر على حدود البطاقة تمامًا، وأنك اخترت الصحيح (بطاقة أو A4)، وأن طول الشخص مكتوب صحيحًا. "
@@ -331,7 +379,7 @@ TEXTS = {
             "- اطلب من شخص صنع هذه الأيدي من قبل أن يراجع المقاس.\n"
             "- قِس أعرض جزء من الكف الذي سيدخل **داخل** اليد الصناعية. المساحة بالداخل ستكون حوالي "
             "<bdi>**{inside:.0f} مم**</bdi> في أضيق مكان، والبطانة تأخذ جزءًا منها. إذا لم تكفِ، فاطبع حجمًا أكبر.\n"
-            "- هذا التصميم يعمل فقط إذا كان الرسغ يتحرك، ويوجد جزء كافٍ من الكف."
+            "- هذا التصميم يعمل فقط إذا كان الرسغ ينثني (30 درجة على الأقل في كل اتجاه حسب e-NABLE)، ومعظم الكف موجود."
         ),
         "why": (
             "عرض الكف يحتاج {width:.0f}%، وطول اليد يحتاج {length:.0f}%. "

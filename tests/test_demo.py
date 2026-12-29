@@ -37,7 +37,7 @@ def test_everything_fits_on_the_page(tmp_path, rtl, monkeypatch):
     pages = []
     make = sheet.Page
     monkeypatch.setattr(sheet, "Page", lambda rtl: pages.append(make(rtl)) or pages[-1])
-    lines = [t["length"], t["palm"], t["sheet_photos"], t["sheet_design"], ARMS["unlimbited-arm"].url, t["sheet_forearm"], t["sheet_upper_arm"], t["sheet_side"]]
+    lines = [t["length"], t["palm"], t["sheet_photos"], t["sheet_design"], ARMS["unlimbited-arm"].url, t["sheet_forearm"], t["sheet_upper_arm"], t["sheet_side"], f"{t['growth_sheet']} {t['growth_years']}"]
     for before in (t["arm_before"], t["before"].format(inside=66)):
         path = tmp_path / "result.pdf"
         save_sheet(path, np.zeros((1600, 1200, 3), np.uint8), t["arm_title"].format(hand=190), t["sheet_name"], lines, before, [t["note"], SPACE], rtl)
@@ -52,7 +52,7 @@ def test_marking_a_card_that_was_not_found():
     first = app.measure(picture, "card")
     assert not first[2]["visible"] and first[11]["open"]
     corners = [[405, 296], [825, 304], [832, 566], [396, 573]]
-    marked = app.measure_marked(picture, "card", "phoenix", None, "en", [], False, "", corners)
+    marked = app.measure_marked(picture, "card", "phoenix", None, "en", [], False, "", "", corners)
     assert marked[2]["visible"]  # now there is a photo at its real size
     assert marked[13] == corners
 
@@ -61,8 +61,8 @@ def test_marking_the_same_photo_again_does_not_count_it_twice(monkeypatch):
     seen = []
     monkeypatch.setattr(app, "run", lambda *a: seen.append(a[5:7]) or (None,) * 12)
     photo, corners = np.zeros((90, 120, 3), np.uint8), [[10, 10], [60, 10], [60, 40], [10, 40]]
-    app.measure_marked(photo, "card", "phoenix", None, "en", ["one", "two"], False, "", corners)
-    app.measure_marked(photo, "card", "phoenix", None, "en", ["one"], True, "", corners)  # it wasn't added
+    app.measure_marked(photo, "card", "phoenix", None, "en", ["one", "two"], False, "", "", corners)
+    app.measure_marked(photo, "card", "phoenix", None, "en", ["one"], True, "", "", corners)  # it wasn't added
     assert seen == [(["one"], True), (["one"], True)]
 
 
@@ -176,3 +176,30 @@ def test_a_big_photo_gets_smaller(tmp_path):
         path = tmp_path / "photo.jpg"
         Image.new("RGB", size, "gray").save(path)
         assert app.photo.preprocess(ImageData(path=str(path), orig_name="photo.jpg")).shape == shape
+
+
+def test_age_is_read_the_way_people_write_it():
+    for text, age in (("7", 7), (" 7.5 ", 7.5), ("7 years", 7), ("٧", 7), ("٧ سنوات", 7), ("٧٫٥", 7.5)):
+        assert app.years_old(text) == age, text
+    for text in ("", None, "abc", "0", "-3", "900", "nan"):
+        assert app.years_old(text) is None
+
+
+@pytest.mark.parametrize("lang", ["en", "ar"])
+def test_growth_plan(lang):
+    t = app.TEXTS[lang]
+    text = "\n".join(app.growth_text("phoenix", 65, 7, t))
+    assert text.count("%**") == 4 and "**100%**" in text and "**115%**" in text
+    assert app.growth_text("phoenix", 65, 2, t) == [t["too_young"]]
+    assert app.growth_text("phoenix", 75, 13, t) == [t["growth_teen"]]
+    assert app.growth_text("phoenix", 80, 30, t) == [] == app.growth_text("phoenix", 65, None, t)
+    assert app.growth_text("unlimbited-arm", 65, 7, t) == []
+
+
+def test_the_growth_plan_follows_the_ruler(monkeypatch):
+    pages = []
+    monkeypatch.setattr(app, "save_sheet", lambda path, rgb, title, name, lines, before, small, rtl: pages.append("\n".join(lines)))
+    tool = {"length": 150.0, "palm": 60.0, "photos": 1, "distance": 503, "ref": "card", "marked": False, "design": "phoenix", "width": None, "trusted": True, "years": 7.0}
+    text = app.compare(tool, "", "65", "child", "en", np.zeros((90, 120, 3), np.uint8))[0]
+    assert "**100%**" in text and "**115%**" in text
+    assert "115%" in pages[-1]

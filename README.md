@@ -246,6 +246,16 @@ That changes the print size, because the palm width decides it. With the ruler w
 
 A device that's too narrow is the real problem, so the photo alone isn't enough to print from. The demo now shows the likely range next to each number and the print sizes that fit it. If you write the palm width from a ruler in "Do you have a ruler?", the size comes from the ruler instead, on the PDF page too. If the ruler and the photo are more than 20% apart, it asks you to measure again. The photo is still useful for a first estimate from far away, and for laying the design over it.
 
+### How long will the size last?
+
+Children outgrow these hands, and I couldn't find a number for when to print a bigger one. So in the demo you can write the child's age (optional, it isn't saved), and the result shows the palm width and print size to expect in the next 3 years, for the two Phoenix hands.
+
+- It comes from the palm widths of about 2,500 children in the USA ([Snyder et al., 1977](https://math.nist.gov/~SRessler/anthrokids/)). From 3 to 12 years old the middle palm gets 2 to 3 mm wider every year. 5% of print size is about 3 mm, so that's close to one size a year.
+- Each child was measured once, at different ages. Nobody was followed as they grew, so it's an estimate and not a promise for one child. Measure again before printing the next size.
+- After 12, boys' palms grow fast (about 4 mm a year) and girls' nearly stop, so the tool doesn't guess. It says to measure every 6 months.
+- It isn't tested on children who wear these hands, and a hand with a limb difference may grow differently.
+- Under 3 years old it shows a warning, because [e-NABLE says](https://enablingthefuture.org/faqs/) the small parts are a choking risk.
+
 ## Test with a card and a ruler
 
 The hand belongs to a 13-year-old volunteer (with parental consent). I compared the tool with a ruler. There are three photos, each with a different card position and camera angle. The numbers here are from before the height correction.
