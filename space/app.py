@@ -21,7 +21,7 @@ from hand_sizing.measure import scaling_percent
 from hand_sizing.pipeline import MeasureError, flatten_photo, measure_photo
 from hand_sizing.truesize import PX_PER_MM, measure_points, save_true_size
 from hand_sizing.wrist import bend_angle, in_order, points_usable, wrist_enough
-from sheet import save_sheet
+from sheet import save_follow_up, save_sheet
 from texts import SIZING_RANGE, SPACE, TEXTS
 
 # The free Space runs on ZeroGPU, which won't start unless one function is
@@ -46,6 +46,7 @@ MARK_SIZE = 1000  # px, the photo to mark the card on
 # two photos of the same hand were less than this apart 9 times in 10 (86 people, 3 photos each)
 MAX_DIFFERENCE = 0.08
 
+STOP = ("skin", "pain", "broken")  # take the printed hand off first
 WAYS = ("down", "up")  # towards the palm, towards the back of the hand
 LANGUAGES = [("English", "en"), ("العربية", "ar")]
 
@@ -90,10 +91,14 @@ bdi { white-space: nowrap; }
 /* the name of the box was on top of the numbers in the picture */
 #result-picture:has(img) label { display: none; }
 .ruler img { cursor: crosshair; }
+/* long lines to tick, so one under the other */
+#after-list .wrap { flex-direction: column; align-items: stretch; }
 /* a long title made a grey scroll bar under the box on phones */
 .block:has(> .label-wrap) { overflow: hidden !important; }
 .prose td, .prose th { overflow-wrap: normal; word-break: normal; }
 [dir=rtl] .copy label > span { padding-right: 2.5rem; }
+/* Arabic and English lines in the same message */
+.copy textarea { unicode-bidi: plaintext; text-align: start; }
 [dir=rtl] .size label > span { direction: rtl; }
 """
 
@@ -348,6 +353,36 @@ def wrist_answer(down, up, lang):
     # always in English, so all the answers look the same
     line = f"Wrist bend from side photos: {down:.0f} degrees towards the palm, {up:.0f} degrees towards the back of the hand (about 10 degrees either way)"
     return "\n\n".join([t["wrist_result"][wrist_enough(down, up)], t["wrist_strength"]]), gr.update(value=line, visible=True)
+
+
+def after_choices(lang):
+    return [(label, key) for key, (label, _) in TEXTS[lang]["after_problems"].items()]
+
+
+def after_message(found, lang):
+    t = TEXTS[lang]
+    return "\n".join([t["after_hello"], *(f"- {t['after_problems'][k][0]}" for k in found), t["after_bye"]])
+
+
+def check_after(found, lang):
+    t = TEXTS[lang]
+    if not found:
+        return t["after_fine"], gr.update(value="", visible=False)
+    found = [k for k in t["after_problems"] if k in found]  # the serious ones first
+    parts = []
+    for title, keys in (("after_stop", [k for k in found if k in STOP]), ("after_fix", [k for k in found if k not in STOP])):
+        if keys:
+            parts += [t[title], *(t["after_problems"][k][1] for k in keys)]
+    # the maker is often in another country, so add it in English too
+    message = "\n\n".join(after_message(found, code) for code in dict.fromkeys([lang, "en"]))
+    return "\n\n".join(parts), gr.update(value=message, visible=True)
+
+
+def follow_up_page(lang):
+    t = TEXTS[lang]
+    path = new_file("hand_follow_up.pdf")
+    save_follow_up(path, t["follow_up"], [t["note"], SPACE], lang == "ar")
+    return gr.update(value=str(path), label=t["after_page"], interactive=True)
 
 
 def compare_parts(tool, lang):
@@ -689,6 +724,14 @@ def set_language(lang):
             gr.update(value=None, visible=False), [], None, "", gr.update(value=t["undo"], visible=False), gr.update(value=t["wrist_again"], visible=False))),
         "",
         gr.update(label=t["compare_line"], value="", visible=False),
+        gr.update(label=t["after_box"]),
+        t["after_help"],
+        gr.update(label=t["after_ask"], choices=after_choices(lang), value=[]),
+        t["after_go"],
+        "",
+        gr.update(label=t["after_message"], value="", visible=False),
+        t["after_note"],
+        follow_up_page(lang),
     )
 
 
@@ -777,6 +820,15 @@ with gr.Blocks(title="Prosthetic Hand Sizing", css=CSS, head=UPLOAD, delete_cach
         wrist_text = gr.Markdown()
         wrist_line = gr.Textbox(label=en["compare_line"], visible=False, interactive=False, show_copy_button=True, lines=3, elem_classes="copy")
 
+    with gr.Accordion(en["after_box"], open=False, elem_id="after") as after_box:
+        after_help = gr.Markdown(en["after_help"])
+        found = gr.CheckboxGroup(after_choices("en"), label=en["after_ask"], elem_id="after-list")
+        after_go = gr.Button(en["after_go"], variant="secondary")
+        after_text = gr.Markdown()
+        after_line = gr.Textbox(label=en["after_message"], visible=False, interactive=False, show_copy_button=True, lines=6, max_lines=20, elem_classes="copy")
+        after_note = gr.Markdown(en["after_note"])
+        after_page = gr.DownloadButton(en["after_page"], interactive=False)
+
     more_photos = [sheet, another, photos, adding]
     # every click counts, and one at a time, or quick clicks overwrite each other
     clicks = {"api_name": False, "show_progress": "hidden", "trigger_mode": "multiple", "concurrency_limit": 1}
@@ -809,6 +861,9 @@ with gr.Blocks(title="Prosthetic Hand Sizing", css=CSS, head=UPLOAD, delete_cach
     page = [intro, photo, ref, design, design_width, tall, years, tips, out_img, out_txt, download, box, board, points, distances]
     page += [undo, box_help, *more_photos, *marking, mark_undo, mark_help, *comparing, compare_help, age, compare_go]
     page += [wrist_box, wrist_help, *(part for side in sides for part in side), wrist_text, wrist_line]
+    page += [after_box, after_help, found, after_go, after_text, after_line, after_note, after_page]
+    after_go.click(check_after, [found, lang], [after_text, after_line], api_name=False)
+    after_box.expand(follow_up_page, lang, after_page, api_name=False, show_progress="hidden")
     lang.change(set_language, lang, page, js=SET_DIRECTION, api_name=False)
     photo.upload(show_iphone_photo, photo, photo, preprocess=False, api_name=False, show_progress="hidden")
     photo.change(None, [photo, lang], go, js=PHOTO_CHANGED, api_name=False)

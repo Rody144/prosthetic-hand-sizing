@@ -52,6 +52,26 @@ class Page:
                 self.y += int(size * 1.45)
         self.y += gap
 
+    def table(self, heads: list[str], rows: list[str], size: int = 24) -> None:
+        # a line of text and an empty box to tick under each heading
+        font = ImageFont.truetype(str(FONTS / "DejaVuSans.ttf"), size, layout_engine=ImageFont.Layout.BASIC)
+        column, box, high = 110, 32, 68
+        side = -1 if self.rtl else 1
+        far = MARGIN if self.rtl else PAGE[0] - MARGIN  # where the last box is
+        places = [far - side * column * (len(heads) - i - 0.5) for i in range(len(heads))]
+        for x, head in zip(places, heads):
+            self.draw.text((x, self.y), shaped(head, self.rtl), font=font, fill="#666666", anchor="ma")
+        self.y += 48
+        for row in rows:
+            x, anchor = (PAGE[0] - MARGIN, "rm") if self.rtl else (MARGIN, "lm")
+            middle = self.y + high // 2
+            self.draw.line([(MARGIN, self.y), (PAGE[0] - MARGIN, self.y)], fill="#cccccc", width=2)
+            self.draw.text((x, middle), shaped(row, self.rtl), font=font, fill="#222222", anchor=anchor)
+            for place in places:
+                self.draw.rectangle([place - box // 2, middle - box // 2, place + box // 2, middle + box // 2], outline="#222222", width=2)
+            self.y += high
+        self.y += 24
+
     def picture(self, rgb: np.ndarray) -> None:
         photo = Image.fromarray(rgb)
         photo.thumbnail(PHOTO_BOX)
@@ -70,4 +90,22 @@ def save_sheet(path: Path, rgb: np.ndarray, title: str, name: str, lines: list[s
     page.write(before, 22, gap=14)
     for line in small:
         page.write(line, 18, color="#666666", gap=2)
+    page.image.save(path, resolution=DPI)
+
+
+def save_follow_up(path: Path, t: dict, small: list[str], rtl: bool) -> None:
+    # one page that stays with the family: what to check and when, and how to look after the hand
+    page = Page(rtl)
+    page.write(t["title"], 46, bold=True, gap=10)
+    page.write(t["how"], 25, gap=24)
+    page.table(t["when"], t["checks"])
+    page.write(t["wrong"], 23, bold=True, gap=26)
+    page.write(t["care_title"], 29, bold=True, gap=8)
+    for line in t["care"]:
+        page.write(f"- {line}", 23, gap=7)
+    page.y += 26
+    for line in t["fill"]:
+        page.write(line, 23, gap=22)
+    for line in small:
+        page.write(line, 17, color="#666666", gap=2)
     page.image.save(path, resolution=DPI)

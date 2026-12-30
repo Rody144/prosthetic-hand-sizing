@@ -274,6 +274,18 @@ Take two photos from the side, one with the wrist bent towards the palm and one 
 - **I haven't compared it with a goniometer yet.** So far it was only tested on drawn arms.
 - The angle isn't everything. The wrist also needs the strength to pull the strings, without pain, and a photo can't show that.
 
+### After the hand arrives
+
+Sizing is only the start. In [interviews with makers, clinicians and people who got a 3D-printed device](https://arxiv.org/abs/2210.14984) (7 countries), three people from places without follow-up said their device had become unusable. People whose makers worked closely with clinicians were still using theirs after two years.
+
+So the demo has a box for people who already have the hand. They tick what they notice (red skin, pain, a broken part, too tight, fingers that don't close...), and get:
+
+- what to do, starting with the reasons to take the hand off,
+- a message to copy for the person who made it, also in English,
+- a one-page PDF for the family, with what to check on day 1 and after 1 week, 1 month, 3 months and 6 months, and how to look after the hand.
+
+Most of the advice comes from [e-NABLE's safety guidelines](https://enablingthefuture.org/safety-guidelines). The 15 minutes for red marks is from [Limbs 4 Life](https://www.limbs4life.org.au/health-matters/skin-care-and-hygiene). Some of it (straps, padding, elastic) is general advice, and the page hasn't been tried by families yet. It doesn't replace a doctor or a therapist.
+
 ## Test with a card and a ruler
 
 The hand belongs to a 13-year-old volunteer (with parental consent). I compared the tool with a ruler. There are three photos, each with a different card position and camera angle. The numbers here are from before the height correction.

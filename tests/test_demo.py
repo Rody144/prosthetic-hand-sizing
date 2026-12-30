@@ -233,3 +233,35 @@ def test_wrist_from_two_side_photos(lang):
 def test_changing_the_language_updates_every_part(lang):
     change = next(f for f in app.demo.fns.values() if f.fn is app.set_language)
     assert len(app.set_language(lang)) == len(change.outputs)
+
+
+@pytest.mark.parametrize("lang", ["en", "ar"])
+def test_what_to_do_after_the_hand_arrives(lang):
+    t = app.TEXTS[lang]
+    assert app.check_after([], lang)[0] == t["after_fine"]
+    text, message = app.check_after(["tight", "skin"], lang)
+    # take it off first, whatever was ticked first
+    assert text.index(t["after_stop"]) < text.index(t["after_problems"]["skin"][1]) < text.index(t["after_fix"]) < text.index(t["after_problems"]["tight"][1])
+    assert t["after_problems"]["tight"][0] in message["value"]
+    assert message["value"].count(app.TEXTS["en"]["after_hello"]) == 1
+    text, _ = app.check_after(["loose"], lang)
+    assert t["after_stop"] not in text
+    assert list(app.TEXTS["en"]["after_problems"]) == list(t["after_problems"])
+
+
+@pytest.mark.parametrize("lang", ["en", "ar"])
+def test_the_follow_up_page_fits(tmp_path, lang, monkeypatch):
+    import sheet
+    from PIL import ImageFont
+
+    pages = []
+    make = sheet.Page
+    monkeypatch.setattr(sheet, "Page", lambda rtl: pages.append(make(rtl)) or pages[-1])
+    t = app.TEXTS[lang]
+    sheet.save_follow_up(tmp_path / "page.pdf", t["follow_up"], [t["note"], app.SPACE], lang == "ar")
+    assert (tmp_path / "page.pdf").read_bytes().startswith(b"%PDF")
+    assert pages[-1].y < PAGE[1] - 40
+    # the text doesn't reach the boxes
+    font = ImageFont.truetype(str(sheet.FONTS / "DejaVuSans.ttf"), 24)
+    room = PAGE[0] - 2 * sheet.MARGIN - 110 * len(t["follow_up"]["when"])
+    assert max(font.getlength(sheet.shaped(row, lang == "ar")) for row in t["follow_up"]["checks"]) < room
