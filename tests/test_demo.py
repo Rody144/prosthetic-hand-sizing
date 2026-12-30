@@ -265,3 +265,49 @@ def test_the_follow_up_page_fits(tmp_path, lang, monkeypatch):
     font = ImageFont.truetype(str(sheet.FONTS / "DejaVuSans.ttf"), 24)
     room = PAGE[0] - 2 * sheet.MARGIN - 110 * len(t["follow_up"]["when"])
     assert max(font.getlength(sheet.shaped(row, lang == "ar")) for row in t["follow_up"]["checks"]) < room
+
+
+def test_the_palm_page_gives_the_same_size_as_the_tool():
+    from hand_sizing.designs import DESIGNS, scale_for
+
+    bands = app.size_bands()
+    assert (bands[0][0], bands[-1][1]) == app.PALMS
+    for tenth in range(app.PALMS[0] * 10 + 1, app.PALMS[1] * 10):
+        palm = tenth / 10
+        percent = next(p for low, high, p in bands if palm <= high)
+        assert percent == scale_for(DESIGNS["phoenix"], palm, palm).percent == scale_for(DESIGNS["phoenix-v3"], palm, palm).percent, palm
+
+
+@pytest.mark.parametrize("lang", ["en", "ar"])
+def test_the_palm_page_is_true_size(tmp_path, lang, monkeypatch):
+    import sheet
+
+    pages = []
+    make = sheet.Page
+    monkeypatch.setattr(sheet, "Page", lambda rtl: pages.append(make(rtl)) or pages[-1])
+    starts = []
+    scale = sheet.palm_scale
+    monkeypatch.setattr(sheet, "palm_scale", lambda page, *a, **k: (scale(page, *a, **k), starts.append(page.y)))
+    t = app.TEXTS[lang]
+    path = tmp_path / "page.pdf"
+    guide = Path(app.__file__).with_name("palm_guide.jpg")
+    sheet.save_palm_page(path, t["palm_page"], app.size_bands(), guide, [t["note"], app.SPACE], lang == "ar")
+    # A4 in points, so 100% in the printer is the real size
+    box = [float(v) for v in path.read_bytes().split(b"/MediaBox")[1].split(b"]")[0].strip(b" [").split()]
+    assert abs(box[2] / 72 * 25.4 - 210) < 0.2 and abs(box[3] / 72 * 25.4 - 297) < 0.2
+    assert pages[-1].y < PAGE[1] - 60
+    image = np.asarray(pages[-1].image.convert("RGB")).astype(int)
+    red = (image[..., 0] > 180) & (image[..., 1] < 60)
+    per_mm = sheet.DPI / 25.4
+    for bottom, from_right in zip(starts, (False, True)):
+        # from the red line to the end of the scale
+        row = bottom - 44 - 64
+        line = np.flatnonzero(red[row])
+        dark = np.flatnonzero(image[row - 30].sum(axis=1) < 300)
+        if from_right:
+            zero, marks = line.min(), dark[dark < line.min() - 5]
+            far = zero - marks.min()
+        else:
+            zero, marks = line.max(), dark[dark > line.max() + 5]
+            far = marks.max() - zero
+        assert abs(far / per_mm - app.PALMS[1]) < 0.5

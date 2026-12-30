@@ -175,7 +175,7 @@ TEXTS = {
         "compare_help": "Lay the hand flat with the back up, and measure in a straight line, like in the picture:\n\n"
         "**1. Hand length:** from the crease between the palm and the wrist to the end of the middle finger. The crease is on the palm side, so mark its place on the side of the wrist first.\n\n"
         "**2. Palm width:** the widest part across the knuckles, without the thumb.\n\n"
-        "Measure before looking at the tool's numbers if you can.",
+        "Measure before looking at the tool's numbers if you can.\n\nNo ruler? There is a page to print further down that measures the palm.",
         "compare_length": "1. Hand length (mm)",
         "compare_palm": "2. Palm width (mm)",
         "compare_age": "Whose hand is it? (optional)",
@@ -187,6 +187,33 @@ TEXTS = {
         "by_ruler": "Ruler",
         "difference": "Difference",
         "compare_line": "Copy this",
+        "palm_box": "No ruler? Print a page that measures the palm",
+        "palm_help": (
+            "The palm width decides the print size, and a photo can be a few steps off. This page gives you the width on paper, "
+            "with nothing but a book and a bank card. It works without a photo too.\n\n"
+            "1. Print it on A4 at **100% (actual size)**, not \"fit to page\".\n"
+            "2. Lay a bank card on the rectangle. If it doesn't match, the printer changed the size, so don't use that page.\n"
+            "3. Put the hand between the book and the card like in the picture, and read the number.\n"
+            "4. Measured a photo here too? Write the mm in \"Do you have a ruler?\" under the result, and the tool tells you if the two are far apart."
+        ),
+        "palm_download": "Download the measuring page (PDF)",
+        "palm_page": {
+            "title": "Measure the palm without a ruler",
+            "check": "Print at 100% (actual size). Then lay a bank card on the rectangle: it should cover it exactly. If not, don't use this page, print it again.",
+            "card": "Bank card here",
+            "steps": [
+                "Stand a thick book with its edge on the red line. Use the scale for that hand.",
+                "Lay the hand flat with the back up and the fingers together, thumb out. Push the little finger side against the book.",
+                "Stand the card on the paper on the thumb side, and slide it in until it touches the widest part of the knuckles. Don't press.",
+                "Draw a line along the card, on the side that touches the hand. Take the hand away and read the numbers at the line.",
+                "Do it again. If the two are more than 2 mm apart, measure a third time and use the middle one.",
+            ],
+            "left": "LEFT hand - palm width in mm, print size below",
+            "right": "RIGHT hand - palm width in mm, print size below",
+            "notes": ["The print sizes are only for the Phoenix hands. For any other design use the mm.",
+                      f"The UnLimbited Phoenix page only makes {SIZING_RANGE[0]}% to {SIZING_RANGE[1]}%. Outside that, use Phoenix v3 with someone experienced.",
+                      "If the line is between two sizes, use the bigger one."],
+        },
         "wrist_box": "Can the wrist move the hand? Check it with 2 photos",
         "wrist_help": (
             "The wrist is the motor of the Phoenix hands: bending it closes the fingers. "
@@ -502,7 +529,7 @@ TEXTS = {
         "compare_help": "ضع اليد مفرودة وظهرها لأعلى، وقِس في خط مستقيم كما في الصورة:\n\n"
         "**1. طول اليد:** من الخط الفاصل بين الكف والرسغ حتى نهاية الإصبع الأوسط. هذا الخط في باطن اليد، فضع علامة عند مكانه على جانب الرسغ أولًا.\n\n"
         "**2. عرض الكف:** أعرض مكان عند مفاصل الأصابع، دون الإبهام.\n\n"
-        "ومن الأفضل أن تقيس قبل أن ترى أرقام الأداة.",
+        "ومن الأفضل أن تقيس قبل أن ترى أرقام الأداة.\n\nليس عندك مسطرة؟ بالأسفل صفحة تطبعها لتقيس الكف.",
         "compare_length": "1. طول اليد (مم)",
         "compare_palm": "2. عرض الكف (مم)",
         "compare_age": "لمن هذه اليد؟ (اختياري)",
@@ -514,6 +541,33 @@ TEXTS = {
         "by_ruler": "المسطرة",
         "difference": "الفرق",
         "compare_line": "انسخ هذا السطر",
+        "palm_box": "ليس عندك مسطرة؟ اطبع صفحة تقيس الكف",
+        "palm_help": (
+            "عرض الكف هو الذي يحدد حجم الطباعة، والصورة قد تبتعد عنه قليلًا. هذه الصفحة تقيس العرض على الورق، "
+            "ولا تحتاج إلا إلى كتاب وبطاقة بنك. وتعمل من غير صورة أيضًا.\n\n"
+            "1. اطبعها على ورق <bdi>A4</bdi> بحجم **100% (<bdi>Actual size</bdi>)**، وليس \"ملاءمة الصفحة\".\n"
+            "2. ضع بطاقة بنك على المستطيل. إذا لم تطابقه فالطابعة غيّرت الحجم، فلا تستخدم هذه الورقة.\n"
+            "3. ضع اليد بين الكتاب والبطاقة كما في الصورة، واقرأ الرقم.\n"
+            "4. قِست بصورة هنا أيضًا؟ اكتب الرقم بالمليمتر في \"عندك مسطرة؟\" تحت النتيجة، وستنبهك الأداة إذا كان الفرق كبيرًا."
+        ),
+        "palm_download": "حمّل صفحة القياس (PDF)",
+        "palm_page": {
+            "title": "قِس عرض الكف من غير مسطرة",
+            "check": "اطبع بحجم 100%. ثم ضع بطاقة بنك على المستطيل: يجب أن تغطيه تمامًا. إذا لم تطابقه فلا تستخدم هذه الورقة، واطبعها من جديد.",
+            "card": "بطاقة البنك هنا",
+            "steps": [
+                "أوقف كتابًا سميكًا وحافته على الخط الأحمر. استخدم المقياس الخاص بهذه اليد.",
+                "افرد اليد وظهرها لأعلى والأصابع مضمومة والإبهام بعيد. ألصق جانب الإصبع الصغير بالكتاب.",
+                "أوقف البطاقة على الورقة من ناحية الإبهام، وحركها حتى تلمس أعرض مكان عند المفاصل. لا تضغط.",
+                "ارسم خطًا بجانب البطاقة، من الناحية التي تلمس اليد. ارفع اليد واقرأ الأرقام عند الخط.",
+                "كرر القياس. إذا كان الفرق أكثر من 2 مم، فقِس مرة ثالثة واستخدم الرقم الأوسط.",
+            ],
+            "left": "اليد اليسرى - عرض الكف بالمليمتر، وتحته حجم الطباعة",
+            "right": "اليد اليمنى - عرض الكف بالمليمتر، وتحته حجم الطباعة",
+            "notes": ["أحجام الطباعة لأيدي Phoenix فقط. لأي تصميم آخر استخدم الرقم بالمليمتر.",
+                      f"صفحة UnLimbited Phoenix تجهز من {SIZING_RANGE[0]}% إلى {SIZING_RANGE[1]}% فقط. لغير ذلك استخدم Phoenix v3 مع شخص خبير.",
+                      "إذا كان الخط بين حجمين، فاستخدم الأكبر."],
+        },
         "wrist_box": "هل يستطيع الرسغ تحريك اليد؟ افحصه بصورتين",
         "wrist_help": (
             "الرسغ هو محرك أيدي <bdi>Phoenix</bdi>: عندما ينثني تنغلق الأصابع. "

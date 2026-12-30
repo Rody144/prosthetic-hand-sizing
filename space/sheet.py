@@ -12,6 +12,8 @@ from PIL import Image, ImageDraw, ImageFont
 DPI = 150
 PAGE = (1240, 1754)  # A4
 MARGIN = 90
+MM = DPI / 25.4  # px
+CARD = (85.6, 53.98)  # mm, every bank card
 PHOTO_BOX = (PAGE[0] - 2 * MARGIN, 620)
 FONTS = Path(matplotlib.get_data_path()) / "fonts" / "ttf"  # DejaVu, it has Arabic letters too
 
@@ -108,4 +110,64 @@ def save_follow_up(path: Path, t: dict, small: list[str], rtl: bool) -> None:
         page.write(line, 23, gap=22)
     for line in small:
         page.write(line, 17, color="#666666", gap=2)
+    page.image.save(path, resolution=DPI)
+
+
+def palm_scale(page: Page, title: str, bands: list[tuple[float, float, int]], from_right: bool) -> None:
+    # mm from the thick line, and under them the print size for each palm width
+    draw, side = page.draw, -1 if from_right else 1
+    start = PAGE[0] - MARGIN if from_right else MARGIN
+    small, bold = (ImageFont.truetype(str(FONTS / f"DejaVuSans{b}.ttf"), 19, layout_engine=ImageFont.Layout.BASIC) for b in ("", "-Bold"))
+    font = ImageFont.truetype(str(FONTS / "DejaVuSans-Bold.ttf"), 24, layout_engine=ImageFont.Layout.BASIC)
+
+    def at(mm: float) -> int:
+        return round(start + side * mm * MM)
+
+    draw.text((start, page.y), shaped(title, page.rtl), font=font, fill="#222222", anchor="ra" if from_right else "la")
+    top = page.y + 72  # the marks, then the sizes
+    middle, bottom = top + 62, top + 126
+    for i, (low, high, percent) in enumerate(bands):
+        left, right = sorted((at(low), at(high)))
+        draw.rectangle([left, middle, right, bottom], fill="#dddddd" if i % 2 else "white")
+        # they are narrow, so the number stands on its side
+        label = Image.new("L", (bottom - middle, right - left), 0)
+        ImageDraw.Draw(label).text((label.width // 2, label.height // 2), f"{percent}%", font=small, fill=255, anchor="mm")
+        page.image.paste("#222222", (left, middle), label.rotate(90, expand=True))
+    first, last = round(bands[0][0]), round(bands[-1][1])
+    draw.line([(start, middle), (at(last), middle)], fill="#222222", width=2)
+    for mm in range(first, last + 1):
+        high = 34 if mm % 10 == 0 else 24 if mm % 5 == 0 else 14
+        draw.line([(at(mm), middle - high), (at(mm), middle)], fill="#222222", width=2 if mm % 5 == 0 else 1)
+        if mm % 10 == 0:
+            draw.text((at(mm), middle - 38), str(mm), font=bold, fill="#222222", anchor="mb")
+    # the edge of the line is the zero, not its middle
+    draw.rectangle(sorted_box(start, start - side * 8, top - 20, bottom + 20), fill="#c81e1e")
+    page.y = bottom + 44
+
+
+def sorted_box(x0: int, x1: int, y0: int, y1: int) -> list[int]:
+    return [min(x0, x1), y0, max(x0, x1), y1]
+
+
+def save_palm_page(path: Path, t: dict, bands: list[tuple[float, float, int]], guide: Path, small: list[str], rtl: bool) -> None:
+    # paper instead of a ruler: the hand goes between a book and a card, and the size is written where the card stops
+    page = Page(rtl)
+    page.write(t["title"], 40, bold=True, gap=8)
+    page.write(t["check"], 23, gap=12)
+    wide, high = round(CARD[0] * MM), round(CARD[1] * MM)
+    x = PAGE[0] - MARGIN - wide if rtl else MARGIN
+    page.draw.rectangle([x, page.y, x + wide, page.y + high], outline="#222222", width=2)
+    font = ImageFont.truetype(str(FONTS / "DejaVuSans.ttf"), 24, layout_engine=ImageFont.Layout.BASIC)
+    page.draw.text((x + wide // 2, page.y + high // 2), shaped(t["card"], rtl), font=font, fill="#666666", anchor="mm")
+    picture = Image.open(guide)
+    picture.thumbnail((wide, high + 60))
+    page.image.paste(picture, (MARGIN + 100 if rtl else PAGE[0] - MARGIN - 100 - picture.width, page.y))
+    page.y += high + 84
+    for i, step in enumerate(t["steps"], 1):
+        page.write(f"{i}. {step}", 23, gap=4)
+    page.y += 16
+    palm_scale(page, t["left"], bands, from_right=False)
+    palm_scale(page, t["right"], bands, from_right=True)
+    for line in [*t["notes"], *small]:
+        page.write(line, 18, color="#666666", gap=2)
     page.image.save(path, resolution=DPI)

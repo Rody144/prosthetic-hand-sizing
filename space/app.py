@@ -15,13 +15,13 @@ from PIL import Image, ImageOps
 
 from hand_sizing.a4 import REFERENCES, can_be_corners, order_corners
 from hand_sizing.checks import HAND_PER_HEIGHT, likely_range, off_from_height
-from hand_sizing.designs import ARMS, DESIGNS, scale_for
+from hand_sizing.designs import ARMS, DESIGNS, STEP, scale_for
 from hand_sizing.growth import GROWN, TOO_YOUNG, palm_later
 from hand_sizing.measure import scaling_percent
 from hand_sizing.pipeline import MeasureError, flatten_photo, measure_photo
 from hand_sizing.truesize import PX_PER_MM, measure_points, save_true_size
 from hand_sizing.wrist import bend_angle, in_order, points_usable, wrist_enough
-from sheet import save_follow_up, save_sheet
+from sheet import save_follow_up, save_palm_page, save_sheet
 from texts import SIZING_RANGE, SPACE, TEXTS
 
 # The free Space runs on ZeroGPU, which won't start unless one function is
@@ -103,6 +103,7 @@ bdi { white-space: nowrap; }
 """
 
 
+PALMS = (40, 130)  # mm, on the page that measures the palm
 RULER_FAR = 20  # %, further than for any of the 39 adults, so something was measured wrong
 
 
@@ -383,6 +384,20 @@ def follow_up_page(lang):
     path = new_file("hand_follow_up.pdf")
     save_follow_up(path, t["follow_up"], [t["note"], SPACE], lang == "ar")
     return gr.update(value=str(path), label=t["after_page"], interactive=True)
+
+
+def size_bands():
+    # which palm widths get which print size, the same rule as scale_for: [(from mm, to mm, percent)]
+    step = DESIGNS["phoenix"].hand_width_mm * STEP / 100
+    bands = [(step * (n - 1), step * n, STEP * n) for n in range(1, 60)]
+    return [(max(low, PALMS[0]), min(high, PALMS[1]), percent) for low, high, percent in bands if low < PALMS[1] and high > PALMS[0]]
+
+
+def palm_page(lang):
+    t = TEXTS[lang]
+    path = new_file("measure_the_palm.pdf")
+    save_palm_page(path, t["palm_page"], size_bands(), Path(__file__).with_name("palm_guide.jpg"), [t["note"], SPACE], lang == "ar")
+    return gr.update(value=str(path), label=t["palm_download"], interactive=True)
 
 
 def compare_parts(tool, lang):
@@ -732,6 +747,9 @@ def set_language(lang):
         gr.update(label=t["after_message"], value="", visible=False),
         t["after_note"],
         follow_up_page(lang),
+        gr.update(label=t["palm_box"]),
+        t["palm_help"],
+        palm_page(lang),
     )
 
 
@@ -796,6 +814,12 @@ with gr.Blocks(title="Prosthetic Hand Sizing", css=CSS, head=UPLOAD, delete_cach
                 # under the photo, so it doesn't move while clicking
                 distances = gr.Markdown()
                 undo = gr.Button(en["undo"], size="sm")
+
+    with gr.Accordion(en["palm_box"], open=False, elem_id="palm") as palm_box:
+        palm_help = gr.Markdown(en["palm_help"])
+        gr.Image(str(Path(__file__).with_name("palm_guide.jpg")), show_label=False, interactive=False, height=300,
+                 show_download_button=False, show_fullscreen_button=False, show_share_button=False)
+        palm_file = gr.DownloadButton(en["palm_download"], interactive=False)
 
     with gr.Accordion(en["wrist_box"], open=False, elem_id="wrist") as wrist_box:
         wrist_help = gr.Markdown(en["wrist_help"])
@@ -862,6 +886,8 @@ with gr.Blocks(title="Prosthetic Hand Sizing", css=CSS, head=UPLOAD, delete_cach
     page += [undo, box_help, *more_photos, *marking, mark_undo, mark_help, *comparing, compare_help, age, compare_go]
     page += [wrist_box, wrist_help, *(part for side in sides for part in side), wrist_text, wrist_line]
     page += [after_box, after_help, found, after_go, after_text, after_line, after_note, after_page]
+    page += [palm_box, palm_help, palm_file]
+    palm_box.expand(palm_page, lang, palm_file, api_name=False, show_progress="hidden")
     after_go.click(check_after, [found, lang], [after_text, after_line], api_name=False)
     after_box.expand(follow_up_page, lang, after_page, api_name=False, show_progress="hidden")
     lang.change(set_language, lang, page, js=SET_DIRECTION, api_name=False)

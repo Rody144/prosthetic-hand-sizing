@@ -331,6 +331,14 @@ Run the tests with `pytest`.
 
 What I need most is real hands measured with a ruler. In the demo, open "Do you have a ruler?" under the result. It shows where to measure (from the wrist crease to the end of the middle finger, and across the knuckles without the thumb), and compares your numbers with the tool's. If you want to share the comparison, it gives you a line with only the numbers to copy into [an issue](https://github.com/Rody144/prosthetic-hand-sizing/issues). It doesn't save or send them, and please don't post photos of the hand.
 
+### No ruler? Print one page
+
+The photo alone can be a few sizes off, so the demo has a page to print that measures the palm with only a book and a bank card. The book stands on a red line, the hand goes against it, and the card stops at the other side of the knuckles. Where the card stops, the page shows the palm width in mm and the Phoenix print size, with the same rule as the tool. There is a scale for each hand.
+
+- **Printers change the size.** The page has a rectangle that a bank card should cover exactly. If it doesn't, the page was printed at the wrong size.
+- **It doesn't need a photo.** With a photo too, write the mm in "Do you have a ruler?" and the tool says if the two are far apart.
+- **Not tested on real hands yet.** I checked the drawing in the file (1 mm is 1 mm), not how well people measure with it. It measures straight across the hand, so it can come out a little narrower than along a slanted knuckle line.
+
 ## Taking a good photo
 
 - Put the hand flat, palm down, with the fingers straight and a little apart, so all 5 fingers can be seen.
