@@ -108,20 +108,27 @@ TEXTS = {
         "fit_box": "See the printed palm over the photo",
         "fit_help": (
             "Check the size with your eyes before printing. It works best on a photo of the hand that **needs** the device, lying flat next to a card.\n\n"
-            "1. Click on the two sides of the wrist, where it bends.\n"
-            "2. Choose which side of the picture the thumb is on, or where it would be.\n"
-            "3. Move the size until the palm fits.\n\n"
+            "1. Click on the **thumb side** of the wrist, where it bends. No thumb? The side where it would be.\n"
+            "2. Click on the other side of the wrist.\n"
+            "3. Click where the palm ends.\n"
+            "4. Move the size until the palm fits.\n\n"
             "**Orange** is the outside of the printed palm, **blue** is the space inside. The part of the palm that goes in should stay inside the blue line, "
             "with a few mm on each side for the padding.\n\n"
             "On a photo of the healthy hand, the palm goes past the blue line. That's normal: there, the **outside** of the print should be about as wide as the hand."
         ),
         "fit_size": "Print size (%)",
-        "fit_thumb": "Thumb side in the picture",
-        "fit_sides": {"left": "Left", "right": "Right"},
-        "fit_first": "Click on one side of the wrist.",
-        "fit_second": "Now click on the other side of the wrist.",
-        "fit_close": "These two points are too close together. Remove the last one and click on the other side of the wrist.",
-        "fit_now": "**At {percent}%** the space inside is about **{inside:.0f} mm** at its narrowest.",
+        "fit_clicks": [
+            "Click on the thumb side of the wrist.",
+            "Now click on the other side of the wrist.",
+            "Now click where the palm ends.",
+        ],
+        "fit_close": "The two sides of the wrist are too close together. Remove the last point and try again.",
+        "fit_near": "That's too close to the wrist. Remove the last point and click where the palm ends.",
+        "fit_now": "**At {percent}%**\n\n- Wrist: **{wrist:.0f} mm**, and the space for it is {inside:.0f} mm.\n- Palm, from the wrist to its end: **{palm:.0f} mm**, and the space for it is {deep:.0f} mm.",
+        "fit_gap": "That leaves about **{gap:.0f} mm** on each side of the wrist for the padding. Now look at the picture: the rest of the palm should be inside the blue line too.",
+        "fit_no_padding": "⚠️ Only about {gap:.0f} mm is left on each side of the wrist, hardly any room for the padding. Try a bigger size.",
+        "fit_tight": "⚠️ The wrist is wider than the space. Try a bigger size.",
+        "fit_long": "The palm is longer than the space. That's normal for the healthy hand. For the hand that needs the device, try a bigger size.",
         "fit_note": (
             "The shape comes from the [Phoenix v3](https://www.thingiverse.com/thing:4056253) file (by e-NABLE, CC BY). The UnLimbited Phoenix is close to it, but I didn't measure its file. "
             "The hand is higher than the card, so it looks a few percent bigger than it is. The picture can't show how thick the hand is, so also check that with a ruler."
@@ -513,20 +520,27 @@ TEXTS = {
         "fit_box": "شاهد الكف المطبوع فوق الصورة",
         "fit_help": (
             "راجع المقاس بعينك قبل الطباعة. الأفضل أن تكون الصورة لليد التي **تحتاج** الجهاز، مفرودة بجانب البطاقة.\n\n"
-            "1. اضغط على جانبي الرسغ، عند مكان انثنائه.\n"
-            "2. اختر جهة الإبهام في الصورة، أو الجهة التي كان سيكون فيها.\n"
-            "3. غيّر الحجم حتى يناسب الكف.\n\n"
+            "1. اضغط على الرسغ من **جهة الإبهام**، عند مكان انثنائه. وإذا لم يوجد إبهام، فمن الجهة التي كان سيكون فيها.\n"
+            "2. اضغط على الجانب الآخر من الرسغ.\n"
+            "3. اضغط على نهاية الكف.\n"
+            "4. غيّر الحجم حتى يناسب الكف.\n\n"
             "**البرتقالي** هو حدود الكف المطبوع من الخارج، و**الأزرق** هو المساحة بالداخل. الجزء الذي سيدخل من الكف يجب أن يبقى داخل الخط الأزرق، "
             "مع بضعة مليمترات من كل جانب للبطانة.\n\n"
             "أما في صورة اليد السليمة فسيخرج الكف عن الخط الأزرق، وهذا طبيعي: المهم فيها أن يكون الكف المطبوع **من الخارج** بعرض اليد تقريبًا."
         ),
         "fit_size": "حجم الطباعة (%)",
-        "fit_thumb": "جهة الإبهام في الصورة",
-        "fit_sides": {"left": "يسار", "right": "يمين"},
-        "fit_first": "اضغط على أحد جانبي الرسغ.",
-        "fit_second": "والآن اضغط على الجانب الآخر من الرسغ.",
-        "fit_close": "النقطتان قريبتان جدًا. احذف آخر نقطة واضغط على الجانب الآخر من الرسغ.",
-        "fit_now": "**عند حجم {percent}%** تكون المساحة بالداخل حوالي **{inside:.0f} مم** في أضيق مكان.",
+        "fit_clicks": [
+            "اضغط على الرسغ من جهة الإبهام.",
+            "والآن اضغط على الجانب الآخر من الرسغ.",
+            "والآن اضغط على نهاية الكف.",
+        ],
+        "fit_close": "جانبا الرسغ قريبان جدًا من بعضهما. احذف آخر نقطة وحاول مرة أخرى.",
+        "fit_near": "هذه النقطة قريبة جدًا من الرسغ. احذفها واضغط على نهاية الكف.",
+        "fit_now": "**عند حجم {percent}%**\n\n- عرض الرسغ: **{wrist:.0f} مم**، والمساحة المتاحة له {inside:.0f} مم.\n- طول الكف من الرسغ حتى نهايته: **{palm:.0f} مم**، والمساحة المتاحة له {deep:.0f} مم.",
+        "fit_gap": "يتبقى حوالي **{gap:.0f} مم** على كل جانب من الرسغ للبطانة. والآن انظر إلى الصورة: يجب أن يكون باقي الكف داخل الخط الأزرق أيضًا.",
+        "fit_no_padding": "⚠️ يتبقى حوالي {gap:.0f} مم فقط على كل جانب من الرسغ، وهذا لا يكاد يكفي للبطانة. جرّب حجمًا أكبر.",
+        "fit_tight": "⚠️ الرسغ أعرض من المساحة المتاحة. جرّب حجمًا أكبر.",
+        "fit_long": "الكف أطول من المساحة المتاحة. هذا طبيعي لليد السليمة. أما اليد التي تحتاج الجهاز فجرّب لها حجمًا أكبر.",
         "fit_note": (
             "الشكل مأخوذ من ملف [<bdi>Phoenix v3</bdi>](https://www.thingiverse.com/thing:4056253) (من <bdi>e-NABLE</bdi>، برخصة <bdi>CC BY</bdi>). وتصميم <bdi>UnLimbited Phoenix</bdi> قريب منه، لكني لم أقِس ملفه. "
             "اليد أعلى من البطاقة، فتظهر أكبر من حقيقتها قليلًا. والصورة لا تُظهر سُمك اليد، فراجعه بالمسطرة أيضًا."

@@ -359,14 +359,26 @@ def test_the_printed_palm_has_the_right_size():
     # the same numbers as in designs.py: 51 mm inside at the wrist, about 65 outside without the thumb
     assert abs(np.ptp(inside[inside[:, 1] < 10][:, 0]) - v3.inside_mm) < 3
     assert abs(np.ptp(outside[outside[:, 1] > 45][:, 0]) - v3.hand_width_mm) < 2
-    # 150% on a level wrist, thumb on the left
-    lines = place_palm([[160, 200], [100, 200]], 150, "left")
+    # 150% on a level wrist, thumb on the left, fingers to the top
+    lines = place_palm([[100, 200], [160, 200], [135, 130]], 150)
     assert abs(np.ptp(lines["outside"][:, 0]) - 1.5 * np.ptp(outside[:, 0])) < 0.01
-    assert lines["inside"][:, 1].max() <= 200.1 and lines["inside"][:, 1].min() < 110  # the fingers are at the top
+    assert lines["inside"][:, 1].max() <= 200.1 and lines["inside"][:, 1].min() < 110
     assert 130 - lines["outside"][:, 0].min() > lines["outside"][:, 0].max() - 130
-    # a wrist that isn't level turns the palm with it, the size stays
-    turned = place_palm([[100, 200], [150, 230]], 100, "right")["inside"]
-    assert abs(np.linalg.norm(turned[0] - turned[-1]) - np.linalg.norm(inside[0] - inside[-1])) < 0.01
+
+
+@pytest.mark.parametrize("turn", [0, 90, 180, 250])
+@pytest.mark.parametrize("thumb", [1, -1])
+def test_the_palm_follows_the_hand_from_any_side(turn, thumb):
+    from overlay import SHAPE, limb_size, place_palm
+
+    a = np.radians(turn)
+    spin = np.array([[np.cos(a), -np.sin(a)], [np.sin(a), np.cos(a)]])
+    points = np.array([[30 * thumb, 0], [-30 * thumb, 0], [5, -70]]) @ spin.T + 300
+    assert np.allclose(limb_size(points), (60, 70))
+    # turned back, the thumb side is where the click was and the fingers are at the top
+    outside = (place_palm(points, 120)["outside"] - 300) @ spin
+    x, y = 1.2 * np.array(SHAPE["outside"]).T
+    assert np.allclose(outside, np.stack([x * thumb, -y], 1))
 
 
 @pytest.mark.parametrize("lang", ["en", "ar"])
@@ -378,17 +390,30 @@ def test_trying_the_palm_on_a_photo(tmp_path, lang):
     t = app.TEXTS[lang]
     path = str(tmp_path / "flat.jpg")
     cv2.imwrite(path, np.full((2400, 2000, 3), 200, np.uint8))
-    tool, photos = {"palm": 81.0, "length": 169.0}, [{"hand": "Right"}]
-    box, board, wrist, text, size, thumb = app.start_palm(path, tool, photos, "phoenix", lang)
-    assert box["visible"] and size == 125 and thumb == "left" and text == t["fit_first"]
-    # the hand that needs the device can't be measured, so the size from before stays
-    assert app.start_palm(path, None, [], "phoenix", lang)[4] == app.gr.skip()
-    assert not app.start_palm(path, tool, photos, "unlimbited-arm", lang)[0]["visible"]
-    assert not app.start_palm(None, None, [], "phoenix", lang)[0]["visible"]
-    for x, wanted in ((300, t["fit_second"]), (310, t["fit_close"])):
-        board, wrist, text = app.add_wrist_side(path, wrist, 125, "left", lang, SimpleNamespace(index=[x, 900]))
-        assert text == wanted
-    board, wrist, text = app.undo_wrist_side(path, wrist, 125, "left", lang)
-    board, wrist, text = app.add_wrist_side(path, wrist, 125, "left", lang, SimpleNamespace(index=[600, 900]))
-    assert "125%" in text and "64" in text
-    assert app.show_palm(None, wrist, 125, "left", lang)[2] == t["photo_gone"]
+    tool = {"palm": 81.0, "length": 169.0}
+    box, board, limb, text, size = app.start_palm(path, tool, "phoenix", lang)
+    assert box["visible"] and not box["open"] and size == 125 and text == t["fit_clicks"][0]
+    # the hand that needs the device can't be measured, so the size from before stays and the box opens
+    second = app.start_palm(path, None, "phoenix", lang)
+    assert second[0]["open"] and second[4] == app.gr.skip()
+    assert not app.start_palm(path, tool, "unlimbited-arm", lang)[0]["visible"]
+    assert not app.start_palm(None, None, "phoenix", lang)[0]["visible"]
+
+    def click(limb, x, y):
+        return app.add_limb_point(path, limb, 125, lang, SimpleNamespace(index=[x, y]))[1:]
+
+    limb, text = click([], 300, 900)
+    assert text == t["fit_clicks"][1]
+    assert click(limb, 310, 900)[1] == t["fit_close"]
+    limb, text = click(limb, 550, 900)  # 50 mm, 5 pixels are 1 mm
+    assert text == t["fit_clicks"][2]
+    near, text = click(limb, 420, 880)
+    assert text == t["fit_near"]
+    assert app.undo_limb_point(path, near, 125, lang)[1:] == (limb, t["fit_clicks"][2])
+    limb, text = click(limb, 420, 600)  # 60 mm
+    assert t["fit_gap"].format(gap=7) in text and "50" in text and "60" in text and t["fit_long"] not in text
+    assert click(limb, 10, 10)[0] == limb  # there is no fourth point
+    assert t["fit_no_padding"].format(gap=1) in app.resize_palm(path, limb, 102, lang)[1]
+    small = app.resize_palm(path, limb, 80, lang)[1]
+    assert t["fit_tight"] in small and t["fit_long"] in small
+    assert app.show_palm(None, limb, 125, lang)[2] == t["photo_gone"]

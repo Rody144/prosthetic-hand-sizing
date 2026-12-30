@@ -273,9 +273,11 @@ Children outgrow these hands, and I couldn't find a number for when to print a b
 
 A percentage is hard to picture. So under the result, the demo can draw the printed palm over the photo at its real size:
 
-![The printed palm drawn over a hand, orange outside and blue inside](docs/images/palm_on_photo.jpg)
+![The printed palm drawn over a drawing of a hand without fingers, orange outside and blue inside](docs/images/palm_on_photo.jpg)
 
-Click on the two sides of the wrist, choose the thumb side, and move the size until it fits. Orange is the outside of the print and blue is the space inside. It also works on a photo of the hand that needs the device, even when the tool can't measure that hand: only the card is needed. On the healthy hand (like this drawing) the palm goes past the blue line, because the size makes the outside of the print as wide as the healthy hand.
+Click on the two sides of the wrist (thumb side first) and on the end of the palm, then move the size until it fits. Orange is the outside of the print and blue is the space inside. The demo also gives the free space around the wrist in mm, and warns when it's too tight. In this drawing the wrist fits at 125%, but the palm is wider than the blue line, so it needs a bigger size.
+
+It's made for a photo of the hand that needs the device. The tool can't measure a hand without fingers, but it only needs the card for this, and the arm can come from any side of the photo. On the healthy hand the palm goes past the blue line, because the size makes the outside of the print as wide as the healthy hand.
 
 I took the outline from the Phoenix v3 file. It's a flat view, so it can't show the thickness of the hand, and a hand is higher than the card, so it looks a few percent bigger than it is. I didn't measure the UnLimbited Phoenix file, and I haven't compared the picture with a real print yet.
 
