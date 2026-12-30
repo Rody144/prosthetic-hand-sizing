@@ -5,8 +5,14 @@ from pathlib import Path
 
 import cv2
 import numpy as np
+from hand_sizing.designs import DESIGNS
 
 SHAPE = json.loads(Path(__file__).with_name("phoenix_palm.json").read_text(encoding="utf-8"))
+# the palm is open at the wrist, so the walls go on there
+WALLS = np.array([[SHAPE["inside"][0][0], -300], *SHAPE["inside"], [SHAPE["inside"][-1][0], -300]], np.float32)
+NARROWEST = DESIGNS["phoenix-v3"].inside_mm
+PADDING_MM = 2  # the least room to keep for the padding. My own choice
+MOST_TURN = 5  # degrees. Two clicks that are 2 mm off turn a 50 mm wrist that much
 OUTSIDE, INSIDE = (0, 120, 255), (255, 90, 0)  # orange and blue, in BGR
 
 
@@ -19,37 +25,59 @@ def limb_size(points: list) -> tuple[float, float]:
     return float(np.linalg.norm(thumb - other)), float(abs(x * across[1] - y * across[0]))
 
 
-def place_palm(points: list, percent: float) -> dict:
-    # the hinge goes in the middle of the wrist. The clicks say where the thumb and the fingers go,
+def axes(points: list) -> tuple[np.ndarray, np.ndarray]:
+    # the middle of the wrist, and which way the thumb and the fingers go. The clicks say it,
     # so it works for both hands, and for a photo from any side
     thumb, other, end = np.asarray(points[:3], float)
-    middle = (thumb + other) / 2
     across = (thumb - other) / np.linalg.norm(thumb - other)
     up = np.array([across[1], -across[0]])
-    if up @ (end - middle) < 0:
-        up = -up
-    return {k: middle + percent / 100 * np.array(SHAPE[k]) @ np.array([across, up]) for k in ("outside", "inside")}
+    middle = (thumb + other) / 2
+    return middle, np.array([across, up if up @ (end - middle) > 0 else -up])
+
+
+def turned(degrees: float) -> np.ndarray:
+    a = np.radians(degrees)
+    return np.array([[np.cos(a), np.sin(a)], [-np.sin(a), np.cos(a)]])
+
+
+def settle(points: list, percent: float) -> tuple[float, float, float]:
+    # an arm can turn and move a little inside the palm, and two clicks don't give the direction of the wrist
+    # exactly. So try a few places and keep the one with the most room: (room in mm, degrees, mm to the thumb side).
+    # Room is how far the tightest point after the wrist is from the wall. Below 0 it doesn't go in
+    middle, way = axes(points)
+    limb = (np.asarray(points[2:], float) - middle) @ way.T
+    slack = max(0.0, (NARROWEST * percent / 100 - limb_size(points)[0]) / 2 - PADDING_MM)
+    best = (-np.inf, 0.0, 0.0)
+    # nearest to the clicks first, so it only moves when that helps
+    for degrees in sorted(range(-MOST_TURN, MOST_TURN + 1), key=abs):
+        for move in (0, -slack / 2, slack / 2, -slack, slack):
+            places = (limb @ turned(degrees) + (move, 0)) * 100 / percent
+            space = min(cv2.pointPolygonTest(WALLS, (float(x), float(y)), True) for x, y in places) * percent / 100
+            if space > best[0] + 0.05:
+                best = (space, degrees, move)
+    return best
+
+
+def room(points: list, percent: float) -> float:
+    return settle(points, percent)[0]
+
+
+def place_palm(points: list, percent: float) -> dict:
+    # the hinge goes in the middle of the wrist, then the palm settles around the hand when all its points are there
+    middle, way = axes(points)
+    _, degrees, move = settle(points, percent) if len(points) > 3 else (0, 0, 0)
+    return {k: middle + (percent / 100 * np.array(SHAPE[k]) - (move, 0)) @ turned(-degrees) @ way for k in ("outside", "inside")}
 
 
 def inside_length(percent: float) -> float:
     return max(y for _, y in SHAPE["inside"]) * percent / 100
 
 
-def room(points: list, percent: float) -> float:
-    # how far the tightest point after the wrist is from the wall, in mm. Below 0 it doesn't go in
-    inside = place_palm(points, percent)["inside"]
-    # the palm is open at the wrist, so there is no wall there
-    down = np.subtract(inside[0], points[2])
-    down = 300 * down / np.linalg.norm(down)
-    walls = np.vstack([inside[0] + down, inside, inside[-1] + down]).astype(np.float32)
-    return min(cv2.pointPolygonTest(walls, (float(x), float(y)), True) for x, y in points[2:])
-
-
-def smallest_size(points: list, sizes: range, narrowest_mm: float, padding_mm: float) -> int | None:
+def smallest_size(points: list, sizes: range) -> int | None:
     # the first size where the wrist and all the points have room for the padding
     wrist, _ = limb_size(points)
     for percent in sizes:
-        if narrowest_mm * percent / 100 - wrist >= 2 * padding_mm and room(points, percent) >= padding_mm:
+        if NARROWEST * percent / 100 - wrist >= 2 * PADDING_MM and room(points, percent) >= PADDING_MM:
             return percent
     return None
 

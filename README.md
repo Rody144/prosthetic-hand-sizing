@@ -275,9 +275,13 @@ A percentage is hard to picture. So under the result, the demo can draw the prin
 
 ![The printed palm drawn over a drawing of a hand without fingers, orange outside and blue inside](docs/images/palm_on_photo.jpg)
 
-Click on the two sides of the wrist (thumb side first), the end of the palm, and its two widest sides. Orange is the outside of the print and blue is the space inside. From these 5 points the demo works out the smallest size the hand goes into, here 130%. You can also move the size yourself and save the picture.
+Click on the two sides of the wrist (thumb side first), the end of the palm, and its two widest sides. Orange is the outside of the print and blue is the space inside. From these 5 points the demo works out the smallest size the hand goes into, here 120%. You can also move the size yourself and save the picture.
 
-"Goes into" means at least 2 mm of room next to every point, for the padding. The 2 mm is my own choice, so change it in `space/app.py` if you use thicker foam.
+If you measured the healthy hand first, you get one final size: the bigger of the two, so the hand goes in and still looks as close as it can to the other one. It comes with a PDF page for whoever prints it. When the two sizes are more than 20 points apart, the demo gives no final size and asks you to check with someone first.
+
+"Goes into" means at least 2 mm of room next to every point, for the padding. The 2 mm (in `space/overlay.py`) and the 20 points (in `space/app.py`) are my own choices, so change them if you use thicker foam.
+
+A real arm can turn and move a little inside the palm, so the demo tries up to 5 degrees and a few mm and keeps the best place. Without that, clicks that were 2 mm off could change the size by 25 points. Now 1 mm changes it by 5 at most on this drawing, and 2 mm by 5 or 10.
 
 It's made for a photo of the hand that needs the device. The tool can't measure a hand without fingers, but it only needs the card for this, and the arm can come from any side of the photo. On the healthy hand the palm goes past the blue line, because the size makes the outside of the print as wide as the healthy hand.
 

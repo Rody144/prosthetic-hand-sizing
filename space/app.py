@@ -21,7 +21,7 @@ from hand_sizing.measure import scaling_percent
 from hand_sizing.pipeline import MeasureError, flatten_photo, measure_photo
 from hand_sizing.truesize import PX_PER_MM, measure_points, save_true_size
 from hand_sizing.wrist import bend_angle, in_order, points_usable, wrist_enough
-from overlay import draw_palm, inside_length, limb_size, room, smallest_size
+from overlay import PADDING_MM, draw_palm, inside_length, limb_size, room, smallest_size
 from sheet import save_follow_up, save_palm_page, save_sheet
 from texts import SIZING_RANGE, SPACE, TEXTS
 
@@ -50,9 +50,9 @@ MAX_DIFFERENCE = 0.08
 STOP = ("skin", "pain", "broken")  # take the printed hand off first
 FIT_SIZES = (50, 200)  # %, to try on the photo
 WRIST_MM = 15  # nobody has a wrist this narrow, so it was a double click
+FAR_APART = 20  # %, more than this between the two hands needs someone to look at it. My own choice
 LIMB_POINTS = 5  # to work out the smallest size
 PALM_MM = 10  # the same for a point right next to the wrist
-PADDING_MM = 2  # less than this on each side is hardly any room for padding. My own choice
 WHICH = ("age", "arm", "wrist", "elbow")  # the questions to choose a design
 WAYS = ("down", "up")  # towards the palm, towards the back of the hand
 LANGUAGES = [("English", "en"), ("العربية", "ar")]
@@ -213,8 +213,9 @@ def undo_point(path, points, lang):
     return show_points(path, points[:-1], lang)
 
 
-def show_palm(path, limb, percent, lang):
+def show_palm(path, limb, percent, lang, beside=None):
     # limb: the thumb side of the wrist, its other side, the end of the palm, the two widest sides of the palm
+    # beside: the size from the healthy hand, when this photo is the other hand
     t = TEXTS[lang]
     clean = cv2.imread(path, cv2.IMREAD_REDUCED_COLOR_2) if path else None
     if clean is None:  # deleted after an hour
@@ -225,13 +226,13 @@ def show_palm(path, limb, percent, lang):
     elif len(limb) >= 3 and limb_size(limb)[1] < PALM_MM:
         good, text = limb[:2], t["fit_near"]
     elif len(limb) >= 3:
-        text = fit_message(limb, percent, lang)
+        text = fit_message(limb, percent, lang, beside)
     else:
         text = t["fit_clicks"][len(limb)]
     return cv2.cvtColor(draw_palm(clean, good, percent, SHOWN_PX_PER_MM), cv2.COLOR_BGR2RGB), limb, text
 
 
-def fit_message(limb, percent, lang):
+def fit_message(limb, percent, lang, beside=None):
     t = TEXTS[lang]
     wrist, palm = limb_size(limb)
     inside, deep = DESIGNS["phoenix-v3"].inside_mm * percent / 100, inside_length(percent)
@@ -250,37 +251,109 @@ def fit_message(limb, percent, lang):
         return "\n\n".join(lines)
     if room(limb, percent) < 0:
         lines.append(t["fit_out"])
-    size = smallest_size(limb, range(FIT_SIZES[0], FIT_SIZES[1] + 1, STEP), DESIGNS["phoenix-v3"].inside_mm, PADDING_MM)
-    lines.append(t["fit_smallest"].format(size=size, padding=PADDING_MM) if size else t["fit_none"].format(most=FIT_SIZES[1]))
-    return "\n\n".join(lines)
+    # the answer goes first, what it looks like at the size on the slider comes after
+    return "\n\n".join([*size_message(limb, lang, beside), *lines])
 
 
-def start_palm(path, tool, design, lang):
+def smallest(limb):
+    return smallest_size(limb, range(FIT_SIZES[0], FIT_SIZES[1] + 1, STEP))
+
+
+def final_size(limb, beside):
+    # the bigger of the two sizes: it has to go in, and it should look like the other hand.
+    # None when there is nothing to compare with, or when the two are too far apart
+    size = smallest(limb)
+    if not size or not beside or size - beside["percent"] > FAR_APART:
+        return None
+    return max(size, beside["percent"])
+
+
+def too_big_for_the_site(percent, design):
+    return design == "phoenix" and not SIZING_RANGE[0] <= percent <= SIZING_RANGE[1]
+
+
+def size_message(limb, lang, beside):
+    t = TEXTS[lang]
+    size, final = smallest(limb), final_size(limb, beside)
+    if not size:
+        return [t["fit_none"].format(most=FIT_SIZES[1])]
+    if not beside:
+        return [t["fit_smallest"].format(size=size, padding=PADDING_MM)]
+    both = t["fit_both"].format(healthy=beside["percent"], by=t["sheet_by_ruler"] if beside["ruler"] else t["fit_by_photo"], size=size, padding=PADDING_MM)
+    if not final:
+        return [t["fit_far"], both]
+    lines = [t["fit_final"].format(size=final), both, t["fit_bigger"] if final > beside["percent"] else t["fit_matches"]]
+    if too_big_for_the_site(final, beside["design"]):
+        lines.append(t["out_of_range"])
+    return lines
+
+
+def final_sheet(path, limb, lang, beside):
+    # one page with both hands on it, for whoever makes the device
+    t = TEXTS[lang]
+    nothing = gr.update(value=None, visible=False)
+    if not path or not beside or len(limb) < LIMB_POINTS or limb_size(limb)[1] < PALM_MM:
+        return nothing
+    clean, size = cv2.imread(path, cv2.IMREAD_REDUCED_COLOR_2), final_size(limb, beside)
+    if clean is None or not size:
+        return nothing
+    wrist, palm = limb_size(limb)
+    design = DESIGNS["phoenix-v3" if too_big_for_the_site(size, beside["design"]) else beside["design"]]
+    lines = [
+        f"{t['fit_sheet_healthy']}: {beside['palm']:.0f} {t['mm']} ({t['sheet_by_ruler'] if beside['ruler'] else t['fit_by_photo']}), {beside['percent']}%",
+        t["fit_sheet_other"].format(wrist=wrist, palm=palm, size=smallest(limb), padding=PADDING_MM),
+        t["sheet_design"].format(name=design.name),
+        design.url,
+        t["sheet_wrist"],
+        t["sheet_side"],
+    ]
+    if not beside["ruler"]:
+        lines.insert(2, t["sheet_ruler"])
+    shown = cv2.cvtColor(draw_palm(clean, limb, size, SHOWN_PX_PER_MM), cv2.COLOR_BGR2RGB)
+    page = new_file("hand_final.pdf")
+    save_sheet(page, shown, t["scale"].format(percent=size), t["sheet_name"].format(date=date.today().isoformat()), lines,
+               t["before"].format(inside=design.inside_mm * size / 100), [t["note"], SPACE], lang == "ar")
+    return gr.update(value=str(page), visible=True)
+
+
+def start_palm(path, tool, design, lang, healthy=None):
     # after every photo: only the Phoenix hands have a palm to show, and only a real-size photo can show it
+    nothing = gr.update(value=None, visible=False)
     if not path or design not in DESIGNS:
-        return gr.update(visible=False), None, [], "", gr.skip()
-    size = gr.skip()
+        return gr.update(visible=False), None, [], "", gr.skip(), healthy, None, nothing
+    size, beside = gr.skip(), None
     if tool:
         # start from the size that was suggested. The next photo can be the other hand, then it stays
         percent = scale_for(DESIGNS[design], tool["palm"], tool["length"]).percent
         size = min(max(percent, FIT_SIZES[0]), FIT_SIZES[1])
+        healthy = {"percent": percent, "palm": tool["palm"], "ruler": False} if tool["trusted"] else None
+    elif healthy:
+        beside = {**healthy, "design": design}
     # a hand that can't be measured is often the one that needs the device, so show it the box
-    return gr.update(visible=True, open=not tool), *show_palm(path, [], 100, lang), size
+    return gr.update(visible=True, open=not tool), *show_palm(path, [], 100, lang), size, healthy, beside, nothing
 
 
-def add_limb_point(path, limb, percent, lang, click: gr.SelectData):
+def healthy_by_ruler(tool, palm, healthy):
+    # the ruler decides here too
+    palm = in_mm(palm or "", 35, 130)
+    if not tool or tool["design"] not in DESIGNS or not palm:
+        return healthy
+    return {"percent": scale_for(DESIGNS[tool["design"]], palm, palm).percent, "palm": palm, "ruler": True}
+
+
+def add_limb_point(path, limb, percent, lang, beside, click: gr.SelectData):
     if len(limb) < LIMB_POINTS and on_photo(click):
         limb = limb + [[v / SHOWN_PX_PER_MM for v in click.index]]
-    return show_palm(path, limb, percent, lang)
+    return *show_palm(path, limb, percent, lang, beside), final_sheet(path, limb, lang, beside)
 
 
-def undo_limb_point(path, limb, percent, lang):
-    return show_palm(path, limb[:-1], percent, lang)
+def undo_limb_point(path, limb, percent, lang, beside):
+    return *show_palm(path, limb[:-1], percent, lang, beside), gr.update(value=None, visible=False)
 
 
-def resize_palm(path, limb, percent, lang):
+def resize_palm(path, limb, percent, lang, beside=None):
     # leaves the points alone, or it could bring back old ones while a click is still on its way
-    picture, _, text = show_palm(path, limb, percent, lang)
+    picture, _, text = show_palm(path, limb, percent, lang, beside)
     return picture, text
 
 
@@ -879,6 +952,7 @@ def set_language(lang):
         "",
         gr.update(value=t["undo"]),
         t["fit_note"],
+        gr.update(value=None, visible=False, label=t["fit_sheet"]),
     )
 
 
@@ -955,6 +1029,8 @@ with gr.Blocks(title="Prosthetic Hand Sizing", css=CSS, head=UPLOAD, delete_cach
                 fit_board = gr.Image(show_label=False, interactive=False, format="jpeg", elem_classes="ruler",
                                      show_download_button=True, show_fullscreen_button=False, show_share_button=False)
                 fit_text = gr.Markdown()
+                fit_sheet = gr.DownloadButton(en["fit_sheet"], visible=False)
+                healthy, beside = gr.State(None), gr.State(None)
                 fit_undo = gr.Button(en["undo"], size="sm")
                 fit_note = gr.Markdown(en["fit_note"])
 
@@ -1003,13 +1079,14 @@ with gr.Blocks(title="Prosthetic Hand Sizing", css=CSS, head=UPLOAD, delete_cach
     comparing = [compare_box, tool, real_length, real_palm, compared, line]
     asked = [photo, ref, design, design_width, lang, photos, adding, tall, years]
     result = [out_img, out_txt, download, box, board, points, distances, *more_photos, *marking, *comparing]
-    fit_start = {"fn": start_palm, "inputs": [download, tool, design, lang], "outputs": [fit_box, fit_board, limb, fit_text, fit_size],
+    fit_start = {"fn": start_palm, "inputs": [download, tool, design, lang, healthy],
+                 "outputs": [fit_box, fit_board, limb, fit_text, fit_size, healthy, beside, fit_sheet],
                  "api_name": False, "show_progress": "hidden"}
     for done in (go.click(measure, asked, result, api_name="run"), mark_go.click(measure_marked, [*asked, marks], result, api_name=False)):
         done.then(None, js=SHOW_RESULT)
         done.then(**fit_start)
-    fitting = [download, limb, fit_size, lang]
-    fitted = [fit_board, limb, fit_text]
+    fitting = [download, limb, fit_size, lang, beside]
+    fitted = [fit_board, limb, fit_text, fit_sheet]
     fit_board.select(add_limb_point, fitting, fitted, **clicks, concurrency_id="fit")
     fit_undo.click(undo_limb_point, fitting, fitted, **clicks, concurrency_id="fit")
     # only the last place of the slider matters
@@ -1018,7 +1095,8 @@ with gr.Blocks(title="Prosthetic Hand Sizing", css=CSS, head=UPLOAD, delete_cach
     mark_undo.click(undo_mark, [photo, marks, lang], marking, **clicks, concurrency_id="marks")
     # the marks belong to the old photo
     photo.change(lambda: (gr.update(visible=False), []), None, [mark_box, marks], api_name=False, show_progress="hidden")
-    compare_go.click(compare, [tool, real_length, real_palm, age, lang, out_img], [compared, line, sheet], api_name=False)
+    compare_go.click(compare, [tool, real_length, real_palm, age, lang, out_img], [compared, line, sheet], api_name=False).then(
+        healthy_by_ruler, [tool, real_palm, healthy], healthy, api_name=False, show_progress="hidden")
     another.click(add_photo, lang, [photo, adding, another], api_name=False)
     drawing = [board, points, distances]
     board.select(add_point, [download, points, lang], drawing, **clicks, concurrency_id="points")
@@ -1039,7 +1117,7 @@ with gr.Blocks(title="Prosthetic Hand Sizing", css=CSS, head=UPLOAD, delete_cach
     page += [wrist_box, wrist_help, *(part for side in sides for part in side), wrist_text, wrist_line]
     page += [after_box, after_help, found, after_go, after_text, after_line, after_note, after_page]
     page += [palm_box, palm_help, palm_file, which_box, which_help, *questions, which_go, which_text]
-    page += [fit_box, fit_help, fit_size, fit_board, limb, fit_text, fit_undo, fit_note]
+    page += [fit_box, fit_help, fit_size, fit_board, limb, fit_text, fit_undo, fit_note, fit_sheet]
     which_go.click(show_design, [*questions, design, lang], [which_text, design], api_name=False)
     palm_box.expand(palm_page, lang, palm_file, api_name=False, show_progress="hidden")
     after_go.click(check_after, [found, lang], [after_text, after_line], api_name=False)

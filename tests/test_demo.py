@@ -390,8 +390,9 @@ def test_trying_the_palm_on_a_photo(tmp_path, lang):
     t = app.TEXTS[lang]
     path = str(tmp_path / "flat.jpg")
     cv2.imwrite(path, np.full((2400, 2000, 3), 200, np.uint8))
-    tool = {"palm": 81.0, "length": 169.0}
-    box, board, limb, text, size = app.start_palm(path, tool, "phoenix", lang)
+    tool = {"palm": 81.0, "length": 169.0, "trusted": True, "design": "phoenix"}
+    box, board, limb, text, size, healthy, beside, sheet = app.start_palm(path, tool, "phoenix", lang)
+    assert healthy == {"percent": 125, "palm": 81.0, "ruler": False} and beside is None
     assert box["visible"] and not box["open"] and size == 125 and text == t["fit_clicks"][0]
     # the hand that needs the device can't be measured, so the size from before stays and the box opens
     second = app.start_palm(path, None, "phoenix", lang)
@@ -400,7 +401,7 @@ def test_trying_the_palm_on_a_photo(tmp_path, lang):
     assert not app.start_palm(None, None, "phoenix", lang)[0]["visible"]
 
     def click(limb, x, y):
-        return app.add_limb_point(path, limb, 125, lang, SimpleNamespace(index=[x, y]))[1:]
+        return app.add_limb_point(path, limb, 125, lang, None, SimpleNamespace(index=[x, y]))[1:3]
 
     limb, text = click([], 300, 900)
     assert text == t["fit_clicks"][1]
@@ -409,7 +410,7 @@ def test_trying_the_palm_on_a_photo(tmp_path, lang):
     assert text == t["fit_clicks"][2]
     near, text = click(limb, 420, 880)
     assert text == t["fit_near"]
-    assert app.undo_limb_point(path, near, 125, lang)[1:] == (limb, t["fit_clicks"][2])
+    assert app.undo_limb_point(path, near, 125, lang, None)[1:3] == (limb, t["fit_clicks"][2])
     limb, text = click(limb, 420, 600)  # 60 mm
     assert t["fit_gap"].format(gap=7) in text and "50" in text and "60" in text and t["fit_long"] not in text
     assert text.endswith(t["fit_wide"][0])
@@ -440,10 +441,74 @@ def test_the_smallest_size_grows_with_the_hand():
     assert 3 < room(points, 100) < 4.5
     for scale in (1, 1.2, 1.6):
         bigger = (scale * np.array(points)).tolist()
-        size = smallest_size(bigger, range(50, 201, 5), 51, 2)
+        size = smallest_size(bigger, range(50, 201, 5))
         assert room(bigger, size) >= 2 and 100 * scale - 5 <= size <= 100 * scale + 5
         # both hands need the same size, from any side of the photo
         turned = [[y, -x] for x, y in bigger]
         flipped = [[-x, y] for x, y in bigger]
-        assert smallest_size(turned, range(50, 201, 5), 51, 2) == size
-        assert smallest_size(flipped, range(50, 201, 5), 51, 2) == size
+        assert smallest_size(turned, range(50, 201, 5)) == size
+        assert smallest_size(flipped, range(50, 201, 5)) == size
+
+
+@pytest.mark.parametrize("lang", ["en", "ar"])
+def test_one_size_from_both_hands(tmp_path, lang, monkeypatch):
+    from types import SimpleNamespace
+
+    import cv2
+    import sheet
+
+    pages = []
+    make = sheet.Page
+    monkeypatch.setattr(sheet, "Page", lambda rtl: pages.append(make(rtl)) or pages[-1])
+    t = app.TEXTS[lang]
+    path = str(tmp_path / "flat.jpg")
+    cv2.imwrite(path, np.full((2700, 2400, 3), 200, np.uint8))
+    limb = [[60, 180], [110, 180], [84, 120], [52, 150], [118, 150]]
+    size = app.smallest(limb)
+
+    def last_click(percent, design="phoenix", ruler=False):
+        beside = {"percent": percent, "palm": 0.65 * percent, "ruler": ruler, "design": design}
+        text, page = app.add_limb_point(path, limb[:4], 100, lang, beside, SimpleNamespace(index=[590, 750]))[2:]
+        return text, page
+
+    # the bigger one wins
+    for percent, final, why in ((size + 15, size + 15, "fit_matches"), (size - 10, size, "fit_bigger")):
+        text, page = last_click(percent)
+        assert text.startswith(t["fit_final"].format(size=final)) and t[why] in text
+        assert page["visible"] and open(page["value"], "rb").read(4) == b"%PDF"
+        assert pages[-1].y < PAGE[1] - 40
+    # too far apart: no size to print and no page
+    text, page = last_click(size - 25)
+    assert text.startswith(t["fit_far"]) and not page["visible"]
+    # the website of the UnLimbited one stops at 160%
+    assert t["out_of_range"] in last_click(170)[0] and t["out_of_range"] not in last_click(170, "phoenix-v3")[0]
+    assert t["sheet_by_ruler"] in last_click(size, ruler=True)[0]
+
+    # the healthy hand is remembered for the next photo, and its ruler wins
+    tool = {"palm": 81.0, "length": 169.0, "trusted": True, "design": "phoenix"}
+    healthy = app.healthy_by_ruler(tool, "88", app.start_palm(path, tool, "phoenix", lang)[5])
+    assert healthy == {"percent": 140, "palm": 88, "ruler": True}
+    assert app.healthy_by_ruler(tool, "", healthy) == healthy
+    assert app.start_palm(path, None, "phoenix-v3", lang, healthy)[5:7] == (healthy, {**healthy, "design": "phoenix-v3"})
+    # a result that looked wrong isn't used
+    assert app.start_palm(path, {**tool, "trusted": False}, "phoenix", lang, healthy)[5:7] == (None, None)
+
+
+def test_a_small_miss_does_not_change_the_size_much():
+    from overlay import place_palm, settle, smallest_size
+
+    points = np.array([[25, 0], [-25, 0], [0, -66], [30, -30], [-30, -30]], float)
+    size = smallest_size(points.tolist(), range(50, 201, 5))
+    rng = np.random.default_rng(0)
+    for _ in range(60):
+        a = rng.uniform(0, 2 * np.pi, 5)
+        off = points + np.stack([np.cos(a), np.sin(a)], 1)  # every click 1 mm off
+        assert abs(smallest_size(off.tolist(), range(50, 201, 5)) - size) <= 5
+    # the palm on the picture is in the same place as the one that was measured
+    points[4] += (-2, 3)
+    space, degrees, move = settle(points.tolist(), size)
+    assert degrees or move
+    inside = place_palm(points.tolist(), size)["inside"].astype(np.float32)
+    import cv2
+
+    assert abs(min(cv2.pointPolygonTest(inside, (float(x), float(y)), True) for x, y in points[2:]) - space) < 0.1

@@ -107,7 +107,7 @@ TEXTS = {
         "To check it, measure the long side of the green frame: a card is 85.6 mm, an A4 sheet is 297 mm. For the distance **around** the arm, use a tape measure.",
         "fit_box": "See the printed palm over the photo",
         "fit_help": (
-            "Check the size with your eyes before printing. It works best on a photo of the hand that **needs** the device, lying flat next to a card.\n\n"
+            "Check the size with your eyes before printing. It works best on a photo of the hand that **needs** the device, lying flat next to a card. Measure the healthy hand first, then change the photo to this hand: the tool compares the two and gives you one size.\n\n"
             "1. Click on the **thumb side** of the wrist, where it bends. No thumb? The side where it would be.\n"
             "2. Click on the other side of the wrist.\n"
             "3. Click where the palm ends.\n"
@@ -132,14 +132,23 @@ TEXTS = {
             "**Now click on the other side of the palm, at its widest place.**",
         ],
         "fit_out": "⚠️ Part of the palm is past the blue line, so it won't go in at this size.",
-        "fit_smallest": "### Smallest size: {size}%\n\nThere, the wrist and the points you clicked have at least {padding} mm of room on each side. That's only for the hand that needs the device. If the healthy hand gives a bigger size, keep the bigger one.\n\nIf it's **much bigger** than the size from the healthy hand, check the points first. The palm may be too wide for this design, so ask an e-NABLE volunteer before printing.",
+        "fit_smallest": "### Smallest size: {size}%\n\nThere, the wrist and the points you clicked have at least {padding} mm of room. That's only for the hand that needs the device. To compare it with the healthy hand, measure the healthy hand first, then this one.",
+        "fit_final": "### Print at {size}%",
+        "fit_both": "- To match the healthy hand: **{healthy}%** ({by})\n- Smallest size this hand goes into: **{size}%**, with at least {padding} mm of room at the wrist and the points you clicked",
+        "fit_by_photo": "from the photo",
+        "fit_matches": "This hand goes in at the size that matches the healthy one.",
+        "fit_bigger": "The matching size is too tight for this hand, so the device will look a little bigger than the healthy hand.",
+        "fit_far": "### ⚠️ The two sizes are far apart\n\nCheck the points first. If they're right, the palm may be too wide for this design, so ask an e-NABLE volunteer before printing.",
+        "fit_sheet": "Download the final size as a page (PDF)",
+        "fit_sheet_healthy": "Healthy palm width",
+        "fit_sheet_other": "The hand that needs the device (from the photo): wrist {wrist:.0f} mm wide, palm {palm:.0f} mm from the wrist to its end. It goes in from {size}%, with at least {padding} mm of room.",
         "fit_none": "### Too big, even at {most}%\n\nCheck the points first. If they're right, this design doesn't suit this hand.",
         "fit_no_padding": "⚠️ Only about {gap:.0f} mm is left on each side of the wrist, hardly any room for the padding. Try a bigger size.",
         "fit_tight": "⚠️ The wrist is wider than the space. Try a bigger size.",
         "fit_long": "The palm is longer than the space. That's normal for the healthy hand. For the hand that needs the device, try a bigger size.",
         "fit_note": (
             "The shape comes from the [Phoenix v3](https://www.thingiverse.com/thing:4056253) file (by e-NABLE, CC BY). The UnLimbited Phoenix is close to it, but I didn't measure its file. "
-            "The hand is higher than the card, so it looks a few percent bigger than it is. The picture can't show how thick the hand is, so also check that with a ruler."
+            "The hand is higher than the card, so it looks a few percent bigger than it is. The picture can't show how thick the hand is, so also check that with a ruler. Zoom in to click: a miss of 1 or 2 mm can change the size by 5 to 10%."
         ),
         "first_point": "Click on the first point.",
         "second_point": "Now click on the second point.",
@@ -527,7 +536,7 @@ TEXTS = {
         "وللتأكد، قِس الضلع الطويل للإطار الأخضر: البطاقة 85.6 مم، وورقة A4 297 مم. أما **محيط** الذراع فيُقاس بشريط القياس.",
         "fit_box": "شاهد الكف المطبوع فوق الصورة",
         "fit_help": (
-            "راجع المقاس بعينك قبل الطباعة. الأفضل أن تكون الصورة لليد التي **تحتاج** الجهاز، مفرودة بجانب البطاقة.\n\n"
+            "راجع المقاس بعينك قبل الطباعة. الأفضل أن تكون الصورة لليد التي **تحتاج** الجهاز، مفرودة بجانب البطاقة. قِس اليد السليمة أولًا، ثم غيّر الصورة إلى هذه اليد، فتقارن الأداة بينهما وتعطيك حجمًا واحدًا.\n\n"
             "1. اضغط على الرسغ من **جهة الإبهام**، عند مكان انثنائه. وإذا لم يوجد إبهام، فمن الجهة التي كان سيكون فيها.\n"
             "2. اضغط على الجانب الآخر من الرسغ.\n"
             "3. اضغط على نهاية الكف.\n"
@@ -552,14 +561,23 @@ TEXTS = {
             "**والآن اضغط على الجانب الآخر من الكف، عند أعرض مكان فيه.**",
         ],
         "fit_out": "⚠️ جزء من الكف خارج الخط الأزرق، فلن يدخل بهذا الحجم.",
-        "fit_smallest": "### أصغر حجم مناسب: {size}%\n\nعنده يبقى {padding} مم على الأقل حول الرسغ والنقاط التي ضغطت عليها. هذا الرقم لليد التي تحتاج الجهاز فقط. وإذا كان حجم اليد السليمة أكبر منه، فاختر الأكبر.\n\nأما إذا كان **أكبر بكثير** من حجم اليد السليمة، فراجع النقاط أولًا. قد يكون الكف أعرض مما يناسب هذا التصميم، فاسأل متطوعًا من <bdi>e-NABLE</bdi> قبل الطباعة.",
+        "fit_smallest": "### أصغر حجم مناسب: {size}%\n\nعنده يبقى {padding} مم على الأقل حول الرسغ والنقاط التي ضغطت عليها. هذا الرقم لليد التي تحتاج الجهاز فقط. ولمقارنته باليد السليمة، قِس اليد السليمة أولًا ثم هذه اليد.",
+        "fit_final": "### اطبع بحجم {size}%",
+        "fit_both": "- ليكون مثل اليد السليمة: **{healthy}%** ({by})\n- أصغر حجم تدخل فيه هذه اليد: **{size}%**، مع {padding} مم على الأقل حول الرسغ والنقاط التي ضغطت عليها",
+        "fit_by_photo": "من الصورة",
+        "fit_matches": "هذه اليد تدخل في الحجم المماثل لليد السليمة.",
+        "fit_bigger": "الحجم المماثل لليد السليمة ضيق على هذه اليد، لذلك سيظهر الجهاز أكبر قليلًا من اليد السليمة.",
+        "fit_far": "### ⚠️ الفرق كبير بين الحجمين\n\nراجع النقاط أولًا. وإذا كانت صحيحة، فقد يكون الكف أعرض مما يناسب هذا التصميم، فاسأل متطوعًا من <bdi>e-NABLE</bdi> قبل الطباعة.",
+        "fit_sheet": "حمّل الحجم النهائي في صفحة (PDF)",
+        "fit_sheet_healthy": "عرض الكف السليم",
+        "fit_sheet_other": "اليد التي تحتاج الجهاز (من الصورة): عرض الرسغ {wrist:.0f} مم، وطول الكف من الرسغ حتى نهايته {palm:.0f} مم. تدخل بدءًا من حجم {size}%، مع {padding} مم على الأقل.",
         "fit_none": "### اليد أكبر من المساحة، حتى عند {most}%\n\nراجع النقاط أولًا. وإذا كانت صحيحة، فهذا التصميم لا يناسب هذه اليد.",
         "fit_no_padding": "⚠️ يتبقى حوالي {gap:.0f} مم فقط على كل جانب من الرسغ، وهذا لا يكاد يكفي للبطانة. جرّب حجمًا أكبر.",
         "fit_tight": "⚠️ الرسغ أعرض من المساحة المتاحة. جرّب حجمًا أكبر.",
         "fit_long": "الكف أطول من المساحة المتاحة. هذا طبيعي لليد السليمة. أما اليد التي تحتاج الجهاز فجرّب لها حجمًا أكبر.",
         "fit_note": (
             "الشكل مأخوذ من ملف [<bdi>Phoenix v3</bdi>](https://www.thingiverse.com/thing:4056253) (من <bdi>e-NABLE</bdi>، برخصة <bdi>CC BY</bdi>). وتصميم <bdi>UnLimbited Phoenix</bdi> قريب منه، لكني لم أقِس ملفه. "
-            "اليد أعلى من البطاقة، فتظهر أكبر من حقيقتها قليلًا. والصورة لا تُظهر سُمك اليد، فراجعه بالمسطرة أيضًا."
+            "اليد أعلى من البطاقة، فتظهر أكبر من حقيقتها قليلًا. والصورة لا تُظهر سُمك اليد، فراجعه بالمسطرة أيضًا. وكبّر الصورة عند الضغط، فالخطأ بمقدار 1 أو 2 مم قد يغيّر الحجم 5 إلى 10%."
         ),
         "first_point": "اضغط على النقطة الأولى.",
         "second_point": "والآن اضغط على النقطة الثانية.",
