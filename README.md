@@ -275,7 +275,9 @@ A percentage is hard to picture. So under the result, the demo can draw the prin
 
 ![The printed palm drawn over a drawing of a hand without fingers, orange outside and blue inside](docs/images/palm_on_photo.jpg)
 
-Click on the two sides of the wrist (thumb side first) and on the end of the palm, then move the size until it fits. Orange is the outside of the print and blue is the space inside. The demo also gives the free space around the wrist in mm, and warns when it's too tight. In this drawing the wrist fits at 125%, but the palm is wider than the blue line, so it needs a bigger size.
+Click on the two sides of the wrist (thumb side first), the end of the palm, and its two widest sides. Orange is the outside of the print and blue is the space inside. From these 5 points the demo works out the smallest size the hand goes into, here 130%. You can also move the size yourself and save the picture.
+
+"Goes into" means at least 2 mm of room next to every point, for the padding. The 2 mm is my own choice, so change it in `space/app.py` if you use thicker foam.
 
 It's made for a photo of the hand that needs the device. The tool can't measure a hand without fingers, but it only needs the card for this, and the arm can come from any side of the photo. On the healthy hand the palm goes past the blue line, because the size makes the outside of the print as wide as the healthy hand.
 

@@ -412,8 +412,38 @@ def test_trying_the_palm_on_a_photo(tmp_path, lang):
     assert app.undo_limb_point(path, near, 125, lang)[1:] == (limb, t["fit_clicks"][2])
     limb, text = click(limb, 420, 600)  # 60 mm
     assert t["fit_gap"].format(gap=7) in text and "50" in text and "60" in text and t["fit_long"] not in text
-    assert click(limb, 10, 10)[0] == limb  # there is no fourth point
+    assert text.endswith(t["fit_wide"][0])
     assert t["fit_no_padding"].format(gap=1) in app.resize_palm(path, limb, 102, lang)[1]
     small = app.resize_palm(path, limb, 80, lang)[1]
     assert t["fit_tight"] in small and t["fit_long"] in small
     assert app.show_palm(None, limb, 125, lang)[2] == t["photo_gone"]
+    # the palm is wider than the wrist, so 100% isn't enough any more
+    wide, text = click(limb, 260, 750)
+    assert text.endswith(t["fit_wide"][1])
+    wide, text = click(wide, 590, 750)  # 66 mm
+    size = next(p for p in range(50, 201, 5) if t["fit_smallest"].format(size=p, padding=2) in text)
+    assert 125 <= size <= 135
+    assert click(wide, 10, 10)[0] == wide  # there is no sixth point
+    assert t["fit_out"] in app.resize_palm(path, wide, 100, lang)[1]
+    assert t["fit_out"] not in app.resize_palm(path, wide, size, lang)[1]
+    huge = [[0, 200], [150, 200], [75, 20], [0, 100], [150, 100]]
+    assert t["fit_none"].format(most=200) in app.resize_palm(path, huge, 200, lang)[1]
+
+
+def test_the_smallest_size_grows_with_the_hand():
+    from overlay import room, smallest_size
+
+    # a palm that just fits at 100% with 2 mm, checked on the outline itself
+    points = [[23, 0], [-23, 0], [0, -50], [24, -32], [-24, -32]]
+    rooms = [room(points, p) for p in range(50, 201, 5)]
+    assert rooms == sorted(rooms)  # a bigger size never has less room
+    assert 3 < room(points, 100) < 4.5
+    for scale in (1, 1.2, 1.6):
+        bigger = (scale * np.array(points)).tolist()
+        size = smallest_size(bigger, range(50, 201, 5), 51, 2)
+        assert room(bigger, size) >= 2 and 100 * scale - 5 <= size <= 100 * scale + 5
+        # both hands need the same size, from any side of the photo
+        turned = [[y, -x] for x, y in bigger]
+        flipped = [[-x, y] for x, y in bigger]
+        assert smallest_size(turned, range(50, 201, 5), 51, 2) == size
+        assert smallest_size(flipped, range(50, 201, 5), 51, 2) == size

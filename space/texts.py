@@ -111,7 +111,8 @@ TEXTS = {
             "1. Click on the **thumb side** of the wrist, where it bends. No thumb? The side where it would be.\n"
             "2. Click on the other side of the wrist.\n"
             "3. Click where the palm ends.\n"
-            "4. Move the size until the palm fits.\n\n"
+            "4. Click on the two widest sides of the palm that goes in. The tool then works out the smallest size it fits in.\n"
+            "5. Move the size to see it. You can save the picture with the arrow on its corner.\n\n"
             "**Orange** is the outside of the printed palm, **blue** is the space inside. The part of the palm that goes in should stay inside the blue line, "
             "with a few mm on each side for the padding.\n\n"
             "On a photo of the healthy hand, the palm goes past the blue line. That's normal: there, the **outside** of the print should be about as wide as the hand."
@@ -125,7 +126,14 @@ TEXTS = {
         "fit_close": "The two sides of the wrist are too close together. Remove the last point and try again.",
         "fit_near": "That's too close to the wrist. Remove the last point and click where the palm ends.",
         "fit_now": "**At {percent}%**\n\n- Wrist: **{wrist:.0f} mm**, and the space for it is {inside:.0f} mm.\n- Palm, from the wrist to its end: **{palm:.0f} mm**, and the space for it is {deep:.0f} mm.",
-        "fit_gap": "That leaves about **{gap:.0f} mm** on each side of the wrist for the padding. Now look at the picture: the rest of the palm should be inside the blue line too.",
+        "fit_gap": "That leaves about **{gap:.0f} mm** on each side of the wrist for the padding.",
+        "fit_wide": [
+            "**Now click on one side of the palm, at its widest place.**",
+            "**Now click on the other side of the palm, at its widest place.**",
+        ],
+        "fit_out": "⚠️ Part of the palm is past the blue line, so it won't go in at this size.",
+        "fit_smallest": "### Smallest size: {size}%\n\nThere, the wrist and the points you clicked have at least {padding} mm of room on each side. That's only for the hand that needs the device. If the healthy hand gives a bigger size, keep the bigger one.\n\nIf it's **much bigger** than the size from the healthy hand, check the points first. The palm may be too wide for this design, so ask an e-NABLE volunteer before printing.",
+        "fit_none": "### Too big, even at {most}%\n\nCheck the points first. If they're right, this design doesn't suit this hand.",
         "fit_no_padding": "⚠️ Only about {gap:.0f} mm is left on each side of the wrist, hardly any room for the padding. Try a bigger size.",
         "fit_tight": "⚠️ The wrist is wider than the space. Try a bigger size.",
         "fit_long": "The palm is longer than the space. That's normal for the healthy hand. For the hand that needs the device, try a bigger size.",
@@ -523,7 +531,8 @@ TEXTS = {
             "1. اضغط على الرسغ من **جهة الإبهام**، عند مكان انثنائه. وإذا لم يوجد إبهام، فمن الجهة التي كان سيكون فيها.\n"
             "2. اضغط على الجانب الآخر من الرسغ.\n"
             "3. اضغط على نهاية الكف.\n"
-            "4. غيّر الحجم حتى يناسب الكف.\n\n"
+            "4. اضغط على جانبي الكف عند أعرض مكان سيدخل في الجهاز، فتحسب الأداة أصغر حجم يناسبه.\n"
+            "5. غيّر الحجم لترى الفرق. ويمكنك حفظ الصورة من السهم الموجود في زاويتها.\n\n"
             "**البرتقالي** هو حدود الكف المطبوع من الخارج، و**الأزرق** هو المساحة بالداخل. الجزء الذي سيدخل من الكف يجب أن يبقى داخل الخط الأزرق، "
             "مع بضعة مليمترات من كل جانب للبطانة.\n\n"
             "أما في صورة اليد السليمة فسيخرج الكف عن الخط الأزرق، وهذا طبيعي: المهم فيها أن يكون الكف المطبوع **من الخارج** بعرض اليد تقريبًا."
@@ -537,7 +546,14 @@ TEXTS = {
         "fit_close": "جانبا الرسغ قريبان جدًا من بعضهما. احذف آخر نقطة وحاول مرة أخرى.",
         "fit_near": "هذه النقطة قريبة جدًا من الرسغ. احذفها واضغط على نهاية الكف.",
         "fit_now": "**عند حجم {percent}%**\n\n- عرض الرسغ: **{wrist:.0f} مم**، والمساحة المتاحة له {inside:.0f} مم.\n- طول الكف من الرسغ حتى نهايته: **{palm:.0f} مم**، والمساحة المتاحة له {deep:.0f} مم.",
-        "fit_gap": "يتبقى حوالي **{gap:.0f} مم** على كل جانب من الرسغ للبطانة. والآن انظر إلى الصورة: يجب أن يكون باقي الكف داخل الخط الأزرق أيضًا.",
+        "fit_gap": "يتبقى حوالي **{gap:.0f} مم** على كل جانب من الرسغ للبطانة.",
+        "fit_wide": [
+            "**والآن اضغط على أحد جانبي الكف، عند أعرض مكان فيه.**",
+            "**والآن اضغط على الجانب الآخر من الكف، عند أعرض مكان فيه.**",
+        ],
+        "fit_out": "⚠️ جزء من الكف خارج الخط الأزرق، فلن يدخل بهذا الحجم.",
+        "fit_smallest": "### أصغر حجم مناسب: {size}%\n\nعنده يبقى {padding} مم على الأقل حول الرسغ والنقاط التي ضغطت عليها. هذا الرقم لليد التي تحتاج الجهاز فقط. وإذا كان حجم اليد السليمة أكبر منه، فاختر الأكبر.\n\nأما إذا كان **أكبر بكثير** من حجم اليد السليمة، فراجع النقاط أولًا. قد يكون الكف أعرض مما يناسب هذا التصميم، فاسأل متطوعًا من <bdi>e-NABLE</bdi> قبل الطباعة.",
+        "fit_none": "### اليد أكبر من المساحة، حتى عند {most}%\n\nراجع النقاط أولًا. وإذا كانت صحيحة، فهذا التصميم لا يناسب هذه اليد.",
         "fit_no_padding": "⚠️ يتبقى حوالي {gap:.0f} مم فقط على كل جانب من الرسغ، وهذا لا يكاد يكفي للبطانة. جرّب حجمًا أكبر.",
         "fit_tight": "⚠️ الرسغ أعرض من المساحة المتاحة. جرّب حجمًا أكبر.",
         "fit_long": "الكف أطول من المساحة المتاحة. هذا طبيعي لليد السليمة. أما اليد التي تحتاج الجهاز فجرّب لها حجمًا أكبر.",

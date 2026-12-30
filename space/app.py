@@ -21,7 +21,7 @@ from hand_sizing.measure import scaling_percent
 from hand_sizing.pipeline import MeasureError, flatten_photo, measure_photo
 from hand_sizing.truesize import PX_PER_MM, measure_points, save_true_size
 from hand_sizing.wrist import bend_angle, in_order, points_usable, wrist_enough
-from overlay import draw_palm, inside_length, limb_size
+from overlay import draw_palm, inside_length, limb_size, room, smallest_size
 from sheet import save_follow_up, save_palm_page, save_sheet
 from texts import SIZING_RANGE, SPACE, TEXTS
 
@@ -50,6 +50,7 @@ MAX_DIFFERENCE = 0.08
 STOP = ("skin", "pain", "broken")  # take the printed hand off first
 FIT_SIZES = (50, 200)  # %, to try on the photo
 WRIST_MM = 15  # nobody has a wrist this narrow, so it was a double click
+LIMB_POINTS = 5  # to work out the smallest size
 PALM_MM = 10  # the same for a point right next to the wrist
 PADDING_MM = 2  # less than this on each side is hardly any room for padding. My own choice
 WHICH = ("age", "arm", "wrist", "elbow")  # the questions to choose a design
@@ -213,7 +214,7 @@ def undo_point(path, points, lang):
 
 
 def show_palm(path, limb, percent, lang):
-    # limb: the thumb side of the wrist, its other side, the end of the palm
+    # limb: the thumb side of the wrist, its other side, the end of the palm, the two widest sides of the palm
     t = TEXTS[lang]
     clean = cv2.imread(path, cv2.IMREAD_REDUCED_COLOR_2) if path else None
     if clean is None:  # deleted after an hour
@@ -221,9 +222,9 @@ def show_palm(path, limb, percent, lang):
     good = limb
     if len(limb) > 1 and np.hypot(*np.subtract(*limb[:2])) < WRIST_MM:
         good, text = limb[:1], t["fit_close"]
-    elif len(limb) == 3 and limb_size(limb)[1] < PALM_MM:
+    elif len(limb) >= 3 and limb_size(limb)[1] < PALM_MM:
         good, text = limb[:2], t["fit_near"]
-    elif len(limb) == 3:
+    elif len(limb) >= 3:
         text = fit_message(limb, percent, lang)
     else:
         text = t["fit_clicks"][len(limb)]
@@ -244,6 +245,13 @@ def fit_message(limb, percent, lang):
         lines.append(t["fit_gap"].format(gap=gap))
     if palm > deep:
         lines.append(t["fit_long"])
+    if len(limb) < LIMB_POINTS:
+        lines.append(t["fit_wide"][len(limb) - 3])
+        return "\n\n".join(lines)
+    if room(limb, percent) < 0:
+        lines.append(t["fit_out"])
+    size = smallest_size(limb, range(FIT_SIZES[0], FIT_SIZES[1] + 1, STEP), DESIGNS["phoenix-v3"].inside_mm, PADDING_MM)
+    lines.append(t["fit_smallest"].format(size=size, padding=PADDING_MM) if size else t["fit_none"].format(most=FIT_SIZES[1]))
     return "\n\n".join(lines)
 
 
@@ -261,7 +269,7 @@ def start_palm(path, tool, design, lang):
 
 
 def add_limb_point(path, limb, percent, lang, click: gr.SelectData):
-    if len(limb) < 3 and on_photo(click):
+    if len(limb) < LIMB_POINTS and on_photo(click):
         limb = limb + [[v / SHOWN_PX_PER_MM for v in click.index]]
     return show_palm(path, limb, percent, lang)
 
@@ -945,7 +953,7 @@ with gr.Blocks(title="Prosthetic Hand Sizing", css=CSS, head=UPLOAD, delete_cach
                 fit_size = gr.Slider(*FIT_SIZES, value=100, step=STEP, label=en["fit_size"], elem_classes="size")
                 limb = gr.State([])
                 fit_board = gr.Image(show_label=False, interactive=False, format="jpeg", elem_classes="ruler",
-                                     show_download_button=False, show_fullscreen_button=False, show_share_button=False)
+                                     show_download_button=True, show_fullscreen_button=False, show_share_button=False)
                 fit_text = gr.Markdown()
                 fit_undo = gr.Button(en["undo"], size="sm")
                 fit_note = gr.Markdown(en["fit_note"])
