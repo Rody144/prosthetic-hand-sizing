@@ -311,3 +311,40 @@ def test_the_palm_page_is_true_size(tmp_path, lang, monkeypatch):
             zero, marks = line.max(), dark[dark > line.max() + 5]
             far = marks.max() - zero
         assert abs(far / per_mm - app.PALMS[1]) < 0.5
+
+
+def test_which_design_follows_the_rules():
+    which = app.which_design
+    assert which("ok", "palm", "yes", None) == ("phoenix", None)
+    assert which("ok", "palm", "unsure", None) == ("check", None)
+    # the wrist can't move a hand, so it depends on the elbow
+    assert which("ok", "palm", "no", None) == (None, "elbow")
+    assert which("ok", "palm", "no", "yes") == ("arm", None)
+    assert which("ok", "forearm", None, "yes") == ("arm", None)
+    assert which("ok", "forearm", "yes", "no") == ("none", None)
+    assert which("ok", "above", "yes", "yes") == ("above", None)
+    assert which("ok", "fingers", "yes", "yes") == ("fingers", None)
+    assert which("young", "palm", "yes", "yes") == ("young", None)
+    assert which(None, "palm", "yes", "yes") == (None, "age")
+
+
+@pytest.mark.parametrize("lang", ["en", "ar"])
+def test_every_answer_has_a_text_and_picks_the_design(lang):
+    from itertools import product
+
+    t = app.TEXTS[lang]
+    asked = [[None, *t["which_ask"][key][1]] for key in app.WHICH]
+    assert asked == [[None, *app.TEXTS["en"]["which_ask"][key][1]] for key in app.WHICH]
+    seen = set()
+    for answers in product(*asked):
+        found, missing = app.which_design(*answers)
+        assert (found is None) != (missing is None)
+        text, design = app.show_design(*answers, "phoenix-v3", lang)
+        assert "{" not in text and text
+        seen.add(found)
+        if found == "arm":
+            assert design == "unlimbited-arm"
+        elif found:
+            assert design == "phoenix-v3"  # already a Phoenix, so it stays
+    assert seen == {None, *t["which_result"]}
+    assert app.show_design("ok", "palm", "yes", None, "unlimbited-arm", lang)[1] == "phoenix"

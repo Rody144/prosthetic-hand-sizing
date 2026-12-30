@@ -41,6 +41,19 @@ In the demo you can add up to 5 photos of the same hand, and it uses the middle 
 
 In the demo you can also click on two points of this photo to get the distance between them (wrist, palm, forearm). I tried guessing the forearm from the hand instead, using the ANSUR II body measurements of about 6,000 adults, but it was about 12 mm off on average, so it's better to measure it. The distance around the arm still needs a tape measure.
 
+## Which design fits?
+
+A size is no use if the design can't work for the person. The demo starts with 4 short questions about the arm that needs the device: age, how much of the hand is there, and if the wrist and the elbow bend. The answers follow [e-NABLE's page](https://enablingthefuture.org/which-design/) and its [safety guidelines](https://enablingthefuture.org/safety-guidelines):
+
+| What is there | Answer |
+|---|---|
+| Most of the palm, and a wrist that bends about 30 degrees both ways | A Phoenix hand |
+| Not enough palm or wrist, but some forearm and an elbow that bends | UnLimbited Arm |
+| No wrist or elbow that bends easily, or an arm that ends at the elbow or above | None of these, ask a prosthetist |
+| A child under 3 | Not yet |
+
+If only one or two fingers are missing, it says to ask a specialist before printing a whole hand. That one is my own advice, e-NABLE's page doesn't cover it. It's a first check, not a medical decision.
+
 ## Sizing a Phoenix hand
 
 The tool knows two hands from e-NABLE's [list of recommended designs](https://hub.e-nable.org/s/e-nable-devices/wiki/311/hand-designs-currently-recommended). Both need a wrist that can bend and enough palm to push with:

@@ -23,6 +23,36 @@ TEXTS = {
         ),
         "photo": "Photo of the hand + card",
         "upload": "Drop the photo here\n- or -\nClick to upload",
+        "which_box": "Which design fits? Start here if you're not sure",
+        "which_help": "Answer for the arm that **needs** the device. The answer follows [e-NABLE's rules](https://enablingthefuture.org/which-design/) for each design.",
+        "which_ask": {
+            "age": ("1. How old is the person?", {"young": "Under 3", "ok": "3 or older"}),
+            "arm": ("2. What is there now?", {
+                "palm": "Most of the palm, without the fingers or with very short ones",
+                "fingers": "The whole palm, and only one or two fingers are missing",
+                "forearm": "Little or no palm, but the elbow and some of the forearm are there",
+                "above": "The arm ends at the elbow or above it",
+            }),
+            "wrist": ("3. Does the wrist bend about 30 degrees both ways, easily and without pain?", {"yes": "Yes", "no": "No, or there is no wrist", "unsure": "Not sure"}),
+            "elbow": ("4. Does the elbow bend easily?", {"yes": "Yes", "no": "No"}),
+        },
+        "which_go": "Show the design",
+        "which_missing": "Answer this one too: **{question}**",
+        "which_result": {
+            "young": "### Not yet\ne-NABLE doesn't recommend these devices for children under 3: small parts can choke them, and they fall more. A doctor or prosthetist can say what helps until then.",
+            "above": "### None of these designs\nThey are all moved by the wrist or the elbow, and e-NABLE has no design for this. Ask a prosthetist about other kinds, like arms with a motor.",
+            "fingers": "### Ask before printing a whole hand\nThe designs here replace all the fingers, so they can get in the way of the ones that work. Ask a hand therapist or a prosthetist about a device for one finger.",
+            "none": "### None of these designs\nThey need a wrist or an elbow that bends easily, because that is what closes the fingers. Ask a doctor, physiotherapist or prosthetist what is possible.",
+            "phoenix": "### A Phoenix hand\nBending the wrist closes the fingers, and the palm pushes the device. I chose **{design}** below.\n\n"
+            "- **UnLimbited Phoenix** is easier: a website makes the files in your size, from 100% to 160%.\n"
+            "- **Phoenix v3** is for other sizes, and you change the size yourself.",
+            "check": "### Probably a Phoenix hand, but check the wrist first\nBending the wrist is what closes the fingers. Use \"Can the wrist move the hand?\" further down this page. "
+            "If the wrist doesn't bend enough but the elbow does, the answer is the UnLimbited Arm.",
+            "arm": "### The UnLimbited Arm\nBending the elbow closes the fingers, so it works without a wrist. I chose it below. "
+            "It holds on to the forearm, so if the forearm is short, ask someone who makes these arms first.",
+        },
+        "which_note": "It's a first check, not a medical decision. A child who isn't steady on their feet yet may not be ready for one. "
+        "Ask a doctor, physiotherapist or prosthetist before printing.",
         "what_ref": "What's next to the hand?",
         "card": "Bank / ID card (85.6 × 54 mm)",
         "a4": "A4 paper (297 × 210 mm)",
@@ -377,6 +407,36 @@ TEXTS = {
         ),
         "photo": "صورة اليد وبجانبها البطاقة",
         "upload": "اسحب الصورة إلى هنا\n- أو -\nاضغط لاختيار صورة",
+        "which_box": "أي تصميم يناسبك؟ ابدأ من هنا إذا لم تكن متأكدًا",
+        "which_help": "أجب عن الذراع التي **تحتاج** الجهاز. الإجابة حسب [شروط <bdi>e-NABLE</bdi>](https://enablingthefuture.org/which-design/) لكل تصميم.",
+        "which_ask": {
+            "age": ("1. كم عمر الشخص؟", {"young": "أقل من 3 سنوات", "ok": "3 سنوات أو أكثر"}),
+            "arm": ("2. ما الموجود الآن؟", {
+                "palm": "معظم الكف موجود، والأصابع غير موجودة أو قصيرة جدًا",
+                "fingers": "الكف كامل، والناقص إصبع أو إصبعان فقط",
+                "forearm": "الكف غير موجود أو جزء صغير منه، والكوع وجزء من الساعد موجودان",
+                "above": "الذراع تنتهي عند الكوع أو فوقه",
+            }),
+            "wrist": ("3. هل ينثني الرسغ حوالي 30 درجة في الاتجاهين، بسهولة ومن غير ألم؟", {"yes": "نعم", "no": "لا، أو لا يوجد رسغ", "unsure": "لست متأكدًا"}),
+            "elbow": ("4. هل ينثني الكوع بسهولة؟", {"yes": "نعم", "no": "لا"}),
+        },
+        "which_go": "اعرض التصميم",
+        "which_missing": "أجب عن هذا السؤال أيضًا: **{question}**",
+        "which_result": {
+            "young": "### ليس الآن\nلا تنصح <bdi>e-NABLE</bdi> بهذه الأجهزة لأقل من 3 سنوات: القطع الصغيرة قد تسبب الاختناق، والأطفال في هذا العمر يقعون أكثر. اسأل طبيبًا أو أخصائي أطراف صناعية عما يفيد حتى ذلك الوقت.",
+            "above": "### لا يناسبك أي تصميم هنا\nكلها يحركها الرسغ أو الكوع، وليس عند <bdi>e-NABLE</bdi> تصميم لهذه الحالة. اسأل أخصائي أطراف صناعية عن أنواع أخرى، مثل الأذرع التي تعمل بمحرك.",
+            "fingers": "### اسأل قبل أن تطبع يدًا كاملة\nالتصميمات هنا بدل كل الأصابع، فقد تعطل الأصابع السليمة. اسأل أخصائي علاج اليد أو الأطراف الصناعية عن جهاز لإصبع واحد.",
+            "none": "### لا يناسبك أي تصميم هنا\nكلها تحتاج إلى رسغ أو كوع ينثني بسهولة، لأن هذا ما يغلق الأصابع. اسأل طبيبًا أو أخصائي علاج طبيعي أو أطراف صناعية عن الحلول الممكنة.",
+            "phoenix": "### يد Phoenix\nثني الرسغ يغلق الأصابع، والكف يدفع الجهاز. اخترت لك <bdi>**{design}**</bdi> بالأسفل.\n\n"
+            "- تصميم **<bdi>UnLimbited Phoenix</bdi>** أسهل: موقع يجهز الملفات بمقاسك، من 100% إلى 160%.\n"
+            "- تصميم **<bdi>Phoenix v3</bdi>** للمقاسات الأخرى، وتغيّر الحجم بنفسك.",
+            "check": "### يد Phoenix على الأغلب، لكن افحص الرسغ أولًا\nثني الرسغ هو ما يغلق الأصابع. استخدم \"هل يستطيع الرسغ تحريك اليد؟\" بالأسفل في هذه الصفحة. "
+            "وإذا كان الرسغ لا ينثني بما يكفي والكوع ينثني، فالمناسب هو <bdi>UnLimbited Arm</bdi>.",
+            "arm": "### ذراع UnLimbited Arm\nثني الكوع يغلق الأصابع، فتعمل من غير رسغ. اخترتها لك بالأسفل. "
+            "وهي تثبت على الساعد، فإذا كان الساعد قصيرًا فاسأل أولًا شخصًا يصنع هذه الأذرع.",
+        },
+        "which_note": "هذا فحص مبدئي وليس قرارًا طبيًا. والطفل الذي لا يمشي بثبات بعد قد لا يكون مستعدًا لها. "
+        "اسأل طبيبًا أو أخصائي علاج طبيعي أو أطراف صناعية قبل الطباعة.",
         "what_ref": "ما الموجود بجانب اليد؟",
         "card": "بطاقة بنكية أو بطاقة هوية (85.6 × 54 مم)",
         "a4": "ورقة A4 (297 × 210 مم)",

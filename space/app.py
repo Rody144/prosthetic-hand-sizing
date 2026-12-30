@@ -47,6 +47,7 @@ MARK_SIZE = 1000  # px, the photo to mark the card on
 MAX_DIFFERENCE = 0.08
 
 STOP = ("skin", "pain", "broken")  # take the printed hand off first
+WHICH = ("age", "arm", "wrist", "elbow")  # the questions to choose a design
 WAYS = ("down", "up")  # towards the palm, towards the back of the hand
 LANGUAGES = [("English", "en"), ("العربية", "ar")]
 
@@ -92,14 +93,14 @@ bdi { white-space: nowrap; }
 #result-picture:has(img) label { display: none; }
 .ruler img { cursor: crosshair; }
 /* long lines to tick, so one under the other */
-#after-list .wrap { flex-direction: column; align-items: stretch; }
+#after-list .wrap, .long-choices .wrap { flex-direction: column; align-items: stretch; }
 /* a long title made a grey scroll bar under the box on phones */
 .block:has(> .label-wrap) { overflow: hidden !important; }
 .prose td, .prose th { overflow-wrap: normal; word-break: normal; }
 [dir=rtl] .copy label > span { padding-right: 2.5rem; }
 /* Arabic and English lines in the same message */
 .copy textarea { unicode-bidi: plaintext; text-align: start; }
-[dir=rtl] .size label > span { direction: rtl; }
+[dir=rtl] .size label > span, [dir=rtl] .long-choices span { direction: rtl; }
 """
 
 
@@ -398,6 +399,44 @@ def palm_page(lang):
     path = new_file("measure_the_palm.pdf")
     save_palm_page(path, t["palm_page"], size_bands(), Path(__file__).with_name("palm_guide.jpg"), [t["note"], SPACE], lang == "ar")
     return gr.update(value=str(path), label=t["palm_download"], interactive=True)
+
+
+def which_choices(key, lang):
+    return [(label, value) for value, label in TEXTS[lang]["which_ask"][key][1].items()]
+
+
+def which_design(age, arm, wrist, elbow):
+    # e-NABLE's rules: a palm and a wrist that bends -> Phoenix, no wrist but an elbow that bends -> arm.
+    # Gives the answer, or the question that is still needed
+    if not age:
+        return None, "age"
+    if age == "young":
+        return "young", None
+    if not arm:
+        return None, "arm"
+    if arm in ("above", "fingers"):
+        return arm, None
+    if arm == "palm":
+        if not wrist:
+            return None, "wrist"
+        if wrist != "no":
+            return "phoenix" if wrist == "yes" else "check", None
+    if not elbow:
+        return None, "elbow"
+    return "arm" if elbow == "yes" else "none", None
+
+
+def show_design(age, arm, wrist, elbow, design, lang):
+    t = TEXTS[lang]
+    found, missing = which_design(age, arm, wrist, elbow)
+    if missing:
+        return t["which_missing"].format(question=t["which_ask"][missing][0]), gr.skip()
+    if found == "arm":
+        design = next(iter(ARMS))
+    elif found in ("phoenix", "check") and design not in DESIGNS:
+        design = "phoenix"
+    name = DESIGNS[design].name if design in DESIGNS else ""
+    return f"{t['which_result'][found].format(design=name)}\n\n*{t['which_note']}*", design
 
 
 def compare_parts(tool, lang):
@@ -750,6 +789,11 @@ def set_language(lang):
         gr.update(label=t["palm_box"]),
         t["palm_help"],
         palm_page(lang),
+        gr.update(label=t["which_box"]),
+        t["which_help"],
+        *(gr.update(label=t["which_ask"][key][0], choices=which_choices(key, lang), value=None) for key in WHICH),
+        t["which_go"],
+        "",
     )
 
 
@@ -766,6 +810,11 @@ UPLOAD = f"<script>{Path(__file__).with_name('upload.js').read_text(encoding='ut
 with gr.Blocks(title="Prosthetic Hand Sizing", css=CSS, head=UPLOAD, delete_cache=(3600, 3600)) as demo:
     lang = gr.Radio(LANGUAGES, value="en", label="Language / اللغة")
     intro = gr.Markdown(en["intro"])
+    with gr.Accordion(en["which_box"], open=False, elem_id="which") as which_box:
+        which_help = gr.Markdown(en["which_help"])
+        questions = [gr.Radio(which_choices(key, "en"), label=en["which_ask"][key][0], elem_classes="long-choices") for key in WHICH]
+        which_go = gr.Button(en["which_go"], variant="secondary")
+        which_text = gr.Markdown()
     with gr.Row():
         with gr.Column():
             tips = gr.Markdown(en["tips"])
@@ -886,7 +935,8 @@ with gr.Blocks(title="Prosthetic Hand Sizing", css=CSS, head=UPLOAD, delete_cach
     page += [undo, box_help, *more_photos, *marking, mark_undo, mark_help, *comparing, compare_help, age, compare_go]
     page += [wrist_box, wrist_help, *(part for side in sides for part in side), wrist_text, wrist_line]
     page += [after_box, after_help, found, after_go, after_text, after_line, after_note, after_page]
-    page += [palm_box, palm_help, palm_file]
+    page += [palm_box, palm_help, palm_file, which_box, which_help, *questions, which_go, which_text]
+    which_go.click(show_design, [*questions, design, lang], [which_text, design], api_name=False)
     palm_box.expand(palm_page, lang, palm_file, api_name=False, show_progress="hidden")
     after_go.click(check_after, [found, lang], [after_text, after_line], api_name=False)
     after_box.expand(follow_up_page, lang, after_page, api_name=False, show_progress="hidden")
