@@ -105,6 +105,27 @@ TEXTS = {
         "measure_box": "Measure anything on the photo",
         "measure_help": "Click on two points to get the distance between them: the wrist, the palm, or the forearm if it's in the photo. Zoom in on a phone, because a small miss is 1 or 2 mm. "
         "To check it, measure the long side of the green frame: a card is 85.6 mm, an A4 sheet is 297 mm. For the distance **around** the arm, use a tape measure.",
+        "fit_box": "See the printed palm over the photo",
+        "fit_help": (
+            "Check the size with your eyes before printing. It works best on a photo of the hand that **needs** the device, lying flat next to a card.\n\n"
+            "1. Click on the two sides of the wrist, where it bends.\n"
+            "2. Choose which side of the picture the thumb is on, or where it would be.\n"
+            "3. Move the size until the palm fits.\n\n"
+            "**Orange** is the outside of the printed palm, **blue** is the space inside. The part of the palm that goes in should stay inside the blue line, "
+            "with a few mm on each side for the padding.\n\n"
+            "On a photo of the healthy hand, the palm goes past the blue line. That's normal: there, the **outside** of the print should be about as wide as the hand."
+        ),
+        "fit_size": "Print size (%)",
+        "fit_thumb": "Thumb side in the picture",
+        "fit_sides": {"left": "Left", "right": "Right"},
+        "fit_first": "Click on one side of the wrist.",
+        "fit_second": "Now click on the other side of the wrist.",
+        "fit_close": "These two points are too close together. Remove the last one and click on the other side of the wrist.",
+        "fit_now": "**At {percent}%** the space inside is about **{inside:.0f} mm** at its narrowest.",
+        "fit_note": (
+            "The shape comes from the [Phoenix v3](https://www.thingiverse.com/thing:4056253) file (by e-NABLE, CC BY). The UnLimbited Phoenix is close to it, but I didn't measure its file. "
+            "The hand is higher than the card, so it looks a few percent bigger than it is. The picture can't show how thick the hand is, so also check that with a ruler."
+        ),
         "first_point": "Click on the first point.",
         "second_point": "Now click on the second point.",
         "next_point": "Click on another point to measure something else.",
@@ -489,6 +510,27 @@ TEXTS = {
         "measure_box": "قِس أي مسافة على الصورة",
         "measure_help": "اضغط على نقطتين لمعرفة المسافة بينهما: عرض الرسغ أو الكف، أو طول الساعد إذا كان ظاهرًا في الصورة. كبّر الصورة على الهاتف، فالضغط بعيدًا قليلًا عن المكان يغيّر الرقم 1 أو 2 مم. "
         "وللتأكد، قِس الضلع الطويل للإطار الأخضر: البطاقة 85.6 مم، وورقة A4 297 مم. أما **محيط** الذراع فيُقاس بشريط القياس.",
+        "fit_box": "شاهد الكف المطبوع فوق الصورة",
+        "fit_help": (
+            "راجع المقاس بعينك قبل الطباعة. الأفضل أن تكون الصورة لليد التي **تحتاج** الجهاز، مفرودة بجانب البطاقة.\n\n"
+            "1. اضغط على جانبي الرسغ، عند مكان انثنائه.\n"
+            "2. اختر جهة الإبهام في الصورة، أو الجهة التي كان سيكون فيها.\n"
+            "3. غيّر الحجم حتى يناسب الكف.\n\n"
+            "**البرتقالي** هو حدود الكف المطبوع من الخارج، و**الأزرق** هو المساحة بالداخل. الجزء الذي سيدخل من الكف يجب أن يبقى داخل الخط الأزرق، "
+            "مع بضعة مليمترات من كل جانب للبطانة.\n\n"
+            "أما في صورة اليد السليمة فسيخرج الكف عن الخط الأزرق، وهذا طبيعي: المهم فيها أن يكون الكف المطبوع **من الخارج** بعرض اليد تقريبًا."
+        ),
+        "fit_size": "حجم الطباعة (%)",
+        "fit_thumb": "جهة الإبهام في الصورة",
+        "fit_sides": {"left": "يسار", "right": "يمين"},
+        "fit_first": "اضغط على أحد جانبي الرسغ.",
+        "fit_second": "والآن اضغط على الجانب الآخر من الرسغ.",
+        "fit_close": "النقطتان قريبتان جدًا. احذف آخر نقطة واضغط على الجانب الآخر من الرسغ.",
+        "fit_now": "**عند حجم {percent}%** تكون المساحة بالداخل حوالي **{inside:.0f} مم** في أضيق مكان.",
+        "fit_note": (
+            "الشكل مأخوذ من ملف [<bdi>Phoenix v3</bdi>](https://www.thingiverse.com/thing:4056253) (من <bdi>e-NABLE</bdi>، برخصة <bdi>CC BY</bdi>). وتصميم <bdi>UnLimbited Phoenix</bdi> قريب منه، لكني لم أقِس ملفه. "
+            "اليد أعلى من البطاقة، فتظهر أكبر من حقيقتها قليلًا. والصورة لا تُظهر سُمك اليد، فراجعه بالمسطرة أيضًا."
+        ),
         "first_point": "اضغط على النقطة الأولى.",
         "second_point": "والآن اضغط على النقطة الثانية.",
         "next_point": "اضغط على نقطة جديدة لقياس شيء آخر.",

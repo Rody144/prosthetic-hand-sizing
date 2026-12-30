@@ -21,6 +21,7 @@ from hand_sizing.measure import scaling_percent
 from hand_sizing.pipeline import MeasureError, flatten_photo, measure_photo
 from hand_sizing.truesize import PX_PER_MM, measure_points, save_true_size
 from hand_sizing.wrist import bend_angle, in_order, points_usable, wrist_enough
+from overlay import draw_palm
 from sheet import save_follow_up, save_palm_page, save_sheet
 from texts import SIZING_RANGE, SPACE, TEXTS
 
@@ -47,6 +48,8 @@ MARK_SIZE = 1000  # px, the photo to mark the card on
 MAX_DIFFERENCE = 0.08
 
 STOP = ("skin", "pain", "broken")  # take the printed hand off first
+FIT_SIZES = (50, 200)  # %, to try on the photo
+WRIST_MM = 15  # nobody has a wrist this narrow, so it was a double click
 WHICH = ("age", "arm", "wrist", "elbow")  # the questions to choose a design
 WAYS = ("down", "up")  # towards the palm, towards the back of the hand
 LANGUAGES = [("English", "en"), ("العربية", "ar")]
@@ -61,7 +64,7 @@ PHOTO_CHANGED = f"(photo, lang) => ({{ __type__: 'update', interactive: !!photo,
 LANGUAGE_CHANGED = f"(lang, old) => {{ const t = {BUTTON_TEXTS}; return t[lang][Object.values(t).some(x => x[1] === old) ? 1 : 0]; }}"
 # On a phone the result is below everything else, so go to it. Next to the photo it's already in view.
 # The picture first (to check the green frame), the answer is right under it.
-SHOW_RESULT = """() => setTimeout(() => {
+SHOW_RESULT = """() => { setTimeout(() => {
   const picture = document.querySelector('#result-picture'), text = document.querySelector('#result-text');
   const go = document.querySelector('#measure');
   if (picture.getBoundingClientRect().top < go.getBoundingClientRect().bottom) return;
@@ -69,7 +72,7 @@ SHOW_RESULT = """() => setTimeout(() => {
   // on huggingface.co the page around this one is what scrolls
   if (window.parentIFrame) window.parentIFrame.scrollToOffset(0, place.getBoundingClientRect().top + window.scrollY);
   else place.scrollIntoView({ behavior: 'smooth', block: 'start' });
-}, 300)"""
+}, 300); return []; }"""
 # The back camera on a phone. Not mirrored, or a right hand becomes a left one.
 # 4:3 like a normal photo, the distance check counts on it.
 CAMERA = gr.WebcamOptions(mirror=False, constraints={"video": {
@@ -205,6 +208,47 @@ def add_point(path, points, lang, click: gr.SelectData):
 
 def undo_point(path, points, lang):
     return show_points(path, points[:-1], lang)
+
+
+def thumb_choices(lang):
+    return [(label, side) for side, label in TEXTS[lang]["fit_sides"].items()]
+
+
+def show_palm(path, wrist, percent, thumb, lang):
+    t = TEXTS[lang]
+    clean = cv2.imread(path, cv2.IMREAD_REDUCED_COLOR_2) if path else None
+    if clean is None:  # deleted after an hour
+        return None, [], t["photo_gone"]
+    if len(wrist) < 2:
+        text = t["fit_second"] if wrist else t["fit_first"]
+    elif np.hypot(*np.subtract(*wrist)) < WRIST_MM:
+        return cv2.cvtColor(draw_palm(clean, wrist[:1], percent, thumb, SHOWN_PX_PER_MM), cv2.COLOR_BGR2RGB), wrist, t["fit_close"]
+    else:
+        text = t["fit_now"].format(percent=percent, inside=DESIGNS["phoenix-v3"].inside_mm * percent / 100)
+    return cv2.cvtColor(draw_palm(clean, wrist, percent, thumb, SHOWN_PX_PER_MM), cv2.COLOR_BGR2RGB), wrist, text
+
+
+def start_palm(path, tool, photos, design, lang):
+    # after every photo: only the Phoenix hands have a palm to show, and only a real-size photo can show it
+    if not path or design not in DESIGNS:
+        return gr.update(visible=False), None, [], "", gr.skip(), gr.skip()
+    size, thumb = gr.skip(), gr.skip()
+    if tool:
+        # start from the size that was suggested. The next photo can be the other hand, then it stays
+        percent = scale_for(DESIGNS[design], tool["palm"], tool["length"]).percent
+        size = min(max(percent, FIT_SIZES[0]), FIT_SIZES[1])
+        thumb = "left" if photos[-1]["hand"] == "Right" else "right"
+    return gr.update(visible=True, open=False), *show_palm(path, [], 100, "right", lang), size, thumb
+
+
+def add_wrist_side(path, wrist, percent, thumb, lang, click: gr.SelectData):
+    if len(wrist) < 2 and on_photo(click):
+        wrist = wrist + [[v / SHOWN_PX_PER_MM for v in click.index]]
+    return show_palm(path, wrist, percent, thumb, lang)
+
+
+def undo_wrist_side(path, wrist, percent, thumb, lang):
+    return show_palm(path, wrist[:-1], percent, thumb, lang)
 
 
 def middle(photos):
@@ -794,6 +838,15 @@ def set_language(lang):
         *(gr.update(label=t["which_ask"][key][0], choices=which_choices(key, lang), value=None) for key in WHICH),
         t["which_go"],
         "",
+        gr.update(label=t["fit_box"], visible=False),
+        t["fit_help"],
+        gr.update(label=t["fit_thumb"], choices=thumb_choices(lang)),
+        gr.update(label=t["fit_size"]),
+        None,
+        [],
+        "",
+        gr.update(value=t["undo"]),
+        t["fit_note"],
     )
 
 
@@ -863,6 +916,16 @@ with gr.Blocks(title="Prosthetic Hand Sizing", css=CSS, head=UPLOAD, delete_cach
                 # under the photo, so it doesn't move while clicking
                 distances = gr.Markdown()
                 undo = gr.Button(en["undo"], size="sm")
+            with gr.Accordion(en["fit_box"], open=False, visible=False, elem_id="fit") as fit_box:
+                fit_help = gr.Markdown(en["fit_help"])
+                thumb = gr.Radio(thumb_choices("en"), value="right", label=en["fit_thumb"])
+                fit_size = gr.Slider(*FIT_SIZES, value=100, step=STEP, label=en["fit_size"], elem_classes="size")
+                wrist = gr.State([])
+                fit_board = gr.Image(show_label=False, interactive=False, format="jpeg", elem_classes="ruler",
+                                     show_download_button=False, show_fullscreen_button=False, show_share_button=False)
+                fit_text = gr.Markdown()
+                fit_undo = gr.Button(en["undo"], size="sm")
+                fit_note = gr.Markdown(en["fit_note"])
 
     with gr.Accordion(en["palm_box"], open=False, elem_id="palm") as palm_box:
         palm_help = gr.Markdown(en["palm_help"])
@@ -909,8 +972,17 @@ with gr.Blocks(title="Prosthetic Hand Sizing", css=CSS, head=UPLOAD, delete_cach
     comparing = [compare_box, tool, real_length, real_palm, compared, line]
     asked = [photo, ref, design, design_width, lang, photos, adding, tall, years]
     result = [out_img, out_txt, download, box, board, points, distances, *more_photos, *marking, *comparing]
-    go.click(measure, asked, result, api_name="run").then(None, js=SHOW_RESULT)
-    mark_go.click(measure_marked, [*asked, marks], result, api_name=False).then(None, js=SHOW_RESULT)
+    fit_start = {"fn": start_palm, "inputs": [download, tool, photos, design, lang], "outputs": [fit_box, fit_board, wrist, fit_text, fit_size, thumb],
+                 "api_name": False, "show_progress": "hidden"}
+    for done in (go.click(measure, asked, result, api_name="run"), mark_go.click(measure_marked, [*asked, marks], result, api_name=False)):
+        done.then(None, js=SHOW_RESULT)
+        done.then(**fit_start)
+    fitting = [download, wrist, fit_size, thumb, lang]
+    fitted = [fit_board, wrist, fit_text]
+    fit_board.select(add_wrist_side, fitting, fitted, **clicks, concurrency_id="fit")
+    fit_undo.click(undo_wrist_side, fitting, fitted, **clicks, concurrency_id="fit")
+    # only the last place of the slider matters
+    gr.on([fit_size.input, thumb.input], show_palm, fitting, fitted, api_name=False, show_progress="hidden", trigger_mode="always_last")
     mark_board.select(add_mark, [photo, marks, lang], marking, **clicks, concurrency_id="marks")
     mark_undo.click(undo_mark, [photo, marks, lang], marking, **clicks, concurrency_id="marks")
     # the marks belong to the old photo
@@ -936,6 +1008,7 @@ with gr.Blocks(title="Prosthetic Hand Sizing", css=CSS, head=UPLOAD, delete_cach
     page += [wrist_box, wrist_help, *(part for side in sides for part in side), wrist_text, wrist_line]
     page += [after_box, after_help, found, after_go, after_text, after_line, after_note, after_page]
     page += [palm_box, palm_help, palm_file, which_box, which_help, *questions, which_go, which_text]
+    page += [fit_box, fit_help, thumb, fit_size, fit_board, wrist, fit_text, fit_undo, fit_note]
     which_go.click(show_design, [*questions, design, lang], [which_text, design], api_name=False)
     palm_box.expand(palm_page, lang, palm_file, api_name=False, show_progress="hidden")
     after_go.click(check_after, [found, lang], [after_text, after_line], api_name=False)

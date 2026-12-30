@@ -348,3 +348,47 @@ def test_every_answer_has_a_text_and_picks_the_design(lang):
             assert design == "phoenix-v3"  # already a Phoenix, so it stays
     assert seen == {None, *t["which_result"]}
     assert app.show_design("ok", "palm", "yes", None, "unlimbited-arm", lang)[1] == "phoenix"
+
+
+def test_the_printed_palm_has_the_right_size():
+    from hand_sizing.designs import DESIGNS
+    from overlay import SHAPE, place_palm
+
+    inside, outside = np.array(SHAPE["inside"]), np.array(SHAPE["outside"])
+    v3 = DESIGNS["phoenix-v3"]
+    # the same numbers as in designs.py: 51 mm inside at the wrist, about 65 outside without the thumb
+    assert abs(np.ptp(inside[inside[:, 1] < 10][:, 0]) - v3.inside_mm) < 3
+    assert abs(np.ptp(outside[outside[:, 1] > 45][:, 0]) - v3.hand_width_mm) < 2
+    # 150% on a level wrist, thumb on the left
+    lines = place_palm([[160, 200], [100, 200]], 150, "left")
+    assert abs(np.ptp(lines["outside"][:, 0]) - 1.5 * np.ptp(outside[:, 0])) < 0.01
+    assert lines["inside"][:, 1].max() <= 200.1 and lines["inside"][:, 1].min() < 110  # the fingers are at the top
+    assert 130 - lines["outside"][:, 0].min() > lines["outside"][:, 0].max() - 130
+    # a wrist that isn't level turns the palm with it, the size stays
+    turned = place_palm([[100, 200], [150, 230]], 100, "right")["inside"]
+    assert abs(np.linalg.norm(turned[0] - turned[-1]) - np.linalg.norm(inside[0] - inside[-1])) < 0.01
+
+
+@pytest.mark.parametrize("lang", ["en", "ar"])
+def test_trying_the_palm_on_a_photo(tmp_path, lang):
+    from types import SimpleNamespace
+
+    import cv2
+
+    t = app.TEXTS[lang]
+    path = str(tmp_path / "flat.jpg")
+    cv2.imwrite(path, np.full((2400, 2000, 3), 200, np.uint8))
+    tool, photos = {"palm": 81.0, "length": 169.0}, [{"hand": "Right"}]
+    box, board, wrist, text, size, thumb = app.start_palm(path, tool, photos, "phoenix", lang)
+    assert box["visible"] and size == 125 and thumb == "left" and text == t["fit_first"]
+    # the hand that needs the device can't be measured, so the size from before stays
+    assert app.start_palm(path, None, [], "phoenix", lang)[4] == app.gr.skip()
+    assert not app.start_palm(path, tool, photos, "unlimbited-arm", lang)[0]["visible"]
+    assert not app.start_palm(None, None, [], "phoenix", lang)[0]["visible"]
+    for x, wanted in ((300, t["fit_second"]), (310, t["fit_close"])):
+        board, wrist, text = app.add_wrist_side(path, wrist, 125, "left", lang, SimpleNamespace(index=[x, 900]))
+        assert text == wanted
+    board, wrist, text = app.undo_wrist_side(path, wrist, 125, "left", lang)
+    board, wrist, text = app.add_wrist_side(path, wrist, 125, "left", lang, SimpleNamespace(index=[600, 900]))
+    assert "125%" in text and "64" in text
+    assert app.show_palm(None, wrist, 125, "left", lang)[2] == t["photo_gone"]
