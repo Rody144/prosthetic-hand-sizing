@@ -1,6 +1,7 @@
 # web demo: upload a photo of a hand next to a card, get the measurements
 # run locally:  python space/app.py
 
+import csv
 import json
 import re
 import tempfile
@@ -44,6 +45,7 @@ pillow_heif.register_heif_opener()  # iPhone photos
 SHOWN_PX_PER_MM = PX_PER_MM / 2  # the photo to click on, half the size of the download
 MOST_POINTS = 20
 MOST_PHOTOS = 5
+MOST_PEOPLE = 200  # on one waiting list
 LONGEST = 2000  # px, same as in upload.js
 MARK_SIZE = 1000  # px, the photo to mark the card on
 # two photos of the same hand were less than this apart 9 times in 10 (86 people, 3 photos each)
@@ -110,6 +112,7 @@ bdi { white-space: nowrap; }
 [dir=rtl] .copy label > span { padding-right: 2.5rem; }
 /* Arabic and English lines in the same message */
 .copy textarea { unicode-bidi: plaintext; text-align: start; }
+#people th, #people td { padding: 0.35rem 0.5rem; }
 [dir=rtl] .size label > span, [dir=rtl] .long-choices span, [dir=rtl] #arm label span, [dir=rtl] #arm [data-testid="block-info"], [dir=rtl] #clinic label span, [dir=rtl] #length label span, [dir=rtl] #length [data-testid="block-info"] { direction: rtl; }
 """
 
@@ -765,6 +768,90 @@ def make_clinic_page(tool, age, *values):
     return "\n\n".join([*lines, t["clinic_ready"]]), gr.update(value=str(path), label=t["clinic_file"], visible=True)
 
 
+def read_people(text):
+    # one person per line: [(code or None, age, palm, length)], or None for a line I can't split
+    rows = []
+    for line in (text or "").splitlines():
+        if not line.strip():
+            continue
+        mark = next((m for m in ("\t", ";", "؛") if m in line), None)
+        parts = [part.strip() for part in (line.split(mark) if mark else re.split("[,،]", line))]
+        if not rows and not re.search(r"\d", line):
+            continue  # the names of the columns
+        # 7,5 with commas between the columns too can't be told apart. A spreadsheet may have more columns
+        if len(parts) < 3 or (not mark and len(parts) > 4):
+            rows.append(None)
+            continue
+        code, age, palm, length = (parts + [""])[:4]
+        # a digit is needed, so names don't end up in the table
+        rows.append((code if re.fullmatch(r"\w[\w-]{0,9}", code) and re.search(r"\d", code) else None, age, palm, length))
+    return rows
+
+
+def person_size(age, palm, length):
+    # what's known about one person: years, palm, length, print size now and in a year, what to look at
+    years, notes = years_old(age), []
+    palm_mm, length_mm = in_mm(palm, 35, 130), in_mm(length, 80, 250)
+    if age and years is None:
+        notes.append("age")
+    if length and not length_mm:
+        notes.append("length")
+    size = later = None
+    if years is not None and years < TOO_YOUNG:
+        notes.append("young")
+    elif not palm_mm:
+        if in_mm(palm, 131, 250) and in_mm(length, 35, 130):
+            notes = [note for note in notes if note != "length"] + ["swapped"]
+        else:
+            notes.append("palm")
+    elif length_mm and palm_mm >= length_mm:
+        notes.append("swapped")
+    else:
+        scale = scale_for(DESIGNS["phoenix"], palm_mm, length_mm or palm_mm)
+        size = scale.percent
+        if not SIZING_RANGE[0] <= size <= SIZING_RANGE[1]:
+            notes.append("range")
+        if length_mm and scale.far_apart:
+            notes.append("apart")
+        if years and years < GROWN:
+            plan = growth_plan("phoenix", palm_mm, years)
+            later = plan[1][2] if plan else None
+            if not plan:
+                notes.append("teen")
+    return years, palm_mm, length_mm, size, later, notes
+
+
+def size_people(text, lang):
+    t, no_file = TEXTS[lang], gr.update(value=None, visible=False)
+    people = read_people(text)
+    if not people:
+        return t["people_none"], no_file
+    if len(people) > MOST_PEOPLE:
+        return t["people_many"].format(most=MOST_PEOPLE), no_file
+    codes = [person[0] for person in people if person]
+    rows, sizes, look = [], [], 0
+    for n, person in enumerate(people, 1):
+        code, *numbers = person or (None, "", "", "")
+        years, palm, length, size, later, notes = person_size(*numbers) if person else (None, None, None, None, None, ["line"])
+        if code and codes.count(code) > 1:
+            notes.append("twice")
+        look += bool(set(notes) - {"teen"})
+        sizes += [size] if size else []
+        # the size right after the code, a phone only shows the first columns
+        rows.append([code or t["people_line"].format(n=n), f"{size}%" if size else "", f"{later}%" if later else "", " / ".join(t["people_notes"][note] for note in notes),
+                     f"{years:g}" if years is not None else "", f"{palm:.0f}" if palm else "", f"{length:.0f}" if length else ""])
+    path = new_file("waiting_list.csv")
+    with open(path, "w", encoding="utf-8-sig", newline="") as f:  # Excel needs the mark to show Arabic
+        csv.writer(f).writerows([t["people_columns"], *rows])
+    lines = [t["people_total"].format(sized=len(sizes), all=len(rows))]
+    if sizes:
+        lines.append(t["people_sizes"].format(sizes=" · ".join(f"<bdi>**{size}%** × {sizes.count(size)}</bdi>" for size in sorted(set(sizes)))))
+    lines += [t["people_check"].format(n=look)] if look else []
+    lines += [t["people_dropped"]] if any(person and not person[0] for person in people) else []
+    lines.append("\n".join("| " + " | ".join(row) + " |" for row in [t["people_columns"], ["---"] * 7, *rows]))
+    return "\n\n".join(lines), gr.update(value=str(path), label=t["people_file"], visible=True)
+
+
 def compare_parts(tool, lang):
     # the box to compare with a ruler, what the tool measured, and empty places for the ruler and the answer
     return gr.update(visible=tool is not None, open=False), tool, "", "", "", gr.update(value="", visible=False)
@@ -1150,6 +1237,13 @@ def set_language(lang):
         "",
         gr.update(value=None, visible=False, label=t["clinic_file"]),
         t["clinic_note"],
+        gr.update(label=t["people_box"]),
+        t["people_help"],
+        gr.update(label=t["people_list"]),  # keep what was pasted
+        t["people_go"],
+        "",
+        gr.update(value=None, visible=False, label=t["people_file"]),
+        t["people_note"],
         gr.update(label=t["fit_box"], visible=False),
         t["fit_help"],
         gr.update(label=t["fit_size"]),
@@ -1311,6 +1405,13 @@ with gr.Blocks(title="Prosthetic Hand Sizing", css=CSS, head=UPLOAD, delete_cach
         train_help = gr.Markdown(en["train_help"])
         train_text = gr.Markdown(training("en"))
         train_page = gr.DownloadButton(en["train_page"], interactive=False)
+    with gr.Accordion(en["people_box"], open=False, elem_id="people") as people_box:
+        people_help = gr.Markdown(en["people_help"])
+        people_list = gr.Textbox(label=en["people_list"], placeholder="A1, 7, 62, 140\nA2, 34, 8.1, 18", lines=6, max_lines=15, elem_classes="copy")
+        people_go = gr.Button(en["people_go"], variant="secondary")
+        people_text = gr.Markdown()
+        people_file = gr.DownloadButton(en["people_file"], visible=False)
+        people_note = gr.Markdown(en["people_note"])
 
     more_photos = [sheet, another, photos, adding]
     # every click counts, and one at a time, or quick clicks overwrite each other
@@ -1360,6 +1461,7 @@ with gr.Blocks(title="Prosthetic Hand Sizing", css=CSS, head=UPLOAD, delete_cach
     page += [arm_box, arm_help, arm_side, *arm_numbers, arm_go, arm_text, arm_sheet, arm_ask_box, arm_ask, arm_tips_box, arm_tips_text, arm_open_box, arm_open]
     page += [length_box, length_help, *length_numbers, length_go, length_text]
     page += [clinic_box, clinic_help, clinic_age, *clinic_answers, clinic_go, clinic_text, clinic_file, clinic_note]
+    page += [people_box, people_help, people_list, people_go, people_text, people_file, people_note]
     page += [fit_box, fit_help, fit_size, fit_board, limb, fit_text, fit_undo, fit_note, fit_snap, fit_sheet]
     which_go.click(show_design, [*questions, design, lang], [which_text, design], api_name=False).then(
         lambda age, arm: gr.update(open=True) if which_design(age, arm, None, None)[0] == "above" else gr.skip(),
@@ -1367,6 +1469,7 @@ with gr.Blocks(title="Prosthetic Hand Sizing", css=CSS, head=UPLOAD, delete_cach
     arm_go.click(check_arm, [arm_side, *arm_numbers, lang], [arm_text, arm_sheet], api_name=False)
     length_go.click(check_length, [*length_numbers, lang], length_text, api_name=False)
     clinic_go.click(make_clinic_page, [tool, clinic_age, *clinic_answers, *arm_numbers[:-1], lang], [clinic_text, clinic_file], api_name=False)
+    people_go.click(size_people, [people_list, lang], [people_text, people_file], api_name=False)
     palm_box.expand(palm_page, lang, palm_file, api_name=False, show_progress="hidden")
     after_go.click(check_after, [found, lang], [after_text, after_line], api_name=False)
     after_box.expand(follow_up_page, lang, after_page, api_name=False, show_progress="hidden")

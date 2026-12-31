@@ -78,6 +78,12 @@ It doesn't choose a device and it doesn't size the socket, a prosthetist has to 
 
 For some families the clinic is hours away, and it may not speak their language. They tick answers in Arabic or English, and get a PDF in English to send first (Arabic families also get the same page in Arabic). It has the side and the level, the skin and the pain, what the person wants to do, and any measurements taken in the demo. No name is asked for, and the tool doesn't send it. The questions are my choice, based on [a US guideline](https://www.healthquality.va.gov/HEALTHQUALITY/guidelines/Rehab/ULA/VADODULACPG_ProviderSummary_Final_508.pdf) and [what a clinic says it asks](https://hangerclinic.com/wp-content/uploads/what-happens-at-the-first-appointment.pdf). No clinic has used it yet.
 
+### Several people at once
+
+For a clinic or a group of makers with a waiting list: paste one person per line (code, age, palm width, hand length) and get a print size for each one, how many people need each size, and a CSV file. Lines with something odd in them say what to look at, and for children there's a guess for the size in a year.
+
+It doesn't want names. A code without a digit in it is replaced by the line number in the result. The sizes are for the Phoenix hands and use the same rule as for one person. No clinic has tried it yet.
+
 ## Sizing a Phoenix hand
 
 The tool knows two hands from e-NABLE's [list of recommended designs](https://hub.e-nable.org/s/e-nable-devices/wiki/311/hand-designs-currently-recommended). Both need a wrist that can bend and enough palm to push with:
