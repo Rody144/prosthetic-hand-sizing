@@ -68,6 +68,8 @@ There is also a list of questions to ask the prosthetist, and the skin signs tha
 
 The last part is about doing daily things with one hand and looking after the other arm, from hospital guides by [Guy's and St Thomas'](https://guysandstthomas.nhs.uk/health-information/daily-tasks-using-one-hand), [NHS Lanarkshire](https://www.nhslanarkshire.scot.nhs.uk/patient-information-leaflets/occupational-therapy/pil-onehnd-21-23275-l/) and [Cambridge University Hospitals](https://cuh.nhs.uk/patient-information/one-handed-living-tips). They are written for people with an injured hand, so I only kept what works with one hand for good.
 
+I also looked for open designs. The only full set I found is e-NABLE's [NIOP](https://hub.e-nable.org/s/e-nable-devices/wiki/156/niop-modules-no-insurance-optimized-prosthetics): an elbow, a part for the upper arm and straps for the shoulder. The elbow and the cuff have an open licence, but I found nothing about how many people wore it, how much it can lift or how to size it, so the demo shows it with those gaps and says not to print and wear it alone.
+
 It doesn't choose a device and it doesn't size the socket, a prosthetist has to do that. Nobody with an above-elbow amputation has tried this page yet, and no prosthetist has checked it.
 
 ## Sizing a Phoenix hand

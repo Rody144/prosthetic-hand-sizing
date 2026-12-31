@@ -1,3 +1,4 @@
+import re
 import sys
 from pathlib import Path
 
@@ -86,6 +87,8 @@ def test_the_language_has_every_arm_text(lang):
         if isinstance(english, dict):
             assert ours.keys() == english.keys()
             assert all(len(ours[k]) == len(english[k]) for k in english if isinstance(english[k], list))
+    links = re.compile(r"\]\((http[^)]+)\)")
+    assert links.findall(app.TEXTS[lang]["arm_open"]) == links.findall(app.TEXTS["en"]["arm_open"])
     # the titles are the keys here, so only the number of lines can be compared
     tips, english = app.TEXTS[lang]["arm_tips"], app.TEXTS["en"]["arm_tips"]
     assert [len(lines) for lines in tips.values()] == [len(lines) for lines in english.values()]

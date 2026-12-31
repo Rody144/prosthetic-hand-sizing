@@ -1045,6 +1045,8 @@ def set_language(lang):
         arm_questions(lang),
         gr.update(label=t["arm_tips_box"]),
         arm_tips(lang),
+        gr.update(label=t["arm_open_box"]),
+        t["arm_open"],
         gr.update(label=t["fit_box"], visible=False),
         t["fit_help"],
         gr.update(label=t["fit_size"]),
@@ -1087,6 +1089,8 @@ with gr.Blocks(title="Prosthetic Hand Sizing", css=CSS, head=UPLOAD, delete_cach
             arm_ask = gr.Markdown(arm_questions("en"))
         with gr.Accordion(en["arm_tips_box"], open=False, elem_id="arm-tips") as arm_tips_box:
             arm_tips_text = gr.Markdown(arm_tips("en"))
+        with gr.Accordion(en["arm_open_box"], open=False, elem_id="arm-open") as arm_open_box:
+            arm_open = gr.Markdown(en["arm_open"])
     with gr.Row():
         with gr.Column():
             tips = gr.Markdown(en["tips"])
@@ -1231,7 +1235,7 @@ with gr.Blocks(title="Prosthetic Hand Sizing", css=CSS, head=UPLOAD, delete_cach
     page += [wrist_box, wrist_help, *(part for side in sides for part in side), wrist_text, wrist_line]
     page += [after_box, after_help, found, after_go, after_text, after_line, after_note, after_page]
     page += [palm_box, palm_help, palm_file, which_box, which_help, *questions, which_go, which_text]
-    page += [arm_box, arm_help, arm_side, *arm_numbers, arm_go, arm_text, arm_sheet, arm_ask_box, arm_ask, arm_tips_box, arm_tips_text]
+    page += [arm_box, arm_help, arm_side, *arm_numbers, arm_go, arm_text, arm_sheet, arm_ask_box, arm_ask, arm_tips_box, arm_tips_text, arm_open_box, arm_open]
     page += [fit_box, fit_help, fit_size, fit_board, limb, fit_text, fit_undo, fit_note, fit_snap, fit_sheet]
     which_go.click(show_design, [*questions, design, lang], [which_text, design], api_name=False).then(
         lambda age, arm: gr.update(open=True) if which_design(age, arm, None, None)[0] == "above" else gr.skip(),

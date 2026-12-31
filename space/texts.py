@@ -159,6 +159,24 @@ TEXTS = {
         },
         "arm_tips_note": "An occupational therapist can show you these, and find what fits your home. Try things at home first, and buy only what you need.\n\n"
         "From guides by [Guy's and St Thomas'](https://guysandstthomas.nhs.uk/health-information/daily-tasks-using-one-hand), [NHS Lanarkshire](https://www.nhslanarkshire.scot.nhs.uk/patient-information-leaflets/occupational-therapy/pil-onehnd-21-23275-l/) and [Cambridge University Hospitals](https://cuh.nhs.uk/patient-information/one-handed-living-tips), and the [Norwegian guideline](https://files.magicapp.org/guideline/e910b12f-5921-4e26-ba8e-a7a18df60d0b/published_guideline_3491-2_1.pdf). The hospital guides are for people with an injured hand, so I left out what doesn't fit here.",
+        "arm_open_box": "Are there open designs to print?",
+        "arm_open": "I found one set of parts made for this: [NIOP](https://hub.e-nable.org/s/e-nable-devices/wiki/156/niop-modules-no-insurance-optimized-prosthetics), by e-NABLE volunteers. **Don't print it and wear it on your own.** Show this to your prosthetist, or ask in e-NABLE for someone who has built one.\n\n"
+        "**The parts**\n"
+        "- [Shelbow 2.0](https://3d.nih.gov/entries/3DPX-020308): the elbow. You push the arm to the angle you want, it doesn't bend by itself.\n"
+        "- [Helix Cuff](https://3d.nih.gov/entries/3DPX-020294): goes around the upper arm. The files are for a left arm, so the cuff has to be mirrored for a right one.\n"
+        "- [XO-Shoulder](https://hub.e-nable.org/s/e-nable-devices/wiki/278/xo-shoulder): plates and straps around the shoulder, instead of the cuff.\n"
+        "- A printed hand or a hook goes on the end.\n\n"
+        "**What I know**\n"
+        "- The files of the elbow and the cuff are free, with an open licence (CC BY 4.0).\n"
+        "- With the hand and the cuff, the first version [weighed about 700 grams](https://hub.e-nable.org/s/e-nable-devices/wiki/279/shelbow) at 100% size.\n\n"
+        "**What I couldn't find**\n"
+        "- How many people have worn it, for how long, and how it went.\n"
+        "- How much it can lift, a clear rule for its size, and advice for children.\n"
+        "- News on its e-NABLE pages since 2021. The files on the NIH site were posted again in October 2026.\n\n"
+        "**Others**\n"
+        "- [Limbitless Arm](https://enablingthefuture.org/upper-limb-prosthetics/the-limbitless-arm/): moved by a motor. Its page calls it experimental and says the files are changing.\n"
+        "- [PEC HAND](https://github.com/pedrocandeias/pechand): only a computer model so far, and its maker says not to use it on a person without testing.\n\n"
+        "Not much is known about printed arms in general: a [review from 2017](https://pmc.ncbi.nlm.nih.gov/articles/PMC5808817/) found 8 studies, and only one was about an arm above the elbow. I looked in December 2026, so there may be something newer.",
         "what_ref": "What's next to the hand?",
         "card": "Bank / ID card (85.6 × 54 mm)",
         "a4": "A4 paper (297 × 210 mm)",
@@ -705,6 +723,24 @@ TEXTS = {
         },
         "arm_tips_note": "أخصائي العلاج الوظيفي يمكنه أن يدربك على هذا، ويختار ما يناسب بيتك. جرّب في البيت أولًا، ولا تشترِ إلا ما تحتاجه.\n\n"
         "من كتيبات مستشفيات [<bdi>Guy's and St Thomas'</bdi>](https://guysandstthomas.nhs.uk/health-information/daily-tasks-using-one-hand) و[<bdi>NHS Lanarkshire</bdi>](https://www.nhslanarkshire.scot.nhs.uk/patient-information-leaflets/occupational-therapy/pil-onehnd-21-23275-l/) و[<bdi>Cambridge</bdi>](https://cuh.nhs.uk/patient-information/one-handed-living-tips)، ومن [الدليل النرويجي](https://files.magicapp.org/guideline/e910b12f-5921-4e26-ba8e-a7a18df60d0b/published_guideline_3491-2_1.pdf). كتيبات المستشفيات مكتوبة لمن أصيبت يده، فتركت منها ما لا يناسب هذه الحالة.",
+        "arm_open_box": "هل توجد تصميمات مفتوحة للطباعة؟",
+        "arm_open": "وجدت مجموعة قطع واحدة مصنوعة لهذه الحالة: [<bdi>NIOP</bdi>](https://hub.e-nable.org/s/e-nable-devices/wiki/156/niop-modules-no-insurance-optimized-prosthetics) من متطوعي <bdi>e-NABLE</bdi>. **لا تطبعها وتلبسها وحدك.** اعرضها على أخصائي الأطراف، أو اسأل في <bdi>e-NABLE</bdi> عن شخص صنعها من قبل.\n\n"
+        "**القطع**\n"
+        "- قطعة [<bdi>Shelbow 2.0</bdi>](https://3d.nih.gov/entries/3DPX-020308): الكوع. تدفع الذراع إلى الزاوية التي تريدها، فهو لا ينثني وحده.\n"
+        "- قطعة [<bdi>Helix Cuff</bdi>](https://3d.nih.gov/entries/3DPX-020294): تلتف حول العضد. الملفات لذراع يسرى، فيجب عكسها للذراع اليمنى.\n"
+        "- قطعة [<bdi>XO-Shoulder</bdi>](https://hub.e-nable.org/s/e-nable-devices/wiki/278/xo-shoulder): ألواح وأحزمة حول الكتف، بدل القطعة السابقة.\n"
+        "- في النهاية تُركب يد مطبوعة أو خطاف.\n\n"
+        "**ما أعرفه**\n"
+        "- ملفات الكوع وقطعة العضد مجانية وبرخصة مفتوحة (<bdi>CC BY 4.0</bdi>).\n"
+        "- النسخة الأولى مع اليد وقطعة العضد [كانت تزن حوالي 700 جرام](https://hub.e-nable.org/s/e-nable-devices/wiki/279/shelbow) بمقاس 100%.\n\n"
+        "**ما لم أجده**\n"
+        "- كم شخصًا لبسها، وكم من الوقت، وماذا كانت النتيجة.\n"
+        "- كم تحمل، وطريقة واضحة لاختيار مقاسها، ونصائح للأطفال.\n"
+        "- أخبار جديدة في صفحاتها على <bdi>e-NABLE</bdi> منذ 2021. أما الملفات على موقع <bdi>NIH</bdi> فنُشرت من جديد في أكتوبر 2026.\n\n"
+        "**تصميمات أخرى**\n"
+        "- ذراع [<bdi>Limbitless Arm</bdi>](https://enablingthefuture.org/upper-limb-prosthetics/the-limbitless-arm/): تعمل بمحرك. صفحتها تقول إنها تجريبية وإن الملفات تتغير.\n"
+        "- تصميم [<bdi>PEC HAND</bdi>](https://github.com/pedrocandeias/pechand): نموذج على الكمبيوتر فقط حتى الآن، ويقول صانعه ألا يستخدمه أحد من غير اختبار.\n\n"
+        "والمعروف عن الأذرع المطبوعة عمومًا قليل: وجدت [مراجعة من 2017](https://pmc.ncbi.nlm.nih.gov/articles/PMC5808817/) 8 دراسات، وواحدة منها فقط عن ذراع فوق الكوع. بحثت في ديسمبر 2026، فقد يوجد ما هو أحدث.",
         "what_ref": "ما الموجود بجانب اليد؟",
         "card": "بطاقة بنكية أو بطاقة هوية (85.6 × 54 مم)",
         "a4": "ورقة A4 (297 × 210 مم)",
