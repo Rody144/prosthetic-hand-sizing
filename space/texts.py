@@ -40,7 +40,7 @@ TEXTS = {
         "which_missing": "Answer this one too: **{question}**",
         "which_result": {
             "young": "### Not yet\ne-NABLE doesn't recommend these devices for children under 3: small parts can choke them, and they fall more. A doctor or prosthetist can say what helps until then.",
-            "above": "### None of these designs\nThey are all moved by the wrist or the elbow, and e-NABLE has no design for this. Ask a prosthetist about other kinds, like arms with a motor.",
+            "above": "### None of these designs\nThey are all moved by the wrist or the elbow, so the right size won't make them work here. Ask a prosthetist about arms moved by the shoulder or by a motor.\n\nI opened **\"Arm that ends above the elbow\"** below: it helps you measure, and makes a page to take with you.",
             "fingers": "### Ask before printing a whole hand\nThe designs here replace all the fingers, so they can get in the way of the ones that work. Ask a hand therapist or a prosthetist about a device for one finger.",
             "none": "### None of these designs\nThey need a wrist or an elbow that bends easily, because that is what closes the fingers. Ask a doctor, physiotherapist or prosthetist what is possible.",
             "phoenix": "### A Phoenix hand\nBending the wrist closes the fingers, and the palm pushes the device. I chose **{design}** below.\n\n"
@@ -53,6 +53,49 @@ TEXTS = {
         },
         "which_note": "It's a first check, not a medical decision. A child who isn't steady on their feet yet may not be ready for one. "
         "Ask a doctor, physiotherapist or prosthetist before printing.",
+        "arm_box": "Arm that ends above the elbow: measure it for a prosthetist",
+        "arm_help": "You need a soft tape measure and someone to help. This page doesn't choose or design a device. It gives a prosthetist good numbers to start from.\n\n"
+        "- Measure on the skin, not over clothes, and don't pull the tape tight.\n"
+        "- The shoulder point is the hard bone at the **outer top of the shoulder**. Use the same point on both sides.\n"
+        "- Measure everything twice. If the two numbers are more than 1 cm apart, measure again.\n"
+        "- Don't measure over a wound, or if it hurts.",
+        "arm_side": ("Which arm needs the device?", {"right": "Right", "left": "Left"}),
+        "arm_fields": {
+            "limb": ("1. The shorter arm: shoulder point to the end of the arm (cm)", "Let the arm hang down"),
+            "upper": ("2. The other arm: shoulder point to the bottom of the elbow (cm)", "Bend the elbow like the letter L"),
+            "fore": ("3. The other arm: bone on the outer side of the elbow to the tip of the thumb (cm)", "Elbow still bent. You can leave it empty"),
+            "armpit": ("4. The shorter arm: around it, close to the armpit (cm)", "You can leave it empty"),
+            "middle": ("5. The shorter arm: around it, halfway down (cm)", "You can leave it empty"),
+        },
+        "arm_height": ("No other arm to measure? Height of the person (cm)", "Adults only. Leave number 2 empty"),
+        "arm_go": "Check the numbers",
+        "arm_wrong": "This number doesn't look right: **{field}**. Write it in cm, like 31.5",
+        "arm_need": "I need number 1, and number 2 or the height of an adult.",
+        "arm_longer": "### Measure again\nThe shorter arm came out longer than the other upper arm ({limb} cm and {upper} cm). Check that both start from the same shoulder point, and that the numbers aren't swapped.",
+        "arm_odd": "**Check numbers 2 and 3 again:** they don't usually go together in one arm.",
+        "arm_share": "The arm that is there is **{limb} cm**, about **{share}%** of the other upper arm ({upper} cm).",
+        "arm_share_guess": "The arm that is there is **{limb} cm**, about **{share}%** of a full upper arm. I guessed the full one from the height: {upper} cm, and it can be 2 cm off.",
+        "arm_room": {
+            "yes": "**Room for an elbow:** about {room} cm. An average prosthetic elbow is about 14 cm long, so there looks to be room for one.",
+            "close": "**Room for an elbow:** about {room} cm. An average prosthetic elbow is about 14 cm long, so it's too close to tell. Ask the prosthetist to measure it.",
+            "no": "**Room for an elbow:** about {room} cm. An average prosthetic elbow is about 14 cm long, so with that kind the elbow would sit lower than the other one. Ask which shorter kinds there are.",
+        },
+        "arm_short": "**The arm is short:** less than 30% of the upper arm. It can be harder for a device to hold on, so ask how it will stay in place.",
+        "arm_fore": "**Forearm and hand of the device:** {fore} cm from the elbow to the tip of the thumb, to match the other side.",
+        "arm_note": "The part that holds the arm (the socket) can't be made from these numbers. A prosthetist has to measure and try it, because a bad one can hurt the skin.",
+        "arm_sheet": "Download the page for the prosthetist (PDF)",
+        "arm_page": {
+            "title": "Arm that ends above the elbow",
+            "how": "Measured at home with a tape measure. Please measure again before making anything.\nShoulder point: acromion. Outer elbow bone: lateral epicondyle. Bottom of the elbow: olecranon. Elbow at 90 degrees.",
+            "side": "The arm that needs the device: {side}",
+            "numbers": "Measurements",
+            "means": "What they say",
+            "fill_title": "To fill in together",
+            "fill": ["Shape of the end, scars and skin: ______________________________", "Pain, or places that can't take pressure: ______________________",
+                     "How far the shoulder moves: _________________________________", "What the person wants to do with it: __________________________",
+                     "Name and date: ____________________________________________"],
+            "guess": "Upper arm guessed from a height of {height} cm",
+        },
         "what_ref": "What's next to the hand?",
         "card": "Bank / ID card (85.6 × 54 mm)",
         "a4": "A4 paper (297 × 210 mm)",
@@ -480,7 +523,7 @@ TEXTS = {
         "which_missing": "أجب عن هذا السؤال أيضًا: **{question}**",
         "which_result": {
             "young": "### ليس الآن\nلا تنصح <bdi>e-NABLE</bdi> بهذه الأجهزة لأقل من 3 سنوات: القطع الصغيرة قد تسبب الاختناق، والأطفال في هذا العمر يقعون أكثر. اسأل طبيبًا أو أخصائي أطراف صناعية عما يفيد حتى ذلك الوقت.",
-            "above": "### لا يناسبك أي تصميم هنا\nكلها يحركها الرسغ أو الكوع، وليس عند <bdi>e-NABLE</bdi> تصميم لهذه الحالة. اسأل أخصائي أطراف صناعية عن أنواع أخرى، مثل الأذرع التي تعمل بمحرك.",
+            "above": "### لا يناسبك أي تصميم هنا\nكلها يحركها الرسغ أو الكوع، فلن تعمل هنا حتى لو كان مقاسها صحيحًا. اسأل أخصائي أطراف صناعية عن الأذرع التي يحركها الكتف أو محرك.\n\nفتحت لك **\"ذراع تنتهي فوق الكوع\"** بالأسفل: تساعدك في القياس، وتجهز ورقة تأخذها معك.",
             "fingers": "### اسأل قبل أن تطبع يدًا كاملة\nالتصميمات هنا بدل كل الأصابع، فقد تعطل الأصابع السليمة. اسأل أخصائي علاج اليد أو الأطراف الصناعية عن جهاز لإصبع واحد.",
             "none": "### لا يناسبك أي تصميم هنا\nكلها تحتاج إلى رسغ أو كوع ينثني بسهولة، لأن هذا ما يغلق الأصابع. اسأل طبيبًا أو أخصائي علاج طبيعي أو أطراف صناعية عن الحلول الممكنة.",
             "phoenix": "### يد Phoenix\nثني الرسغ يغلق الأصابع، والكف يدفع الجهاز. اخترت لك <bdi>**{design}**</bdi> بالأسفل.\n\n"
@@ -493,6 +536,49 @@ TEXTS = {
         },
         "which_note": "هذا فحص مبدئي وليس قرارًا طبيًا. والطفل الذي لا يمشي بثبات بعد قد لا يكون مستعدًا لها. "
         "اسأل طبيبًا أو أخصائي علاج طبيعي أو أطراف صناعية قبل الطباعة.",
+        "arm_box": "ذراع تنتهي فوق الكوع: قِسها لأخصائي الأطراف الصناعية",
+        "arm_help": "تحتاج إلى شريط قياس مرن وشخص يساعدك. هذه الصفحة لا تختار جهازًا ولا تصممه، بل تعطي الأخصائي أرقامًا جيدة يبدأ منها.\n\n"
+        "- قِس على الجلد وليس فوق الملابس، ولا تشد الشريط.\n"
+        "- نقطة الكتف هي العظمة البارزة في **أعلى الكتف من الخارج**. استخدم النقطة نفسها في الناحيتين.\n"
+        "- قِس كل شيء مرتين. إذا كان الفرق أكثر من 1 سم فقِس مرة أخرى.\n"
+        "- لا تقِس فوق جرح، أو إذا كان القياس يؤلم.",
+        "arm_side": ("أي ذراع تحتاج الجهاز؟", {"right": "اليمنى", "left": "اليسرى"}),
+        "arm_fields": {
+            "limb": ("1. الذراع الأقصر: من نقطة الكتف إلى نهاية الذراع (سم)", "اترك الذراع تنزل بجانب الجسم"),
+            "upper": ("2. الذراع الأخرى: من نقطة الكتف إلى أسفل الكوع (سم)", "اثنِ الكوع مثل حرف L"),
+            "fore": ("3. الذراع الأخرى: من العظمة في جانب الكوع الخارجي إلى طرف الإبهام (سم)", "والكوع ما زال مثنيًا. يمكنك تركه فارغًا"),
+            "armpit": ("4. الذراع الأقصر: محيطها قرب الإبط (سم)", "يمكنك تركه فارغًا"),
+            "middle": ("5. الذراع الأقصر: محيطها في منتصفها (سم)", "يمكنك تركه فارغًا"),
+        },
+        "arm_height": ("لا توجد ذراع أخرى تقيسها؟ اكتب طول الشخص (سم)", "للكبار فقط. واترك رقم 2 فارغًا"),
+        "arm_go": "راجع الأرقام",
+        "arm_wrong": "هذا الرقم لا يبدو صحيحًا: **{field}**. اكتبه بالسنتيمتر، مثل 31.5",
+        "arm_need": "أحتاج إلى رقم 1، ومعه رقم 2 أو طول الشخص البالغ.",
+        "arm_longer": "### قِس مرة أخرى\nالذراع الأقصر ظهرت أطول من العضد في الناحية الأخرى ({limb} سم و{upper} سم). تأكد أن القياسين يبدآن من نقطة الكتف نفسها، وأن الرقمين غير معكوسين.",
+        "arm_odd": "**راجع رقم 2 ورقم 3:** لا يجتمعان عادة في ذراع واحدة.",
+        "arm_share": "طول الذراع الموجودة **{limb} سم**، أي حوالي **{share}%** من العضد في الناحية الأخرى ({upper} سم).",
+        "arm_share_guess": "طول الذراع الموجودة **{limb} سم**، أي حوالي **{share}%** من عضد كامل. قدّرت العضد الكامل من طول الشخص: {upper} سم، وقد يختلف 2 سم.",
+        "arm_room": {
+            "yes": "**المكان المتاح للكوع:** حوالي {room} سم. متوسط طول الكوع الصناعي حوالي 14 سم، فيبدو أن له مكانًا.",
+            "close": "**المكان المتاح للكوع:** حوالي {room} سم. متوسط طول الكوع الصناعي حوالي 14 سم، فالفرق أصغر من أن نحكم. اطلب من الأخصائي أن يقيسه.",
+            "no": "**المكان المتاح للكوع:** حوالي {room} سم. متوسط طول الكوع الصناعي حوالي 14 سم، فمع هذا النوع سيكون الكوع أوطى من الكوع الآخر. اسأل عن الأنواع الأقصر.",
+        },
+        "arm_short": "**الذراع قصيرة:** أقل من 30% من العضد. قد يكون تثبيت الجهاز أصعب، فاسأل كيف سيثبت في مكانه.",
+        "arm_fore": "**ساعد الجهاز ويده:** {fore} سم من الكوع إلى طرف الإبهام، ليطابق الناحية الأخرى.",
+        "arm_note": "الجزء الذي تدخل فيه الذراع (التجويف) لا يمكن صنعه من هذه الأرقام. لا بد أن يقيسه الأخصائي ويجربه، لأن التجويف السيئ قد يجرح الجلد.",
+        "arm_sheet": "نزّل الورقة لأخصائي الأطراف (PDF)",
+        "arm_page": {
+            "title": "ذراع تنتهي فوق الكوع",
+            "how": "قياسات من البيت بشريط قياس. من فضلك قِس مرة أخرى قبل صنع أي شيء.\nنقطة الكتف: acromion\nعظمة الكوع الخارجية: lateral epicondyle\nأسفل الكوع: olecranon، والكوع مثني 90 درجة",
+            "side": "الذراع التي تحتاج الجهاز: {side}",
+            "numbers": "القياسات",
+            "means": "ماذا تعني",
+            "fill_title": "تُكتب مع الأخصائي",
+            "fill": ["شكل نهاية الذراع والندبات والجلد: ______________________________", "ألم أو أماكن لا تتحمل الضغط: ______________________________",
+                     "حركة الكتف: ______________________________", "ماذا يريد الشخص أن يفعل بالجهاز: ______________________________",
+                     "الاسم والتاريخ: ______________________________"],
+            "guess": "العضد مقدّر من طول {height} سم",
+        },
         "what_ref": "ما الموجود بجانب اليد؟",
         "card": "بطاقة بنكية أو بطاقة هوية (85.6 × 54 مم)",
         "a4": "ورقة A4 (297 × 210 مم)",

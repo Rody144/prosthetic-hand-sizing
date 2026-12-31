@@ -113,6 +113,25 @@ def save_follow_up(path: Path, t: dict, small: list[str], rtl: bool) -> None:
     page.image.save(path, resolution=DPI)
 
 
+def save_arm_page(path: Path, t: dict, side: str, numbers: list[str], means: list[str], small: list[str], rtl: bool) -> None:
+    # for the prosthetist: the tape numbers, what they say, and lines to fill in together
+    page = Page(rtl)
+    page.write(t["title"], 42, bold=True, gap=8)
+    page.write(t["how"], 24, gap=16)
+    page.write(side, 25, bold=True, gap=20)
+    for title, lines in ((t["numbers"], numbers), (t["means"], means)):
+        page.write(title, 28, bold=True, gap=6)
+        for line in lines:
+            page.write(line, 23, gap=6)
+        page.y += 18
+    page.write(t["fill_title"], 28, bold=True, gap=14)
+    for line in t["fill"]:
+        page.write(line, 23, gap=20)
+    for line in small:
+        page.write(line, 17, color="#666666", gap=2)
+    page.image.save(path, resolution=DPI)
+
+
 def palm_scale(page: Page, title: str, bands: list[tuple[float, float, int]], from_right: bool) -> None:
     # mm from the thick line, and under them the print size for each palm width
     draw, side = page.draw, -1 if from_right else 1

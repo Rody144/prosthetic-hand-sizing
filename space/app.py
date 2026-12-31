@@ -22,8 +22,9 @@ from hand_sizing.measure import scaling_percent
 from hand_sizing.pipeline import MeasureError, flatten_photo, measure_photo
 from hand_sizing.truesize import PX_PER_MM, measure_points, save_true_size
 from hand_sizing.wrist import bend_angle, in_order, points_usable, wrist_enough
+from arm import FORE_TO_UPPER, LIMITS, SHORT, elbow_room, tape_mm, upper_from_height
 from overlay import PADDING_MM, axes, draw_palm, inside_length, limb_size, room, smallest_size, to_edge
-from sheet import save_follow_up, save_palm_page, save_sheet
+from sheet import save_arm_page, save_follow_up, save_palm_page, save_sheet
 from texts import SIZING_RANGE, SPACE, TEXTS
 
 # The free Space runs on ZeroGPU, which won't start unless one function is
@@ -108,7 +109,7 @@ bdi { white-space: nowrap; }
 [dir=rtl] .copy label > span { padding-right: 2.5rem; }
 /* Arabic and English lines in the same message */
 .copy textarea { unicode-bidi: plaintext; text-align: start; }
-[dir=rtl] .size label > span, [dir=rtl] .long-choices span { direction: rtl; }
+[dir=rtl] .size label > span, [dir=rtl] .long-choices span, [dir=rtl] #arm label span, [dir=rtl] #arm [data-testid="block-info"] { direction: rtl; }
 """
 
 
@@ -618,6 +619,49 @@ def show_design(age, arm, wrist, elbow, design, lang):
     return f"{t['which_result'][found].format(design=name)}\n\n*{t['which_note']}*", design
 
 
+def arm_sides(lang):
+    return [(label, side) for side, label in TEXTS[lang]["arm_side"][1].items()]
+
+
+def check_arm(side, *values):
+    # the numbers of an arm that ends above the elbow: what they say, and a page for the prosthetist
+    *texts, tall, lang = values
+    t, no_page = TEXTS[lang], gr.update(value=None, visible=False)
+    mm = {}
+    for key, text in zip(LIMITS, texts):
+        mm[key] = tape_mm(text, key)
+        if mm[key] is None and (text or "").strip():
+            return t["arm_wrong"].format(field=t["arm_fields"][key][0]), no_page
+    height = person_height(tall)
+    if height is None and (tall or "").strip():
+        return t["arm_wrong"].format(field=t["arm_height"][0]), no_page
+    guessed = not mm["upper"]
+    upper = mm["upper"] or upper_from_height(height)
+    if not mm["limb"] or not upper:
+        return t["arm_need"], no_page
+    limb, cm = mm["limb"], {"limb": f"{mm['limb'] / 10:.1f}", "upper": f"{upper / 10:.1f}"}
+    found = elbow_room(limb, upper, guessed)
+    if not found:
+        return t["arm_longer"].format(**cm), no_page
+    room, answer = found
+    lines = [t["arm_share_guess" if guessed else "arm_share"].format(share=min(round(100 * limb / upper), 100), **cm),
+             t["arm_room"][answer].format(room=f"{room / 10:.0f}")]
+    if limb < SHORT * upper:
+        lines.append(t["arm_short"])
+    if mm["fore"]:
+        lines.append(t["arm_fore"].format(fore=f"{mm['fore'] / 10:.1f}"))
+        if not guessed and not FORE_TO_UPPER[0] <= mm["fore"] / upper <= FORE_TO_UPPER[1]:
+            lines.insert(0, t["arm_odd"])
+    page = t["arm_page"]
+    # an empty line for what wasn't measured, so it can be written by hand
+    numbers = [f"{t['arm_fields'][key][0]}: {f'{value / 10:.1f}' if value else '________'}" for key, value in mm.items()]
+    if guessed:
+        numbers.append(page["guess"].format(height=f"{height / 10:.0f}"))
+    path = new_file("arm_measurements.pdf")
+    save_arm_page(path, page, page["side"].format(side=t["arm_side"][1].get(side, "________")), numbers, [*lines, t["arm_note"]], [SPACE], lang == "ar")
+    return "\n\n".join([*lines, f"*{t['arm_note']}*"]), gr.update(value=str(path), label=t["arm_sheet"], visible=True)
+
+
 def compare_parts(tool, lang):
     # the box to compare with a ruler, what the tool measured, and empty places for the ruler and the answer
     return gr.update(visible=tool is not None, open=False), tool, "", "", "", gr.update(value="", visible=False)
@@ -973,6 +1017,13 @@ def set_language(lang):
         *(gr.update(label=t["which_ask"][key][0], choices=which_choices(key, lang), value=None) for key in WHICH),
         t["which_go"],
         "",
+        gr.update(label=t["arm_box"]),
+        t["arm_help"],
+        gr.update(label=t["arm_side"][0], choices=arm_sides(lang), value=None),
+        *(gr.update(label=label, info=info, value="") for label, info in (*t["arm_fields"].values(), t["arm_height"])),
+        t["arm_go"],
+        "",
+        gr.update(value=None, visible=False, label=t["arm_sheet"]),
         gr.update(label=t["fit_box"], visible=False),
         t["fit_help"],
         gr.update(label=t["fit_size"]),
@@ -1004,6 +1055,13 @@ with gr.Blocks(title="Prosthetic Hand Sizing", css=CSS, head=UPLOAD, delete_cach
         questions = [gr.Radio(which_choices(key, "en"), label=en["which_ask"][key][0], elem_classes="long-choices") for key in WHICH]
         which_go = gr.Button(en["which_go"], variant="secondary")
         which_text = gr.Markdown()
+    with gr.Accordion(en["arm_box"], open=False, elem_id="arm") as arm_box:
+        arm_help = gr.Markdown(en["arm_help"])
+        arm_side = gr.Radio(arm_sides("en"), label=en["arm_side"][0])
+        arm_numbers = [gr.Textbox(label=label, info=info, max_lines=1) for label, info in (*en["arm_fields"].values(), en["arm_height"])]
+        arm_go = gr.Button(en["arm_go"], variant="secondary")
+        arm_text = gr.Markdown()
+        arm_sheet = gr.DownloadButton(en["arm_sheet"], visible=False)
     with gr.Row():
         with gr.Column():
             tips = gr.Markdown(en["tips"])
@@ -1148,8 +1206,12 @@ with gr.Blocks(title="Prosthetic Hand Sizing", css=CSS, head=UPLOAD, delete_cach
     page += [wrist_box, wrist_help, *(part for side in sides for part in side), wrist_text, wrist_line]
     page += [after_box, after_help, found, after_go, after_text, after_line, after_note, after_page]
     page += [palm_box, palm_help, palm_file, which_box, which_help, *questions, which_go, which_text]
+    page += [arm_box, arm_help, arm_side, *arm_numbers, arm_go, arm_text, arm_sheet]
     page += [fit_box, fit_help, fit_size, fit_board, limb, fit_text, fit_undo, fit_note, fit_snap, fit_sheet]
-    which_go.click(show_design, [*questions, design, lang], [which_text, design], api_name=False)
+    which_go.click(show_design, [*questions, design, lang], [which_text, design], api_name=False).then(
+        lambda age, arm: gr.update(open=True) if which_design(age, arm, None, None)[0] == "above" else gr.skip(),
+        questions[:2], arm_box, api_name=False, show_progress="hidden")
+    arm_go.click(check_arm, [arm_side, *arm_numbers, lang], [arm_text, arm_sheet], api_name=False)
     palm_box.expand(palm_page, lang, palm_file, api_name=False, show_progress="hidden")
     after_go.click(check_after, [found, lang], [after_text, after_line], api_name=False)
     after_box.expand(follow_up_page, lang, after_page, api_name=False, show_progress="hidden")

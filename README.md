@@ -49,10 +49,22 @@ A size is no use if the design can't work for the person. The demo starts with 4
 |---|---|
 | Most of the palm, and a wrist that bends about 30 degrees both ways | A Phoenix hand |
 | Not enough palm or wrist, but some forearm and an elbow that bends | UnLimbited Arm |
-| No wrist or elbow that bends easily, or an arm that ends at the elbow or above | None of these, ask a prosthetist |
+| No wrist or elbow that bends easily | None of these, ask a prosthetist |
+| An arm that ends at the elbow or above | None of these, but there is a page to measure it for a prosthetist |
 | A child under 3 | Not yet |
 
 If only one or two fingers are missing, it says to ask a specialist before printing a whole hand. That one is my own advice, e-NABLE's page doesn't cover it. It's a first check, not a medical decision.
+
+## An arm that ends above the elbow
+
+The designs here are moved by the wrist or the elbow, so making one in the right size doesn't help someone who has neither on that side. For them the demo has a different page: up to 5 tape measurements, a check that the numbers make sense, and one A4 page to take to a prosthetist.
+
+- **Lengths** go from the top of the shoulder to the bottom of the elbow, bent 90 degrees, and from the outer side of the elbow to the tip of the thumb, like in [this paper on amputation levels](https://www.mdpi.com/2306-5354/12/7/765).
+- **Room for an elbow** is what is left under the arm, next to the 14 cm that paper gives for an average prosthetic elbow. A tape on a shoulder is easily 1 cm off, so between 13 and 15 cm it says it can't tell.
+- **A short arm** is under 30% of the upper arm. The same paper says to keep at least 25-30%.
+- **No other arm to measure:** for adults it guesses the upper arm as 0.206 of the height. On the 6,068 people in ANSUR II, 95% were within about 2 cm.
+
+It doesn't choose a device and it doesn't size the socket, a prosthetist has to do that. Nobody with an above-elbow amputation has tried this page yet, and no prosthetist has checked it.
 
 ## Sizing a Phoenix hand
 
