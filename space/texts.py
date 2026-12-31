@@ -550,6 +550,51 @@ TEXTS = {
             ],
             "fill": ["Made by: ______________________   Phone or email: ______________________", "Print size: ________ %   Date: ______________   Next measuring: ______________"],
         },
+        "train_box": "Practise with the new hand or arm at home",
+        "train_help": "A new hand takes practice. This is a simple plan for about 8 weeks. Check the fit first (the box above), and show the plan to a physiotherapist or occupational therapist if you can.\n\n"
+        "- **How often:** 2 or 3 times a week, up to 30 minutes, with breaks.\n"
+        "- **When to move on:** when the step feels easy. There is no rush.\n"
+        "- **A child** needs an adult there the whole time. Make it a game.\n"
+        "- **An arm from a prosthetist:** follow their plan first.",
+        "train_steps": {
+            "Step 1: open and close, with nothing in the hand": [
+                "Put it on and take it off until it's easy.",
+                "Find the movement. A wrist hand closes when the wrist bends to the palm. An elbow arm closes when the elbow bends. An arm with a shoulder cable moves when you bring the arm forward or spread the shoulder blades.",
+                "If the elbow has a lock, learn to lock and unlock it first. Lock it before you use the hand.",
+                "Do it slowly in front of you at table height, then a little lower, higher, closer and farther. Above the head and behind the back are the hardest.",
+            ],
+            "Step 2: pick up and let go": [
+                "Before you reach, turn the hand so the fingers face the thing.",
+                "Start with a sponge. Then try an empty paper cup without crushing it.",
+                "Move small blocks from one side to the other. Once a week, count how many you move in one minute.",
+                "Pass a light thing from one hand to the other.",
+            ],
+            "Step 3: two hands together": [
+                "The other hand does the fine work. The new one holds and helps.",
+                "Hold a paper while the other hand draws, then fold it.",
+                "Hold a paper while the other hand cuts it with scissors.",
+                "Carry a light tray with two empty plastic cups.",
+                "Pick up a soft ball from the floor and throw it.",
+            ],
+            "Step 4: your own things": [
+                "Choose 3 things you really want to do, and practise those.",
+                "Try each one in different ways, and keep the easiest. If it's easier without the device, that's fine.",
+                "Look in a mirror. If the shoulder goes up or the body leans, turn the hand first and come closer.",
+            ],
+        },
+        "train_stop": "**Stop and take it off** if there is pain, numbness, a sore, or a broken part, or if the skin stays red for more than 15 minutes. Then use the box above this one.",
+        "train_note": "Two small studies used a home plan with 3D-printed hands. [In one](https://www.nature.com/articles/s41598-022-11470-8), 5 people aged 5 to 19 practised twice a week for 8 weeks. They needed less help and got faster at some tasks, but there was no group to compare with. "
+        "[In the other](https://pubmed.ncbi.nlm.nih.gov/36402711/), one 6-year-old practised 3 times a week for 30 minutes, for 4 weeks. The rest comes from [a US guideline](https://www.healthquality.va.gov/HEALTHQUALITY/guidelines/Rehab/ULA/VADODULACPG_ProviderSummary_Final_508.pdf) and [a prosthetics textbook](https://www.oandplibrary.org/alp/chap11-01.asp) for other kinds of arms. "
+        "I put the steps in this order myself, and I found no study of home practice with a printed arm above the elbow.",
+        "train_page": "Download the practice page (PDF)",
+        "train_sheet": {
+            "title": "Practice plan",
+            "how": "2 or 3 times a week, up to 30 minutes, with breaks. A child needs an adult there. Go to the next step when this one feels easy.",
+            "log_title": "How is it going?",
+            "when": ["Week 1", "Week 2", "Week 4", "Week 6", "Week 8"],
+            "log": ["Practised 2 or 3 times", "Blocks moved in one minute", "Longest time worn (minutes)", "Red marks fade within 15 minutes", "No pain"],
+            "fill": ["3 things I want to do: ____________________________________________________"],
+        },
         "check_wrist": "**Not sure about the wrist?** Check it with 2 photos in \"Can the wrist move the hand?\", further down this page.",
         "sheet_wrist": "Wrist bend (needs 30° or more): to the palm ____°  to the back ____°",
         "compare_send": "This helps me a lot, even when the difference is big. The tool doesn't save or send these numbers, so if you want to share it, copy the line below "
@@ -1143,6 +1188,51 @@ TEXTS = {
                 "قِس كف الطفل من جديد كل 6 إلى 12 شهرًا.",
             ],
             "fill": ["صنعها: ______________________   الهاتف أو البريد: ______________________", "حجم الطباعة: ________ %   التاريخ: ______________   القياس القادم: ______________"],
+        },
+        "train_box": "تدرّب على اليد أو الذراع الجديدة في البيت",
+        "train_help": "اليد الجديدة تحتاج إلى تدريب. هذه خطة بسيطة لحوالي 8 أسابيع. افحص أولًا هل اليد مناسبة (الخانة السابقة)، واعرض الخطة على أخصائي علاج طبيعي أو وظيفي إذا استطعت.\n\n"
+        "- **كم مرة:** مرتين أو 3 مرات في الأسبوع، حتى 30 دقيقة، مع فترات راحة.\n"
+        "- **متى تنتقل للخطوة التالية:** عندما تصبح الخطوة سهلة. لا داعي للعجلة.\n"
+        "- **الطفل** يحتاج إلى شخص بالغ معه طوال الوقت. اجعل التدريب لعبة.\n"
+        "- **إذا كانت الذراع من أخصائي أطراف:** اتبع خطته أولًا.",
+        "train_steps": {
+            "الخطوة 1: افتح وأغلق، واليد فارغة": [
+                "البسها واخلعها حتى يصبح ذلك سهلًا.",
+                "تعرّف على الحركة. اليد التي يحركها الرسغ تنغلق عندما ينثني ناحية باطن الكف. والذراع التي يحركها الكوع تنغلق عندما ينثني الكوع. والذراع التي لها سلك من الكتف تتحرك عندما تقدّم ذراعك للأمام أو تباعد بين لوحي الكتف.",
+                "إذا كان للكوع قفل، فتعلّم قفله وفتحه أولًا. واقفله قبل أن تستخدم اليد.",
+                "تدرّب ببطء أمامك على ارتفاع الطاولة، ثم أوطى قليلًا وأعلى وأقرب وأبعد. فوق الرأس وخلف الظهر هما الأصعب.",
+            ],
+            "الخطوة 2: أمسك واترك": [
+                "قبل أن تمد يدك، لفّ اليد لتكون الأصابع ناحية الشيء.",
+                "ابدأ بإسفنجة. ثم جرّب كوبًا ورقيًا فارغًا من غير أن ينضغط.",
+                "انقل مكعبات صغيرة من ناحية إلى أخرى. ومرة في الأسبوع عُدّ كم مكعبًا تنقل في دقيقة.",
+                "انقل شيئًا خفيفًا من يد إلى الأخرى.",
+            ],
+            "الخطوة 3: اليدان معًا": [
+                "اليد الأخرى تقوم بالعمل الدقيق، والجديدة تمسك وتساعد.",
+                "ثبّت ورقة بينما ترسم اليد الأخرى، ثم اطوِها.",
+                "أمسك ورقة بينما تقصها اليد الأخرى بالمقص.",
+                "احمل صينية خفيفة عليها كوبان فارغان من البلاستيك.",
+                "التقط كرة لينة من الأرض وارمها.",
+            ],
+            "الخطوة 4: أشياؤك أنت": [
+                "اختر 3 أشياء تريد أن تعملها فعلًا، وتدرّب عليها.",
+                "جرّب كل شيء بأكثر من طريقة، واختر الأسهل. وإذا كان أسهل من غير الجهاز فلا بأس.",
+                "انظر في المرآة. إذا ارتفع الكتف أو مال الجسم، فلفّ اليد أولًا واقترب أكثر.",
+            ],
+        },
+        "train_stop": "**توقف واخلعها** عند الألم أو التنميل أو الجرح أو الكسر، أو إذا بقي الجلد أحمر أكثر من 15 دقيقة. ثم استخدم الخانة السابقة.",
+        "train_note": "دراستان صغيرتان جربتا خطة منزلية مع أيدٍ مطبوعة. [في الأولى](https://www.nature.com/articles/s41598-022-11470-8) تدرّب 5 أشخاص من 5 إلى 19 سنة مرتين في الأسبوع لمدة 8 أسابيع، فاحتاجوا إلى مساعدة أقل وأصبحوا أسرع في بعض المهام، لكن لم تكن هناك مجموعة للمقارنة. "
+        "[وفي الثانية](https://pubmed.ncbi.nlm.nih.gov/36402711/) تدرّب طفل واحد عمره 6 سنوات 3 مرات في الأسبوع، 30 دقيقة في المرة، لمدة 4 أسابيع. والباقي من [دليل أمريكي](https://www.healthquality.va.gov/HEALTHQUALITY/guidelines/Rehab/ULA/VADODULACPG_ProviderSummary_Final_508.pdf) و[كتاب عن الأطراف الصناعية](https://www.oandplibrary.org/alp/chap11-01.asp) لأنواع أخرى من الأذرع. "
+        "ترتيب الخطوات من عندي، ولم أجد دراسة عن التدريب في البيت بذراع مطبوعة لبتر فوق الكوع.",
+        "train_page": "نزّل ورقة التدريب (PDF)",
+        "train_sheet": {
+            "title": "خطة التدريب",
+            "how": "مرتين أو 3 مرات في الأسبوع، حتى 30 دقيقة، مع فترات راحة. الطفل يحتاج إلى شخص بالغ معه. انتقل للخطوة التالية عندما تصبح الخطوة سهلة.",
+            "log_title": "كيف يسير التدريب؟",
+            "when": ["أسبوع 1", "أسبوع 2", "أسبوع 4", "أسبوع 6", "أسبوع 8"],
+            "log": ["تدرّبت مرتين أو 3 مرات", "عدد المكعبات في دقيقة", "أطول مدة لبس (بالدقائق)", "الاحمرار يختفي خلال 15 دقيقة", "لا يوجد ألم"],
+            "fill": ["3 أشياء أريد أن أعملها: ____________________________________________________"],
         },
         "check_wrist": "**لست متأكدًا من الرسغ؟** افحصه بصورتين في \"هل يستطيع الرسغ تحريك اليد؟\" بالأسفل في هذه الصفحة.",
         "sheet_wrist": "الرسغ ينثني (المطلوب 30 درجة أو أكثر): ناحية باطن الكف ____   ناحية ظهر اليد ____",

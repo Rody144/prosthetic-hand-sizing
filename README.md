@@ -341,6 +341,8 @@ So the demo has a box for people who already have the hand. They tick what they 
 
 Most of the advice comes from [e-NABLE's safety guidelines](https://enablingthefuture.org/safety-guidelines). The 15 minutes for red marks is from [Limbs 4 Life](https://www.limbs4life.org.au/health-matters/skin-care-and-hygiene). Some of it (straps, padding, elastic) is general advice, and the page hasn't been tried by families yet. It doesn't replace a doctor or a therapist.
 
+There is also a plan to practise at home for about 8 weeks, with a page to print: open and close, pick up and let go, two hands together, then the person's own tasks. It's based on two small studies with 3D-printed hands ([5 people aged 5 to 19](https://www.nature.com/articles/s41598-022-11470-8), [one 6-year-old](https://pubmed.ncbi.nlm.nih.gov/36402711/)), [a US guideline](https://www.healthquality.va.gov/HEALTHQUALITY/guidelines/Rehab/ULA/VADODULACPG_ProviderSummary_Final_508.pdf) and [a prosthetics textbook](https://www.oandplibrary.org/alp/chap11-01.asp). The order of the steps is mine, and nobody has tried the plan as a whole yet.
+
 ## Test with a card and a ruler
 
 The hand belongs to a 13-year-old volunteer (with parental consent). I compared the tool with a ruler. There are three photos, each with a different card position and camera angle. The numbers here are from before the height correction.

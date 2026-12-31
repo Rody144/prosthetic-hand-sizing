@@ -54,8 +54,8 @@ class Page:
                 self.y += int(size * 1.45)
         self.y += gap
 
-    def table(self, heads: list[str], rows: list[str], size: int = 24) -> None:
-        # a line of text and an empty box to tick under each heading
+    def table(self, heads: list[str], rows: list[str], size: int = 24, wide: int = 32) -> None:
+        # a line of text and an empty box to tick under each heading, or a wide one to write in
         font = ImageFont.truetype(str(FONTS / "DejaVuSans.ttf"), size, layout_engine=ImageFont.Layout.BASIC)
         column, box, high = 110, 32, 68
         side = -1 if self.rtl else 1
@@ -70,7 +70,7 @@ class Page:
             self.draw.line([(MARGIN, self.y), (PAGE[0] - MARGIN, self.y)], fill="#cccccc", width=2)
             self.draw.text((x, middle), shaped(row, self.rtl), font=font, fill="#222222", anchor=anchor)
             for place in places:
-                self.draw.rectangle([place - box // 2, middle - box // 2, place + box // 2, middle + box // 2], outline="#222222", width=2)
+                self.draw.rectangle([place - wide // 2, middle - box // 2, place + wide // 2, middle + box // 2], outline="#222222", width=2)
             self.y += high
         self.y += 24
 
@@ -108,6 +108,26 @@ def save_follow_up(path: Path, t: dict, small: list[str], rtl: bool) -> None:
     page.y += 26
     for line in t["fill"]:
         page.write(line, 23, gap=22)
+    for line in small:
+        page.write(line, 17, color="#666666", gap=2)
+    page.image.save(path, resolution=DPI)
+
+
+def save_training_page(path: Path, t: dict, steps: dict, stop: str, small: list[str], rtl: bool) -> None:
+    # the steps, and a few boxes to see if it gets better
+    page = Page(rtl)
+    page.write(t["title"], 42, bold=True, gap=6)
+    page.write(t["how"], 22, gap=12)
+    for title, lines in steps.items():
+        page.write(title, 25, bold=True, gap=4)
+        for line in lines:
+            page.write(f"- {line}", 20, gap=2)
+        page.y += 10
+    page.write(stop, 21, bold=True, gap=18)
+    page.write(t["log_title"], 25, bold=True, gap=8)
+    page.table(t["when"], t["log"], 22, wide=84)
+    for line in t["fill"]:
+        page.write(line, 22, gap=14)
     for line in small:
         page.write(line, 17, color="#666666", gap=2)
     page.image.save(path, resolution=DPI)

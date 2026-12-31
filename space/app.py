@@ -24,7 +24,7 @@ from hand_sizing.truesize import PX_PER_MM, measure_points, save_true_size
 from hand_sizing.wrist import bend_angle, in_order, points_usable, wrist_enough
 from arm import FORE_TO_UPPER, LENGTHS, LIMITS, SHORT, SWAPPED, TAPE, elbow_room, forearm_change, tape_mm, upper_from_height
 from overlay import PADDING_MM, axes, draw_palm, inside_length, limb_size, room, smallest_size, to_edge
-from sheet import save_arm_page, save_follow_up, save_palm_page, save_sheet
+from sheet import save_arm_page, save_follow_up, save_palm_page, save_sheet, save_training_page
 from texts import SIZING_RANGE, SPACE, TEXTS
 
 # The free Space runs on ZeroGPU, which won't start unless one function is
@@ -567,6 +567,18 @@ def follow_up_page(lang):
     return gr.update(value=str(path), label=t["after_page"], interactive=True)
 
 
+def training(lang):
+    t = TEXTS[lang]
+    return "\n\n".join([*titled_lists(t["train_steps"]), t["train_stop"], f"*{t['train_note']}*"])
+
+
+def training_page(lang):
+    t = TEXTS[lang]
+    path = new_file("practice_plan.pdf")
+    save_training_page(path, t["train_sheet"], t["train_steps"], t["train_stop"].split(". ")[0] + ".", [SPACE], lang == "ar")
+    return gr.update(value=str(path), label=t["train_page"], interactive=True)
+
+
 def size_bands():
     # which palm widths get which print size, the same rule as scale_for: [(from mm, to mm, percent)]
     step = DESIGNS["phoenix"].hand_width_mm * STEP / 100
@@ -1059,6 +1071,10 @@ def set_language(lang):
         gr.update(label=t["after_message"], value="", visible=False),
         t["after_note"],
         follow_up_page(lang),
+        gr.update(label=t["train_box"]),
+        t["train_help"],
+        training(lang),
+        training_page(lang),
         gr.update(label=t["palm_box"]),
         t["palm_help"],
         palm_page(lang),
@@ -1232,6 +1248,10 @@ with gr.Blocks(title="Prosthetic Hand Sizing", css=CSS, head=UPLOAD, delete_cach
         after_line = gr.Textbox(label=en["after_message"], visible=False, interactive=False, show_copy_button=True, lines=6, max_lines=20, elem_classes="copy")
         after_note = gr.Markdown(en["after_note"])
         after_page = gr.DownloadButton(en["after_page"], interactive=False)
+    with gr.Accordion(en["train_box"], open=False, elem_id="train") as train_box:
+        train_help = gr.Markdown(en["train_help"])
+        train_text = gr.Markdown(training("en"))
+        train_page = gr.DownloadButton(en["train_page"], interactive=False)
 
     more_photos = [sheet, another, photos, adding]
     # every click counts, and one at a time, or quick clicks overwrite each other
@@ -1276,7 +1296,7 @@ with gr.Blocks(title="Prosthetic Hand Sizing", css=CSS, head=UPLOAD, delete_cach
     page = [intro, photo, ref, design, design_width, tall, years, tips, out_img, out_txt, download, box, board, points, distances]
     page += [undo, box_help, *more_photos, *marking, mark_undo, mark_help, *comparing, compare_help, age, compare_go]
     page += [wrist_box, wrist_help, *(part for side in sides for part in side), wrist_text, wrist_line]
-    page += [after_box, after_help, found, after_go, after_text, after_line, after_note, after_page]
+    page += [after_box, after_help, found, after_go, after_text, after_line, after_note, after_page, train_box, train_help, train_text, train_page]
     page += [palm_box, palm_help, palm_file, which_box, which_help, *questions, which_go, which_text]
     page += [arm_box, arm_help, arm_side, *arm_numbers, arm_go, arm_text, arm_sheet, arm_ask_box, arm_ask, arm_tips_box, arm_tips_text, arm_open_box, arm_open]
     page += [length_box, length_help, *length_numbers, length_go, length_text]
@@ -1289,6 +1309,7 @@ with gr.Blocks(title="Prosthetic Hand Sizing", css=CSS, head=UPLOAD, delete_cach
     palm_box.expand(palm_page, lang, palm_file, api_name=False, show_progress="hidden")
     after_go.click(check_after, [found, lang], [after_text, after_line], api_name=False)
     after_box.expand(follow_up_page, lang, after_page, api_name=False, show_progress="hidden")
+    train_box.expand(training_page, lang, train_page, api_name=False, show_progress="hidden")
     lang.change(set_language, lang, page, js=SET_DIRECTION, api_name=False)
     photo.upload(show_iphone_photo, photo, photo, preprocess=False, api_name=False, show_progress="hidden")
     photo.change(None, [photo, lang], go, js=PHOTO_CHANGED, api_name=False)
