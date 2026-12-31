@@ -64,6 +64,8 @@ The designs here are moved by the wrist or the elbow, so making one in the right
 - **A short arm** is under 30% of the upper arm. The same paper says to keep at least 25-30%.
 - **No other arm to measure:** for adults it guesses the upper arm as 0.206 of the height. On the 6,068 people in ANSUR II, 95% were within about 2 cm.
 
+There is also a list of questions to ask the prosthetist, and the skin signs that mean the device should come off. They are on the page and on the back of the PDF, and most of them come from [Norway's national guideline](https://files.magicapp.org/guideline/e910b12f-5921-4e26-ba8e-a7a18df60d0b/published_guideline_3491-2_1.pdf) for arm amputations and the Amputee Coalition's pages on [questions](https://amputee-coalition.org/resources/upper-limb-loss-questions/) and [skin care](https://amputee-coalition.org/resources/skin-care-101/).
+
 It doesn't choose a device and it doesn't size the socket, a prosthetist has to do that. Nobody with an above-elbow amputation has tried this page yet, and no prosthetist has checked it.
 
 ## Sizing a Phoenix hand

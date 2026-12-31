@@ -113,8 +113,8 @@ def save_follow_up(path: Path, t: dict, small: list[str], rtl: bool) -> None:
     page.image.save(path, resolution=DPI)
 
 
-def save_arm_page(path: Path, t: dict, side: str, numbers: list[str], means: list[str], small: list[str], rtl: bool) -> None:
-    # for the prosthetist: the tape numbers, what they say, and lines to fill in together
+def save_arm_page(path: Path, t: dict, side: str, numbers: list[str], means: list[str], ask: dict, small: list[str], rtl: bool) -> None:
+    # for the prosthetist: the tape numbers, what they say, and lines to fill in together. The second page stays with the person
     page = Page(rtl)
     page.write(t["title"], 42, bold=True, gap=8)
     page.write(t["how"], 24, gap=16)
@@ -129,7 +129,16 @@ def save_arm_page(path: Path, t: dict, side: str, numbers: list[str], means: lis
         page.write(line, 23, gap=20)
     for line in small:
         page.write(line, 17, color="#666666", gap=2)
-    page.image.save(path, resolution=DPI)
+    second = Page(rtl)
+    second.write(ask["title"], 38, bold=True, gap=14)
+    for i, line in enumerate(ask["questions"], 1):
+        second.write(f"{i}. {line}", 23, gap=70)  # room to write the answer
+    for title, lines in ((ask["stop_title"], ask["stop"]), (ask["care_title"], ask["care"])):
+        second.write(title, 27, bold=True, gap=6)
+        for line in lines:
+            second.write(f"- {line}", 22, gap=6)
+        second.y += 14
+    page.image.save(path, resolution=DPI, save_all=True, append_images=[second.image])
 
 
 def palm_scale(page: Page, title: str, bands: list[tuple[float, float, int]], from_right: bool) -> None:

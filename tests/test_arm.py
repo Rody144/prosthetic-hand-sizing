@@ -46,7 +46,7 @@ def test_an_arm_above_the_elbow(lang):
     t = app.TEXTS[lang]
     text, page = check("16", "33", "39", lang=lang)
     assert "48%" in text and "17" in text and "39.0" in text and t["arm_short"] not in text and t["arm_odd"] not in text
-    assert Path(page).read_bytes().startswith(b"%PDF")
+    assert Path(page).read_bytes().startswith(b"%PDF") and b"/Count 2" in Path(page).read_bytes()
     assert t["arm_short"] in check("8", "33", lang=lang)[0]
     assert t["arm_odd"] in check("16", "33", "17", lang=lang)[0]
     text, page = check("16", tall="170", lang=lang)
@@ -70,7 +70,7 @@ def test_the_arm_page_fits(lang, monkeypatch):
     # the longest one: a short arm, guessed from the height, everything else filled in
     check("12", "", "39", "34", "31", "170", "right", lang)
     check("8", "33", "17", "34", "31", "", "left", lang)
-    assert len(pages) == 2
+    assert len(pages) == 4  # two pages each time
     for page in pages:
         assert page.y < PAGE[1] - 40
 
@@ -83,3 +83,6 @@ def test_the_language_has_every_arm_text(lang):
         assert type(ours) is type(english)
         if isinstance(english, dict):
             assert ours.keys() == english.keys()
+            assert all(len(ours[k]) == len(english[k]) for k in english if isinstance(english[k], list))
+    ask, shown = app.TEXTS[lang]["arm_ask"], app.arm_questions(lang)
+    assert all(line in shown for line in [*ask["questions"], *ask["stop"], *ask["care"]])

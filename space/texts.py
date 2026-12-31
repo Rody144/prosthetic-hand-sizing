@@ -96,6 +96,36 @@ TEXTS = {
                      "Name and date: ____________________________________________"],
             "guess": "Upper arm guessed from a height of {height} cm",
         },
+        "arm_ask_box": "What to ask the prosthetist, and when to take the device off",
+        # the same lines go on the second page of the PDF
+        "arm_ask": {
+            "title": "What to ask the prosthetist",
+            "questions": [
+                "How many people whose arm ends above the elbow did you fit in the last year? Can I talk to one of them?",
+                "Which kinds could work for me, and what is good and bad about each one? What if I choose none?",
+                "How does it stay on? What do I do if it slips or turns?",
+                "How heavy is it? Can I try that weight first?",
+                "Who will teach me to use it, and how many sessions are there?",
+                "How many fittings and changes are in the price?",
+                "Who repairs it, how long does it take, and what do I use until then?",
+                "Which exercises should I do now, and how do I protect my other arm, neck and shoulders?",
+            ],
+            "stop_title": "Take the device off, and don't wear it again until it's checked",
+            "stop": [
+                "The skin is open or has a sore: see a doctor and the prosthetist. If it looks infected, see the doctor right away.",
+                "Red marks stay for more than 15 minutes after you take it off, or there is a rash, a crack or hard skin: ask the prosthetist or a doctor.",
+                "It hurts: say exactly where. Don't add padding over the sore place yourself, it can press more.",
+            ],
+            "care_title": "Every day",
+            "care": [
+                "Look at the skin all around, morning and night. A mirror helps with the back.",
+                "Wash and dry the skin well, and clean the part that touches it.",
+                "If you feel less in that arm, look more often, and keep it away from hot water and strong sun.",
+            ],
+        },
+        "arm_ask_note": "After an amputation, Norway's national guideline suggests meeting a specialist team within a month and, if a device is needed, fitting it within 6 months. "
+        "It also says not to use an ordinary elastic bandage for the swelling, so ask the doctor what to use. It's different for each person, and for children it depends on how they develop.\n\n"
+        "From the [Norwegian guideline](https://files.magicapp.org/guideline/e910b12f-5921-4e26-ba8e-a7a18df60d0b/published_guideline_3491-2_1.pdf), and the Amputee Coalition's pages on [questions](https://amputee-coalition.org/resources/upper-limb-loss-questions/) and [skin](https://amputee-coalition.org/resources/skin-care-101/). A few questions are my own. It doesn't replace a doctor.",
         "what_ref": "What's next to the hand?",
         "card": "Bank / ID card (85.6 × 54 mm)",
         "a4": "A4 paper (297 × 210 mm)",
@@ -579,6 +609,36 @@ TEXTS = {
                      "الاسم والتاريخ: ______________________________"],
             "guess": "العضد مقدّر من طول {height} سم",
         },
+        "arm_ask_box": "ماذا تسأل الأخصائي، ومتى تخلع الجهاز",
+        # the same lines go on the second page of the PDF
+        "arm_ask": {
+            "title": "ماذا تسأل أخصائي الأطراف الصناعية",
+            "questions": [
+                "كم شخصًا تنتهي ذراعه فوق الكوع ركّبت له جهازًا في السنة الأخيرة؟ وهل يمكنني التحدث مع أحدهم؟",
+                "ما الأنواع التي قد تناسبني، وما مميزات كل نوع وعيوبه؟ وماذا لو لم أختر أي جهاز؟",
+                "كيف يثبت الجهاز؟ وماذا أفعل إذا انزلق أو دار؟",
+                "كم وزنه؟ وهل يمكنني تجربة هذا الوزن أولًا؟",
+                "من سيدربني على استخدامه، وكم عدد الجلسات؟",
+                "كم جلسة قياس وتعديل يشملها السعر؟",
+                "من يصلحه، وكم يستغرق ذلك، وماذا أستخدم حتى ينتهي؟",
+                "ما التمارين المناسبة لي الآن، وكيف أحمي ذراعي الأخرى ورقبتي وكتفيّ؟",
+            ],
+            "stop_title": "اخلع الجهاز، ولا تلبسه حتى يُفحص",
+            "stop": [
+                "الجلد مفتوح أو فيه جرح: اذهب إلى طبيب وإلى الأخصائي. وإذا بدا ملتهبًا فاذهب إلى الطبيب فورًا.",
+                "علامات حمراء تبقى أكثر من 15 دقيقة بعد خلعه، أو طفح أو تشقق أو جلد متصلب: اسأل الأخصائي أو طبيبًا.",
+                "الجهاز يؤلمك: حدد المكان بالضبط. ولا تضع بطانة فوق المكان المؤلم بنفسك، فقد تزيد الضغط.",
+            ],
+            "care_title": "كل يوم",
+            "care": [
+                "انظر إلى الجلد من كل ناحية صباحًا ومساءً. المرآة تساعدك في رؤية الخلف.",
+                "اغسل الجلد وجففه جيدًا، ونظف الجزء الذي يلمسه.",
+                "إذا كان إحساسك بهذه الذراع أقل، فافحصها أكثر، وأبعدها عن الماء الساخن والشمس القوية.",
+            ],
+        },
+        "arm_ask_note": "بعد البتر، يقترح الدليل الوطني في النرويج مقابلة فريق متخصص خلال شهر، وتركيب الجهاز خلال 6 أشهر إذا كان الشخص يحتاجه. "
+        "وينصح أيضًا بعدم استخدام الرباط الضاغط العادي للتورم، فاسأل الطبيب عما تستخدمه. ويختلف ذلك من شخص لآخر، وعند الأطفال حسب نموهم.\n\n"
+        "من [الدليل النرويجي](https://files.magicapp.org/guideline/e910b12f-5921-4e26-ba8e-a7a18df60d0b/published_guideline_3491-2_1.pdf)، وصفحات <bdi>Amputee Coalition</bdi> عن [الأسئلة](https://amputee-coalition.org/resources/upper-limb-loss-questions/) و[الجلد](https://amputee-coalition.org/resources/skin-care-101/). وبعض الأسئلة من عندي. ولا يغني هذا عن الطبيب.",
         "what_ref": "ما الموجود بجانب اليد؟",
         "card": "بطاقة بنكية أو بطاقة هوية (85.6 × 54 مم)",
         "a4": "ورقة A4 (297 × 210 مم)",
