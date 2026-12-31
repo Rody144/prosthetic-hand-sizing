@@ -24,7 +24,7 @@ from hand_sizing.truesize import PX_PER_MM, measure_points, save_true_size
 from hand_sizing.wrist import bend_angle, in_order, points_usable, wrist_enough
 from arm import FORE_TO_UPPER, LENGTHS, LIMITS, SHORT, SWAPPED, TAPE, elbow_room, forearm_change, tape_mm, upper_from_height
 from overlay import PADDING_MM, axes, draw_palm, inside_length, limb_size, room, smallest_size, to_edge
-from sheet import save_arm_page, save_follow_up, save_palm_page, save_sheet, save_training_page
+from sheet import save_arm_page, save_clinic_page, save_follow_up, save_palm_page, save_sheet, save_training_page
 from texts import SIZING_RANGE, SPACE, TEXTS
 
 # The free Space runs on ZeroGPU, which won't start unless one function is
@@ -57,6 +57,7 @@ MUCH_BIGGER = 15  # %, one place that adds this much is worth a second look. My 
 LIMB_POINTS = 5  # to work out the smallest size
 PALM_MM = 10  # the same for a point right next to the wrist
 WHICH = ("age", "arm", "wrist", "elbow")  # the questions to choose a design
+CLINIC = ("side", "level", "cause", "since", "before", "now", "want", "visit")  # for the page before the first visit
 WAYS = ("down", "up")  # towards the palm, towards the back of the hand
 LANGUAGES = [("English", "en"), ("العربية", "ar")]
 
@@ -109,7 +110,7 @@ bdi { white-space: nowrap; }
 [dir=rtl] .copy label > span { padding-right: 2.5rem; }
 /* Arabic and English lines in the same message */
 .copy textarea { unicode-bidi: plaintext; text-align: start; }
-[dir=rtl] .size label > span, [dir=rtl] .long-choices span, [dir=rtl] #arm label span, [dir=rtl] #arm [data-testid="block-info"], [dir=rtl] #length label span, [dir=rtl] #length [data-testid="block-info"] { direction: rtl; }
+[dir=rtl] .size label > span, [dir=rtl] .long-choices span, [dir=rtl] #arm label span, [dir=rtl] #arm [data-testid="block-info"], [dir=rtl] #clinic label span, [dir=rtl] #length label span, [dir=rtl] #length [data-testid="block-info"] { direction: rtl; }
 """
 
 
@@ -724,6 +725,46 @@ def check_length(*values):
     return "\n\n".join([*lines, f"*{t['length_note']}*"])
 
 
+def clinic_choices(key, lang):
+    return [(label, value) for value, label in TEXTS[lang]["clinic_ask"][key][1].items()]
+
+
+def make_clinic_page(tool, age, *values):
+    # answers in any language, the page for the clinic is in English
+    *answers, lang = values
+    asked, tape = answers[:len(CLINIC)], answers[len(CLINIC):]
+    t, no_page = TEXTS[lang], gr.update(value=None, visible=False)
+    years = years_old(age)
+    if years is None and (age or "").strip():
+        return t["clinic_odd_age"], no_page
+    given = {key: [a] if isinstance(a, str) else list(a or []) for key, a in zip(CLINIC, asked)}
+    if len(given["now"]) > 1 and "fine" in given["now"]:
+        given["now"].remove("fine")
+    for key in ("level", "side"):
+        if not given[key]:
+            return t["which_missing"].format(question=t["clinic_ask"][key][0]), no_page
+    mm = {key: tape_mm(text, key) for key, text in zip(LIMITS, tape)}
+    pages = []
+    for code in ("en", "ar") if lang == "ar" else ("en",):
+        words = TEXTS[code]
+        page = words["clinic_page"]
+        rows = [(words["clinic_age"], f"{years:g}" if years else page["empty"])]
+        for key in CLINIC:
+            question, labels = words["clinic_ask"][key]
+            # the order of the list, not of the clicks, and without "you can tick more than one"
+            chosen = [label for value, label in labels.items() if value in given[key]]
+            rows.append((re.split(r"(?<=[?؟.]) ", question.split(". ", 1)[1])[0].rstrip("."), " / ".join(chosen) or page["empty"]))
+        rows[0] = (rows[0][0].split(". ", 1)[1], rows[0][1])
+        numbers = [page["hand"].format(length=f"{tool['length']:.0f}", palm=f"{tool['palm']:.0f}")] if tool and tool["trusted"] else []
+        numbers += [f"{page['arm'][key]}: {value / 10:.1f} {page['cm']}" for key, value in mm.items() if value]
+        urgent = [words["clinic_ask"]["now"][1][key] for key in ("infection", "wound") if key in given["now"]]
+        pages.append((page, page["first"].format(what=" / ".join(urgent)) if urgent else "", rows, numbers, [SPACE], code == "ar"))
+    path = new_file("before_the_visit.pdf")
+    save_clinic_page(path, pages)
+    lines = [t["clinic_urgent"]] if "infection" in given["now"] else []
+    return "\n\n".join([*lines, t["clinic_ready"]]), gr.update(value=str(path), label=t["clinic_file"], visible=True)
+
+
 def compare_parts(tool, lang):
     # the box to compare with a ruler, what the tool measured, and empty places for the ruler and the answer
     return gr.update(visible=tool is not None, open=False), tool, "", "", "", gr.update(value="", visible=False)
@@ -1101,6 +1142,14 @@ def set_language(lang):
         *(gr.update(label=label, info=info or None, value="") for label, info in t["length_fields"].values()),
         t["length_go"],
         "",
+        gr.update(label=t["clinic_box"]),
+        t["clinic_help"],
+        gr.update(label=t["clinic_age"], value=""),
+        *(gr.update(label=t["clinic_ask"][key][0], choices=clinic_choices(key, lang), value=[] if key in ("now", "want", "visit") else None) for key in CLINIC),
+        t["clinic_go"],
+        "",
+        gr.update(value=None, visible=False, label=t["clinic_file"]),
+        t["clinic_note"],
         gr.update(label=t["fit_box"], visible=False),
         t["fit_help"],
         gr.update(label=t["fit_size"]),
@@ -1150,6 +1199,16 @@ with gr.Blocks(title="Prosthetic Hand Sizing", css=CSS, head=UPLOAD, delete_cach
         length_numbers = [gr.Textbox(label=label, info=info or None, max_lines=1) for label, info in en["length_fields"].values()]
         length_go = gr.Button(en["length_go"], variant="secondary")
         length_text = gr.Markdown()
+    with gr.Accordion(en["clinic_box"], open=False, elem_id="clinic") as clinic_box:
+        clinic_help = gr.Markdown(en["clinic_help"])
+        clinic_age = gr.Textbox(label=en["clinic_age"], max_lines=1)
+        clinic_answers = [
+            (gr.CheckboxGroup if key in ("now", "want", "visit") else gr.Radio)(clinic_choices(key, "en"), label=en["clinic_ask"][key][0], elem_classes="long-choices")
+            for key in CLINIC]
+        clinic_go = gr.Button(en["clinic_go"], variant="secondary")
+        clinic_text = gr.Markdown()
+        clinic_file = gr.DownloadButton(en["clinic_file"], visible=False)
+        clinic_note = gr.Markdown(en["clinic_note"])
     with gr.Row():
         with gr.Column():
             tips = gr.Markdown(en["tips"])
@@ -1300,12 +1359,14 @@ with gr.Blocks(title="Prosthetic Hand Sizing", css=CSS, head=UPLOAD, delete_cach
     page += [palm_box, palm_help, palm_file, which_box, which_help, *questions, which_go, which_text]
     page += [arm_box, arm_help, arm_side, *arm_numbers, arm_go, arm_text, arm_sheet, arm_ask_box, arm_ask, arm_tips_box, arm_tips_text, arm_open_box, arm_open]
     page += [length_box, length_help, *length_numbers, length_go, length_text]
+    page += [clinic_box, clinic_help, clinic_age, *clinic_answers, clinic_go, clinic_text, clinic_file, clinic_note]
     page += [fit_box, fit_help, fit_size, fit_board, limb, fit_text, fit_undo, fit_note, fit_snap, fit_sheet]
     which_go.click(show_design, [*questions, design, lang], [which_text, design], api_name=False).then(
         lambda age, arm: gr.update(open=True) if which_design(age, arm, None, None)[0] == "above" else gr.skip(),
         questions[:2], arm_box, api_name=False, show_progress="hidden")
     arm_go.click(check_arm, [arm_side, *arm_numbers, lang], [arm_text, arm_sheet], api_name=False)
     length_go.click(check_length, [*length_numbers, lang], length_text, api_name=False)
+    clinic_go.click(make_clinic_page, [tool, clinic_age, *clinic_answers, *arm_numbers[:-1], lang], [clinic_text, clinic_file], api_name=False)
     palm_box.expand(palm_page, lang, palm_file, api_name=False, show_progress="hidden")
     after_go.click(check_after, [found, lang], [after_text, after_line], api_name=False)
     after_box.expand(follow_up_page, lang, after_page, api_name=False, show_progress="hidden")

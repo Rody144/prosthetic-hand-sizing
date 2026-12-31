@@ -161,6 +161,32 @@ def save_arm_page(path: Path, t: dict, side: str, numbers: list[str], means: lis
     page.image.save(path, resolution=DPI, save_all=True, append_images=[second.image])
 
 
+def save_clinic_page(path: Path, pages: list[tuple]) -> None:
+    # the same answers on every page, one language each: (texts, what to look at first, [(question, answer)], numbers, small, right to left)
+    images = []
+    for t, first, rows, numbers, small, rtl in pages:
+        page = Page(rtl)
+        page.write(t["title"], 42, bold=True, gap=6)
+        page.write(t["how"], 22, color="#666666", gap=14)
+        if first:
+            page.write(first, 25, bold=True, color="#b00020", gap=14)
+        for question, answer in rows:
+            page.write(question, 19, color="#666666", gap=0)
+            page.write(answer, 24, bold=True, gap=12)
+        if numbers:
+            page.y += 8
+            page.write(t["numbers"], 26, bold=True, gap=6)
+            for line in [*numbers, t["again"]]:
+                page.write(line, 22, gap=4)
+        page.y += 22
+        for line in t["fill"]:
+            page.write(line, 22, gap=20)
+        for line in small:
+            page.write(line, 17, color="#666666", gap=2)
+        images.append(page.image)
+    images[0].save(path, resolution=DPI, save_all=True, append_images=images[1:])
+
+
 def palm_scale(page: Page, title: str, bands: list[tuple[float, float, int]], from_right: bool) -> None:
     # mm from the thick line, and under them the print size for each palm width
     draw, side = page.draw, -1 if from_right else 1

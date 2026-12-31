@@ -207,6 +207,51 @@ TEXTS = {
         },
         "length_note": "The rule is from a [Red Cross guide](https://www.icrc.org/sites/default/files/external/doc/en/assets/files/other/eng-trans-humeral.pdf) for arms above the elbow: the forearm with a hook should be 1 to 2 cm shorter than the other side. I use the same for a hand and for arms below the elbow. "
         "A tape can be 1 cm off, so small differences don't count. If the person can't reach their mouth or the table easily, that matters more than the numbers.",
+        "clinic_box": "Going to a clinic? Make a page to send before the first visit",
+        "clinic_help": "Answer what you can, and you get a PDF in English for the clinic. If you use the tool in Arabic, the second page is the same thing in Arabic, so you know what you are sending.\n\n"
+        "- The tool doesn't send it to anyone. You decide who gets it.\n"
+        "- Don't write a name here. There is a line for it on the page, to fill in by hand.\n"
+        "- If you measured a hand or an arm on this page before, the numbers are added.",
+        "clinic_age": "1. Age of the person",
+        "clinic_ask": {
+            "side": ("2. Which side needs the device?", {"right": "Right", "left": "Left", "both": "Both"}),
+            "level": ("3. Where does the arm or hand end?", {
+                "fingers": "Some fingers are missing", "palm": "In the palm", "wrist": "At the wrist", "below": "Between the wrist and the elbow",
+                "elbow": "At the elbow", "above": "Between the elbow and the shoulder", "shoulder": "At the shoulder",
+            }),
+            "cause": ("4. What happened?", {"born": "Born this way", "injury": "An injury", "illness": "An illness", "skip": "I'd rather not say"}),
+            "since": ("5. How long ago?", {"new": "Less than 3 months", "year": "3 to 12 months", "old": "More than a year", "born": "Since birth"}),
+            "before": ("6. A device before?", {"never": "Never had one", "uses": "Uses one now", "stopped": "Had one and stopped using it"}),
+            "now": ("7. How is the arm now? You can tick more than one", {
+                "infection": "Skin is red, hot and swollen, or something leaks from it", "wound": "A wound that hasn't healed", "pain": "Pain at the end of the arm",
+                "phantom": "Pain in the part that isn't there", "touch": "The skin is numb, or hurts when touched", "stiff": "The shoulder, elbow or wrist doesn't move all the way", "fine": "None of these",
+            }),
+            "want": ("8. What matters most to the person? You can tick more than one", {
+                "eat": "Eating and drinking", "dress": "Getting dressed and washing", "school": "School or writing", "work": "Work", "home": "Cooking and housework",
+                "play": "Sport, playing or a bike", "look": "How it looks", "care": "Looking after children or family",
+            }),
+            "visit": ("9. About the visit. You can tick more than one", {
+                "far": "Lives more than 2 hours away", "language": "Needs someone who speaks Arabic", "video": "Can join a video call first", "photos": "Can send photos of the arm",
+            }),
+        },
+        "clinic_go": "Make the page",
+        "clinic_urgent": "### ⚠️ See a doctor first\nRed, hot and swollen skin, or something leaking, can be an infection. Don't wait for the clinic visit.",
+        "clinic_odd_age": "This age doesn't look right. Write it in years, like 7.",
+        "clinic_ready": "The page is ready. Read it before you send it.",
+        "clinic_file": "Download the page for the clinic (PDF)",
+        "clinic_note": "The questions are my choice. They follow what [a US guideline](https://www.healthquality.va.gov/HEALTHQUALITY/guidelines/Rehab/ULA/VADODULACPG_ProviderSummary_Final_508.pdf) says to check and what [a prosthetics clinic](https://hangerclinic.com/wp-content/uploads/what-happens-at-the-first-appointment.pdf) says it asks at the first visit. Your clinic may have its own form, so ask first.",
+        "clinic_page": {
+            "title": "Before the first visit",
+            "how": "Filled in at home by the person or the family. No clinician has checked it.",
+            "first": "Please look at this first: {what}",
+            "empty": "Not answered",
+            "numbers": "Measured at home",
+            "hand": "Other hand, from a photo: length {length} mm, palm width {palm} mm",
+            "arm": {"limb": "Shorter arm, acromion to its end", "upper": "Other arm, acromion to olecranon", "fore": "Other arm, lateral epicondyle to thumb tip", "armpit": "Shorter arm, around it near the armpit", "middle": "Shorter arm, around it halfway"},
+            "cm": "cm",
+            "again": "Please measure again before making anything.",
+            "fill": ["Name: ______________________________   Phone: ______________________________", "In the person's own words: ______________________________________________"],
+        },
         "what_ref": "What's next to the hand?",
         "card": "Bank / ID card (85.6 × 54 mm)",
         "a4": "A4 paper (297 × 210 mm)",
@@ -846,6 +891,51 @@ TEXTS = {
         },
         "length_note": "القاعدة من [دليل للصليب الأحمر](https://www.icrc.org/sites/default/files/external/doc/en/assets/files/other/eng-trans-humeral.pdf) للأذرع فوق الكوع: الساعد مع الخطاف يكون أقصر من الناحية الأخرى بـ 1 إلى 2 سم. وأستخدم القاعدة نفسها لليد وللأذرع تحت الكوع. "
         "شريط القياس قد يخطئ 1 سم، فلا تهتم بالفروق الصغيرة. وإذا كان الشخص لا يصل إلى فمه أو إلى الطاولة بسهولة، فهذا أهم من الأرقام.",
+        "clinic_box": "ستذهب إلى عيادة؟ جهّز ورقة ترسلها قبل أول زيارة",
+        "clinic_help": "أجب عما تعرفه، وستحصل على ملف PDF بالإنجليزية للعيادة. والصفحة الثانية هي الكلام نفسه بالعربية، لتعرف ماذا ترسل.\n\n"
+        "- الأداة لا ترسل الورقة لأحد. أنت تقرر من يستلمها.\n"
+        "- لا تكتب الاسم هنا. له سطر في الورقة تملؤه بيدك.\n"
+        "- إذا قست يدًا أو ذراعًا في هذه الصفحة قبل ذلك، فستضاف الأرقام.",
+        "clinic_age": "1. عمر الشخص",
+        "clinic_ask": {
+            "side": ("2. أي ناحية تحتاج الجهاز؟", {"right": "اليمنى", "left": "اليسرى", "both": "الاثنتان"}),
+            "level": ("3. أين تنتهي الذراع أو اليد؟", {
+                "fingers": "بعض الأصابع غير موجودة", "palm": "في الكف", "wrist": "عند الرسغ", "below": "بين الرسغ والكوع",
+                "elbow": "عند الكوع", "above": "بين الكوع والكتف", "shoulder": "عند الكتف",
+            }),
+            "cause": ("4. ما السبب؟", {"born": "منذ الولادة", "injury": "إصابة", "illness": "مرض", "skip": "أفضل ألا أقول"}),
+            "since": ("5. منذ متى؟", {"new": "أقل من 3 أشهر", "year": "من 3 إلى 12 شهرًا", "old": "أكثر من سنة", "born": "منذ الولادة"}),
+            "before": ("6. هل كان هناك جهاز من قبل؟", {"never": "لم يستخدم جهازًا من قبل", "uses": "يستخدم جهازًا الآن", "stopped": "كان عنده جهاز وتوقف عن استخدامه"}),
+            "now": ("7. كيف حال الذراع الآن؟ يمكنك اختيار أكثر من إجابة", {
+                "infection": "الجلد أحمر وساخن ومتورم، أو يخرج منه سائل", "wound": "جرح لم يلتئم", "pain": "ألم في نهاية الذراع",
+                "phantom": "ألم في الجزء غير الموجود", "touch": "الجلد لا يحس، أو يؤلم عند اللمس", "stiff": "الكتف أو الكوع أو الرسغ لا يتحرك حركة كاملة", "fine": "لا شيء من هذا",
+            }),
+            "want": ("8. ما الأهم بالنسبة للشخص؟ يمكنك اختيار أكثر من إجابة", {
+                "eat": "الأكل والشرب", "dress": "اللبس والاغتسال", "school": "المدرسة أو الكتابة", "work": "العمل", "home": "الطبخ وأعمال البيت",
+                "play": "الرياضة أو اللعب أو الدراجة", "look": "شكل الجهاز", "care": "رعاية الأطفال أو الأسرة",
+            }),
+            "visit": ("9. عن الزيارة. يمكنك اختيار أكثر من إجابة", {
+                "far": "يسكن على بعد أكثر من ساعتين", "language": "يحتاج إلى شخص يتكلم العربية", "video": "يستطيع عمل مكالمة فيديو أولًا", "photos": "يستطيع إرسال صور للذراع",
+            }),
+        },
+        "clinic_go": "جهّز الورقة",
+        "clinic_urgent": "### ⚠️ اذهب إلى طبيب أولًا\nالجلد الأحمر الساخن المتورم، أو خروج سائل منه، قد يكون التهابًا. لا تنتظر موعد العيادة.",
+        "clinic_odd_age": "هذا العمر لا يبدو صحيحًا. اكتبه بالسنوات، مثل 7.",
+        "clinic_ready": "الورقة جاهزة. اقرأها قبل أن ترسلها.",
+        "clinic_file": "نزّل الورقة للعيادة (PDF)",
+        "clinic_note": "الأسئلة من اختياري، وتتبع ما يقول [دليل أمريكي](https://www.healthquality.va.gov/HEALTHQUALITY/guidelines/Rehab/ULA/VADODULACPG_ProviderSummary_Final_508.pdf) إنه يُفحص، وما تقول [عيادة أطراف صناعية](https://hangerclinic.com/wp-content/uploads/what-happens-at-the-first-appointment.pdf) إنها تسأل عنه في أول زيارة. وقد يكون لعيادتك نموذج خاص بها، فاسأل أولًا.",
+        "clinic_page": {
+            "title": "قبل أول زيارة",
+            "how": "ملأها الشخص أو الأسرة في البيت، ولم يراجعها أخصائي.",
+            "first": "من فضلك انظر إلى هذا أولًا: {what}",
+            "empty": "بدون إجابة",
+            "numbers": "قياسات من البيت",
+            "hand": "اليد الأخرى من صورة: الطول {length} مم، وعرض الكف {palm} مم",
+            "arm": {"limb": "الذراع الأقصر: من نقطة الكتف إلى نهايتها", "upper": "الذراع الأخرى: من نقطة الكتف إلى أسفل الكوع", "fore": "الذراع الأخرى: من عظمة الكوع الخارجية إلى طرف الإبهام", "armpit": "الذراع الأقصر: محيطها قرب الإبط", "middle": "الذراع الأقصر: محيطها في منتصفها"},
+            "cm": "سم",
+            "again": "من فضلك قِس مرة أخرى قبل صنع أي شيء.",
+            "fill": ["الاسم: ______________________________   الهاتف: ______________________________", "بكلمات الشخص نفسه: ______________________________________________"],
+        },
         "what_ref": "ما الموجود بجانب اليد؟",
         "card": "بطاقة بنكية أو بطاقة هوية (85.6 × 54 مم)",
         "a4": "ورقة A4 (297 × 210 مم)",
