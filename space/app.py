@@ -1265,9 +1265,9 @@ def visitor_language(request: gr.Request):
 
 en = TEXTS["en"]
 
-# delete uploaded photos every hour (they're only needed for the measurement)
+# look every 5 minutes and delete what's older than 55, so a photo never stays more than an hour
 UPLOAD = f"<script>{Path(__file__).with_name('upload.js').read_text(encoding='utf-8')}</script>"
-with gr.Blocks(title="Prosthetic Hand Sizing", css=CSS, head=UPLOAD, delete_cache=(3600, 3600)) as demo:
+with gr.Blocks(title="Prosthetic Hand Sizing", css=CSS, head=UPLOAD, delete_cache=(300, 3300)) as demo:
     lang = gr.Radio(LANGUAGES, value="en", label="Language / اللغة")
     intro = gr.Markdown(en["intro"])
     with gr.Accordion(en["which_box"], open=False, elem_id="which") as which_box:

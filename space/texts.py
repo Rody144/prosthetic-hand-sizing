@@ -257,7 +257,7 @@ TEXTS = {
         "- One person per line: **code, age, palm width, hand length**. Copying four columns from a spreadsheet works too.\n"
         "- Measure the other hand, in mm or cm. Leave the age or the length empty if you don't have it.\n"
         "- **No names.** Use a code or a number with a digit in it. Anything else is replaced by the line number in the result.\n"
-        "- The numbers go to the server this page runs on. The file with the result is deleted within a couple of hours.",
+        "- The numbers go to the server this page runs on. The file with the result is deleted within an hour.",
         "people_list": "The list",
         "people_go": "Work out the sizes",
         "people_file": "Download the table (CSV)",
@@ -972,7 +972,7 @@ TEXTS = {
         "- كل شخص في سطر: **الرمز، العمر، عرض الكف، طول اليد**. ويمكنك نسخ أربعة أعمدة من جدول.\n"
         "- قس اليد الأخرى، بالمليمتر أو السنتيمتر. اترك العمر أو الطول فارغًا إذا لم تعرفه.\n"
         "- **لا تكتب أسماء.** استخدم رقمًا أو رمزًا فيه رقم. وأي شيء آخر يظهر مكانه رقم السطر في النتيجة.\n"
-        "- تُرسل الأرقام إلى الخادم الذي تعمل عليه الصفحة. ويُحذف ملف النتيجة خلال ساعتين تقريبًا.",
+        "- تُرسل الأرقام إلى الخادم الذي تعمل عليه الصفحة. ويُحذف ملف النتيجة خلال ساعة.",
         "people_list": "القائمة",
         "people_go": "احسب المقاسات",
         "people_file": "نزّل الجدول (CSV)",

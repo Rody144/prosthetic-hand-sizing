@@ -80,3 +80,8 @@ def test_nothing_or_too_much():
     many = "\n".join(f"{n}, 30, 78, 180" for n in range(app.MOST_PEOPLE + 1))
     assert str(app.MOST_PEOPLE) in app.size_people(many, "en")[0]
     assert len(table(many.split("\n", 1)[1])[1]) == app.MOST_PEOPLE
+
+
+def test_files_are_gone_within_an_hour():
+    # the page promises it
+    assert sum(app.demo.delete_cache) <= 3600
