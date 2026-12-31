@@ -283,6 +283,8 @@ If you measured the healthy hand first, you get one final size: the bigger of th
 
 A real arm can turn and move a little inside the palm, so the demo tries up to 5 degrees and a few mm and keeps the best place. Without that, clicks that were 2 mm off could change the size by 25 points. Now 1 mm changes it by 5 at most on this drawing, and 2 mm by 5 or 10.
 
+A finger on a phone easily misses by 2 or 3 mm, so every click also moves to the strongest edge within 4 mm. With that on, clicks up to 3 mm off changed the size by 5 points at most on the same drawing. I also tried it on 39 real hand photos (BHaM, blue table) with clicks 3 mm off: 90% ended up within 0.6 mm of the outline of the hand. With 19 of those hands pasted on a wood or skin-coloured table with a shadow, it was within 1 mm. The outline came from a program and not from a person, and it goes wrong on bracelets, so there is a box to turn it off.
+
 It's made for a photo of the hand that needs the device. The tool can't measure a hand without fingers, but it only needs the card for this, and the arm can come from any side of the photo. On the healthy hand the palm goes past the blue line, because the size makes the outside of the print as wide as the healthy hand.
 
 I took the outline from the Phoenix v3 file. It's a flat view, so it can't show the thickness of the hand, and a hand is higher than the card, so it looks a few percent bigger than it is. I didn't measure the UnLimbited Phoenix file, and I haven't compared the picture with a real print yet.

@@ -21,7 +21,7 @@ from hand_sizing.measure import scaling_percent
 from hand_sizing.pipeline import MeasureError, flatten_photo, measure_photo
 from hand_sizing.truesize import PX_PER_MM, measure_points, save_true_size
 from hand_sizing.wrist import bend_angle, in_order, points_usable, wrist_enough
-from overlay import PADDING_MM, draw_palm, inside_length, limb_size, room, smallest_size
+from overlay import PADDING_MM, draw_palm, inside_length, limb_size, room, smallest_size, to_edge
 from sheet import save_follow_up, save_palm_page, save_sheet
 from texts import SIZING_RANGE, SPACE, TEXTS
 
@@ -341,9 +341,11 @@ def healthy_by_ruler(tool, palm, healthy):
     return {"percent": scale_for(DESIGNS[tool["design"]], palm, palm).percent, "palm": palm, "ruler": True}
 
 
-def add_limb_point(path, limb, percent, lang, beside, click: gr.SelectData):
+def add_limb_point(path, limb, percent, lang, beside, snap, click: gr.SelectData):
     if len(limb) < LIMB_POINTS and on_photo(click):
-        limb = limb + [[v / SHOWN_PX_PER_MM for v in click.index]]
+        point = [v / SHOWN_PX_PER_MM for v in click.index]
+        clean = cv2.imread(path, cv2.IMREAD_REDUCED_COLOR_2) if snap and path else None
+        limb = limb + [point if clean is None else to_edge(clean, point, SHOWN_PX_PER_MM)]
     return *show_palm(path, limb, percent, lang, beside), final_sheet(path, limb, lang, beside)
 
 
@@ -952,6 +954,7 @@ def set_language(lang):
         "",
         gr.update(value=t["undo"]),
         t["fit_note"],
+        gr.update(label=t["fit_snap"], info=t["fit_snap_info"]),
         gr.update(value=None, visible=False, label=t["fit_sheet"]),
     )
 
@@ -1032,6 +1035,7 @@ with gr.Blocks(title="Prosthetic Hand Sizing", css=CSS, head=UPLOAD, delete_cach
                 fit_sheet = gr.DownloadButton(en["fit_sheet"], visible=False)
                 healthy, beside = gr.State(None), gr.State(None)
                 fit_undo = gr.Button(en["undo"], size="sm")
+                fit_snap = gr.Checkbox(True, label=en["fit_snap"], info=en["fit_snap_info"])
                 fit_note = gr.Markdown(en["fit_note"])
 
     with gr.Accordion(en["palm_box"], open=False, elem_id="palm") as palm_box:
@@ -1087,7 +1091,7 @@ with gr.Blocks(title="Prosthetic Hand Sizing", css=CSS, head=UPLOAD, delete_cach
         done.then(**fit_start)
     fitting = [download, limb, fit_size, lang, beside]
     fitted = [fit_board, limb, fit_text, fit_sheet]
-    fit_board.select(add_limb_point, fitting, fitted, **clicks, concurrency_id="fit")
+    fit_board.select(add_limb_point, [*fitting, fit_snap], fitted, **clicks, concurrency_id="fit")
     fit_undo.click(undo_limb_point, fitting, fitted, **clicks, concurrency_id="fit")
     # only the last place of the slider matters
     fit_size.input(resize_palm, fitting, [fit_board, fit_text], api_name=False, show_progress="hidden", trigger_mode="always_last")
@@ -1117,7 +1121,7 @@ with gr.Blocks(title="Prosthetic Hand Sizing", css=CSS, head=UPLOAD, delete_cach
     page += [wrist_box, wrist_help, *(part for side in sides for part in side), wrist_text, wrist_line]
     page += [after_box, after_help, found, after_go, after_text, after_line, after_note, after_page]
     page += [palm_box, palm_help, palm_file, which_box, which_help, *questions, which_go, which_text]
-    page += [fit_box, fit_help, fit_size, fit_board, limb, fit_text, fit_undo, fit_note, fit_sheet]
+    page += [fit_box, fit_help, fit_size, fit_board, limb, fit_text, fit_undo, fit_note, fit_snap, fit_sheet]
     which_go.click(show_design, [*questions, design, lang], [which_text, design], api_name=False)
     palm_box.expand(palm_page, lang, palm_file, api_name=False, show_progress="hidden")
     after_go.click(check_after, [found, lang], [after_text, after_line], api_name=False)

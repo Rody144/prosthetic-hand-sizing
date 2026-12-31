@@ -401,7 +401,7 @@ def test_trying_the_palm_on_a_photo(tmp_path, lang):
     assert not app.start_palm(None, None, "phoenix", lang)[0]["visible"]
 
     def click(limb, x, y):
-        return app.add_limb_point(path, limb, 125, lang, None, SimpleNamespace(index=[x, y]))[1:3]
+        return app.add_limb_point(path, limb, 125, lang, None, True, SimpleNamespace(index=[x, y]))[1:3]
 
     limb, text = click([], 300, 900)
     assert text == t["fit_clicks"][1]
@@ -468,7 +468,7 @@ def test_one_size_from_both_hands(tmp_path, lang, monkeypatch):
 
     def last_click(percent, design="phoenix", ruler=False):
         beside = {"percent": percent, "palm": 0.65 * percent, "ruler": ruler, "design": design}
-        text, page = app.add_limb_point(path, limb[:4], 100, lang, beside, SimpleNamespace(index=[590, 750]))[2:]
+        text, page = app.add_limb_point(path, limb[:4], 100, lang, beside, True, SimpleNamespace(index=[590, 750]))[2:]
         return text, page
 
     # the bigger one wins
@@ -512,3 +512,35 @@ def test_a_small_miss_does_not_change_the_size_much():
     import cv2
 
     assert abs(min(cv2.pointPolygonTest(inside, (float(x), float(y)), True) for x, y in points[2:]) - space) < 0.1
+
+
+def test_a_click_moves_to_the_edge_of_the_hand():
+    import cv2
+    from overlay import to_edge
+
+    # skin on a grey table with a soft shadow next to it, 5 px per mm. The edge is at 60 mm
+    photo = np.full((600, 600, 3), 150, np.uint8)
+    photo[:, 300:340] = 95
+    photo = cv2.GaussianBlur(photo, (0, 0), 8)
+    photo[:, :300] = (120, 150, 205)
+    for x in (57, 59, 60, 61, 63):
+        moved = to_edge(photo, [x, 70], 5)
+        assert abs(moved[0] - 60) < 0.5 and abs(moved[1] - 70) < 0.5
+    # nothing close enough, or right at the corner of the photo
+    assert to_edge(photo, [40, 70], 5) == [40, 70]
+    assert to_edge(photo, [0, 0], 5) == [0, 0]
+    assert to_edge(photo, [119.8, 119.8], 5) == [119.8, 119.8]
+
+
+def test_the_edge_can_be_turned_off(tmp_path):
+    from types import SimpleNamespace
+
+    import cv2
+
+    photo = np.full((1200, 1200, 3), 150, np.uint8)
+    photo[:, :600] = (120, 150, 205)
+    path = str(tmp_path / "hand.jpg")
+    cv2.imwrite(path, photo)
+    click = SimpleNamespace(index=[310, 250])
+    on, off = (app.add_limb_point(path, [], 100, "en", None, snap, click)[1][0] for snap in (True, False))
+    assert abs(on[0] - 60) < 0.5 and off == [62, 50]

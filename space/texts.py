@@ -131,6 +131,8 @@ TEXTS = {
             "**Now click on one side of the palm, at its widest place.**",
             "**Now click on the other side of the palm, at its widest place.**",
         ],
+        "fit_snap": "Move my clicks to the edge of the hand",
+        "fit_snap_info": "Up to 4 mm. If a point jumps to a sleeve, a bracelet or a shadow, untick this, remove the point and click again.",
         "fit_out": "⚠️ Part of the palm is past the blue line, so it won't go in at this size.",
         "fit_smallest": "### Smallest size: {size}%\n\nThere, the wrist and the points you clicked have at least {padding} mm of room. That's only for the hand that needs the device. To compare it with the healthy hand, measure the healthy hand first, then this one.",
         "fit_final": "### Print at {size}%",
@@ -148,7 +150,7 @@ TEXTS = {
         "fit_long": "The palm is longer than the space. That's normal for the healthy hand. For the hand that needs the device, try a bigger size.",
         "fit_note": (
             "The shape comes from the [Phoenix v3](https://www.thingiverse.com/thing:4056253) file (by e-NABLE, CC BY). The UnLimbited Phoenix is close to it, but I didn't measure its file. "
-            "The hand is higher than the card, so it looks a few percent bigger than it is. The picture can't show how thick the hand is, so also check that with a ruler. Zoom in to click: a miss of 1 or 2 mm can change the size by 5 to 10%."
+            "The hand is higher than the card, so it looks a few percent bigger than it is. The picture can't show how thick the hand is, so also check that with a ruler. Zoom in to click, then check that every red circle is on the edge of the hand: a miss of a few mm can change the size by 5 to 10%."
         ),
         "first_point": "Click on the first point.",
         "second_point": "Now click on the second point.",
@@ -560,6 +562,8 @@ TEXTS = {
             "**والآن اضغط على أحد جانبي الكف، عند أعرض مكان فيه.**",
             "**والآن اضغط على الجانب الآخر من الكف، عند أعرض مكان فيه.**",
         ],
+        "fit_snap": "انقل النقاط إلى حافة اليد تلقائيًا",
+        "fit_snap_info": "بحد أقصى 4 مم. إذا انتقلت نقطة إلى كُم أو سوار أو ظل، فأوقف هذا الاختيار، ثم احذف النقطة واضغط من جديد.",
         "fit_out": "⚠️ جزء من الكف خارج الخط الأزرق، فلن يدخل بهذا الحجم.",
         "fit_smallest": "### أصغر حجم مناسب: {size}%\n\nعنده يبقى {padding} مم على الأقل حول الرسغ والنقاط التي ضغطت عليها. هذا الرقم لليد التي تحتاج الجهاز فقط. ولمقارنته باليد السليمة، قِس اليد السليمة أولًا ثم هذه اليد.",
         "fit_final": "### اطبع بحجم {size}%",
@@ -577,7 +581,7 @@ TEXTS = {
         "fit_long": "الكف أطول من المساحة المتاحة. هذا طبيعي لليد السليمة. أما اليد التي تحتاج الجهاز فجرّب لها حجمًا أكبر.",
         "fit_note": (
             "الشكل مأخوذ من ملف [<bdi>Phoenix v3</bdi>](https://www.thingiverse.com/thing:4056253) (من <bdi>e-NABLE</bdi>، برخصة <bdi>CC BY</bdi>). وتصميم <bdi>UnLimbited Phoenix</bdi> قريب منه، لكني لم أقِس ملفه. "
-            "اليد أعلى من البطاقة، فتظهر أكبر من حقيقتها قليلًا. والصورة لا تُظهر سُمك اليد، فراجعه بالمسطرة أيضًا. وكبّر الصورة عند الضغط، فالخطأ بمقدار 1 أو 2 مم قد يغيّر الحجم 5 إلى 10%."
+            "اليد أعلى من البطاقة، فتظهر أكبر من حقيقتها قليلًا. والصورة لا تُظهر سُمك اليد، فراجعه بالمسطرة أيضًا. وكبّر الصورة عند الضغط، ثم تأكد أن كل دائرة حمراء على حافة اليد، فالخطأ بمقدار بضعة ملليمترات قد يغيّر الحجم 5 إلى 10%."
         ),
         "first_point": "اضغط على النقطة الأولى.",
         "second_point": "والآن اضغط على النقطة الثانية.",

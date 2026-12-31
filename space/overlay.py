@@ -13,7 +13,31 @@ WALLS = np.array([[SHAPE["inside"][0][0], -300], *SHAPE["inside"], [SHAPE["insid
 NARROWEST = DESIGNS["phoenix-v3"].inside_mm
 PADDING_MM = 2  # the least room to keep for the padding. My own choice
 MOST_TURN = 5  # degrees. Two clicks that are 2 mm off turn a 50 mm wrist that much
+EDGE_MM = 4  # how far a click can move to reach the edge of the hand
 OUTSIDE, INSIDE = (0, 120, 255), (255, 90, 0)  # orange and blue, in BGR
+
+
+def to_edge(photo: np.ndarray, point: list, px_per_mm: float) -> list:
+    # a finger on a phone misses by a few mm, so move the click to the strongest edge near it.
+    # Colour counts more than light, or a shadow could win. No clear edge: the click stays where it is
+    high, wide = photo.shape[:2]
+    x, y = np.asarray(point, float) * px_per_mm
+    far = int((EDGE_MM + 2) * px_per_mm)
+    left, top = max(int(x) - far, 0), max(int(y) - far, 0)
+    near = photo[top : min(int(y) + far, high), left : min(int(x) + far, wide)]
+    if min(near.shape[:2]) < 3:
+        return list(point)
+    lab = cv2.cvtColor(near.astype(np.float32) / 255, cv2.COLOR_BGR2Lab)
+    lab = cv2.GaussianBlur(lab, (0, 0), 0.5 * px_per_mm)
+    across, down = (cv2.Sobel(lab, cv2.CV_32F, *way, ksize=3) / 8 for way in ((1, 0), (0, 1)))
+    edge = np.sqrt((across**2 + down**2) @ np.array([0.25, 1, 1], np.float32))
+    ys, xs = np.mgrid[top : top + near.shape[0], left : left + near.shape[1]]
+    away = np.hypot(xs - x, ys - y) / px_per_mm
+    # between two edges, the closer one is more likely
+    row, column = np.unravel_index(np.argmax(edge * np.exp(-(away**2) / 18) * (away <= EDGE_MM)), edge.shape)
+    if edge[row, column] < 2.5 * np.median(edge) + 0.15:
+        return list(point)
+    return [float(left + column) / px_per_mm, float(top + row) / px_per_mm]
 
 
 def limb_size(points: list) -> tuple[float, float]:
