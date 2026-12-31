@@ -70,6 +70,8 @@ The last part is about doing daily things with one hand and looking after the ot
 
 I also looked for open designs. The only full set I found is e-NABLE's [NIOP](https://hub.e-nable.org/s/e-nable-devices/wiki/156/niop-modules-no-insurance-optimized-prosthetics): an elbow, a part for the upper arm and straps for the shoulder. The elbow and the cuff have an open licence, but I found nothing about how many people wore it, how much it can lift or how to size it, so the demo shows it with those gaps and says not to print and wear it alone.
 
+Before the last print, another box checks the length of the whole device next to the other arm. It says how much shorter or longer to make the forearm, and if the elbow is level. The rule (the forearm with a hook is 1 to 2 cm shorter) is from a [Red Cross guide](https://www.icrc.org/sites/default/files/external/doc/en/assets/files/other/eng-trans-humeral.pdf). I haven't tried it on a real device yet.
+
 It doesn't choose a device and it doesn't size the socket, a prosthetist has to do that. Nobody with an above-elbow amputation has tried this page yet, and no prosthetist has checked it.
 
 ## Sizing a Phoenix hand

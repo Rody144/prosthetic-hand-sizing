@@ -22,7 +22,7 @@ from hand_sizing.measure import scaling_percent
 from hand_sizing.pipeline import MeasureError, flatten_photo, measure_photo
 from hand_sizing.truesize import PX_PER_MM, measure_points, save_true_size
 from hand_sizing.wrist import bend_angle, in_order, points_usable, wrist_enough
-from arm import FORE_TO_UPPER, LIMITS, SHORT, elbow_room, tape_mm, upper_from_height
+from arm import FORE_TO_UPPER, LENGTHS, LIMITS, SHORT, SWAPPED, TAPE, elbow_room, forearm_change, tape_mm, upper_from_height
 from overlay import PADDING_MM, axes, draw_palm, inside_length, limb_size, room, smallest_size, to_edge
 from sheet import save_arm_page, save_follow_up, save_palm_page, save_sheet
 from texts import SIZING_RANGE, SPACE, TEXTS
@@ -109,7 +109,7 @@ bdi { white-space: nowrap; }
 [dir=rtl] .copy label > span { padding-right: 2.5rem; }
 /* Arabic and English lines in the same message */
 .copy textarea { unicode-bidi: plaintext; text-align: start; }
-[dir=rtl] .size label > span, [dir=rtl] .long-choices span, [dir=rtl] #arm label span, [dir=rtl] #arm [data-testid="block-info"] { direction: rtl; }
+[dir=rtl] .size label > span, [dir=rtl] .long-choices span, [dir=rtl] #arm label span, [dir=rtl] #arm [data-testid="block-info"], [dir=rtl] #length label span, [dir=rtl] #length [data-testid="block-info"] { direction: rtl; }
 """
 
 
@@ -679,6 +679,39 @@ def check_arm(side, *values):
     return "\n\n".join([*lines, f"*{t['arm_note']}*"]), gr.update(value=str(path), label=t["arm_sheet"], visible=True)
 
 
+def check_length(*values):
+    # the device next to the other arm, before the forearm is printed for the last time
+    *texts, lang = values
+    t, mm = TEXTS[lang], {}
+    for key, text in zip(LENGTHS, texts):
+        mm[key] = tape_mm(text, key, LENGTHS)
+        if mm[key] is None and (text or "").strip():
+            return t["arm_wrong"].format(field=t["length_fields"][key][0])
+    fore, device, part, upper, device_upper = mm.values()
+    if not fore or not device:
+        return t["length_need"]
+    if bool(upper) != bool(device_upper):
+        return t["length_both"]
+    lower = device_upper - upper if upper else 0
+    if max(abs(device - fore), abs(lower)) > SWAPPED:
+        return t["length_again"]
+    cm = {"device": f"{device / 10:.1f}", "fore": f"{fore / 10:.1f}"}
+    change = forearm_change(fore, device)
+    if change:
+        least, most = (f"{abs(v) / 10:.1f}" for v in change)
+        lines = [t["length_change"]["shorter" if change[0] < 0 else "longer"].format(least=least, most=most, **cm)]
+        if part:
+            low, high = sorted(part + v for v in change)
+            fits = low > part / 2 and high < part * 1.5
+            lines.append(t["length_part"].format(low=f"{low / 10:.1f}", high=f"{high / 10:.1f}", part=f"{part / 10:.1f}") if fits else t["length_part_odd"])
+    else:
+        lines = [t["length_good"].format(**cm)]
+    if upper:
+        elbow = "level" if abs(lower) <= TAPE else "lower" if lower > 0 else "higher"
+        lines.append(t["length_elbow"][elbow].format(off=f"{abs(lower) / 10:.1f}"))
+    return "\n\n".join([*lines, f"*{t['length_note']}*"])
+
+
 def compare_parts(tool, lang):
     # the box to compare with a ruler, what the tool measured, and empty places for the ruler and the answer
     return gr.update(visible=tool is not None, open=False), tool, "", "", "", gr.update(value="", visible=False)
@@ -1047,6 +1080,11 @@ def set_language(lang):
         arm_tips(lang),
         gr.update(label=t["arm_open_box"]),
         t["arm_open"],
+        gr.update(label=t["length_box"]),
+        t["length_help"],
+        *(gr.update(label=label, info=info or None, value="") for label, info in t["length_fields"].values()),
+        t["length_go"],
+        "",
         gr.update(label=t["fit_box"], visible=False),
         t["fit_help"],
         gr.update(label=t["fit_size"]),
@@ -1091,6 +1129,11 @@ with gr.Blocks(title="Prosthetic Hand Sizing", css=CSS, head=UPLOAD, delete_cach
             arm_tips_text = gr.Markdown(arm_tips("en"))
         with gr.Accordion(en["arm_open_box"], open=False, elem_id="arm-open") as arm_open_box:
             arm_open = gr.Markdown(en["arm_open"])
+    with gr.Accordion(en["length_box"], open=False, elem_id="length") as length_box:
+        length_help = gr.Markdown(en["length_help"])
+        length_numbers = [gr.Textbox(label=label, info=info or None, max_lines=1) for label, info in en["length_fields"].values()]
+        length_go = gr.Button(en["length_go"], variant="secondary")
+        length_text = gr.Markdown()
     with gr.Row():
         with gr.Column():
             tips = gr.Markdown(en["tips"])
@@ -1236,11 +1279,13 @@ with gr.Blocks(title="Prosthetic Hand Sizing", css=CSS, head=UPLOAD, delete_cach
     page += [after_box, after_help, found, after_go, after_text, after_line, after_note, after_page]
     page += [palm_box, palm_help, palm_file, which_box, which_help, *questions, which_go, which_text]
     page += [arm_box, arm_help, arm_side, *arm_numbers, arm_go, arm_text, arm_sheet, arm_ask_box, arm_ask, arm_tips_box, arm_tips_text, arm_open_box, arm_open]
+    page += [length_box, length_help, *length_numbers, length_go, length_text]
     page += [fit_box, fit_help, fit_size, fit_board, limb, fit_text, fit_undo, fit_note, fit_snap, fit_sheet]
     which_go.click(show_design, [*questions, design, lang], [which_text, design], api_name=False).then(
         lambda age, arm: gr.update(open=True) if which_design(age, arm, None, None)[0] == "above" else gr.skip(),
         questions[:2], arm_box, api_name=False, show_progress="hidden")
     arm_go.click(check_arm, [arm_side, *arm_numbers, lang], [arm_text, arm_sheet], api_name=False)
+    length_go.click(check_length, [*length_numbers, lang], length_text, api_name=False)
     palm_box.expand(palm_page, lang, palm_file, api_name=False, show_progress="hidden")
     after_go.click(check_after, [found, lang], [after_text, after_line], api_name=False)
     after_box.expand(follow_up_page, lang, after_page, api_name=False, show_progress="hidden")

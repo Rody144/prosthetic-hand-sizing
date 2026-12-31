@@ -177,6 +177,36 @@ TEXTS = {
         "- [Limbitless Arm](https://enablingthefuture.org/upper-limb-prosthetics/the-limbitless-arm/): moved by a motor. Its page calls it experimental and says the files are changing.\n"
         "- [PEC HAND](https://github.com/pedrocandeias/pechand): only a computer model so far, and its maker says not to use it on a person without testing.\n\n"
         "Not much is known about printed arms in general: a [review from 2017](https://pmc.ncbi.nlm.nih.gov/articles/PMC5808817/) found 8 studies, and only one was about an arm above the elbow. I looked in December 2026, so there may be something newer.",
+        "length_box": "Is the device the right length? Check before the last print",
+        "length_help": "For a device with a forearm, above or below the elbow. Print a quick test first or put the parts together, try it on, then measure. You need the other arm to compare with.\n\n"
+        "- Bend both elbows like the letter L.\n"
+        "- Measure in a straight line, and twice.\n"
+        "- Hook or hand: measure to its tip, or to the tip of its thumb.",
+        "length_fields": {
+            "fore": ("1. The other arm: bone on the outer side of the elbow to the tip of the thumb (cm)", ""),
+            "device_fore": ("2. The device: the same, from the elbow to the tip (cm)", "Start from the elbow bone, or from the axle if the device has its own elbow"),
+            "part": ("3. The printed forearm piece alone (cm)", "You can leave it empty"),
+            "upper": ("4. The other arm: shoulder point to the bone on the outer side of the elbow (cm)", "Only if the device has its own elbow"),
+            "device_upper": ("5. The device: shoulder point to the axle of its elbow (cm)", "Only if the device has its own elbow"),
+        },
+        "length_go": "Check the length",
+        "length_need": "I need numbers 1 and 2.",
+        "length_both": "For the elbow I need both numbers 4 and 5.",
+        "length_again": "### Measure again\nThe device and the other arm are more than 10 cm apart. Check that you started from the same place on both sides, and that the numbers aren't swapped.",
+        "length_good": "### The forearm is a good length\nThe device is **{device} cm** and the other arm is **{fore} cm**.",
+        "length_change": {
+            "shorter": "### Make the forearm {least} to {most} cm shorter\nThe device is **{device} cm** and the other arm is **{fore} cm**.",
+            "longer": "### Make the forearm {least} to {most} cm longer\nThe device is **{device} cm** and the other arm is **{fore} cm**.",
+        },
+        "length_part": "**The new forearm piece:** {low} to {high} cm instead of {part} cm. Change only its length. If you scale the whole piece, the holes and the joints change too.",
+        "length_part_odd": "**Number 3 doesn't fit:** the piece would change too much. Measure it again.",
+        "length_elbow": {
+            "level": "**The elbow** is level with the other one.",
+            "lower": "**The elbow is {off} cm lower** than the other one. The forearm can't fix this. Ask the prosthetist if the upper part can be shorter, before you print the forearm again.",
+            "higher": "**The elbow is {off} cm higher** than the other one. The forearm can't fix this. Ask the prosthetist to move it down, before you print the forearm again.",
+        },
+        "length_note": "The rule is from a [Red Cross guide](https://www.icrc.org/sites/default/files/external/doc/en/assets/files/other/eng-trans-humeral.pdf) for arms above the elbow: the forearm with a hook should be 1 to 2 cm shorter than the other side. I use the same for a hand and for arms below the elbow. "
+        "A tape can be 1 cm off, so small differences don't count. If the person can't reach their mouth or the table easily, that matters more than the numbers.",
         "what_ref": "What's next to the hand?",
         "card": "Bank / ID card (85.6 × 54 mm)",
         "a4": "A4 paper (297 × 210 mm)",
@@ -741,6 +771,36 @@ TEXTS = {
         "- ذراع [<bdi>Limbitless Arm</bdi>](https://enablingthefuture.org/upper-limb-prosthetics/the-limbitless-arm/): تعمل بمحرك. صفحتها تقول إنها تجريبية وإن الملفات تتغير.\n"
         "- تصميم [<bdi>PEC HAND</bdi>](https://github.com/pedrocandeias/pechand): نموذج على الكمبيوتر فقط حتى الآن، ويقول صانعه ألا يستخدمه أحد من غير اختبار.\n\n"
         "والمعروف عن الأذرع المطبوعة عمومًا قليل: وجدت [مراجعة من 2017](https://pmc.ncbi.nlm.nih.gov/articles/PMC5808817/) 8 دراسات، وواحدة منها فقط عن ذراع فوق الكوع. بحثت في ديسمبر 2026، فقد يوجد ما هو أحدث.",
+        "length_box": "هل طول الجهاز مناسب؟ افحصه قبل الطباعة الأخيرة",
+        "length_help": "لجهاز فيه ساعد، فوق الكوع أو تحته. اطبع نسخة تجربة سريعة أو ركّب القطع معًا، ثم جرّبه على الشخص وقِس. تحتاج إلى الذراع الأخرى للمقارنة.\n\n"
+        "- اثنِ الكوعين مثل حرف L.\n"
+        "- قِس في خط مستقيم، ومرتين.\n"
+        "- خطاف أو يد: قِس إلى طرف الخطاف، أو إلى طرف إبهام اليد.",
+        "length_fields": {
+            "fore": ("1. الذراع الأخرى: من العظمة في جانب الكوع الخارجي إلى طرف الإبهام (سم)", ""),
+            "device_fore": ("2. الجهاز: القياس نفسه، من الكوع إلى الطرف (سم)", "ابدأ من عظمة الكوع، أو من محور الكوع إذا كان للجهاز كوع"),
+            "part": ("3. قطعة الساعد المطبوعة وحدها (سم)", "يمكنك تركه فارغًا"),
+            "upper": ("4. الذراع الأخرى: من نقطة الكتف إلى العظمة في جانب الكوع الخارجي (سم)", "فقط إذا كان للجهاز كوع"),
+            "device_upper": ("5. الجهاز: من نقطة الكتف إلى محور كوع الجهاز (سم)", "فقط إذا كان للجهاز كوع"),
+        },
+        "length_go": "افحص الطول",
+        "length_need": "أحتاج إلى رقم 1 ورقم 2.",
+        "length_both": "لفحص الكوع أحتاج إلى رقم 4 ورقم 5 معًا.",
+        "length_again": "### قِس مرة أخرى\nالفرق بين الجهاز والذراع الأخرى أكثر من 10 سم. تأكد أنك بدأت من المكان نفسه في الناحيتين، وأن الأرقام غير معكوسة.",
+        "length_good": "### طول الساعد مناسب\nطول الجهاز **{device} سم**، والذراع الأخرى **{fore} سم**.",
+        "length_change": {
+            "shorter": "### قصّر الساعد من {least} إلى {most} سم\nطول الجهاز **{device} سم**، والذراع الأخرى **{fore} سم**.",
+            "longer": "### طوّل الساعد من {least} إلى {most} سم\nطول الجهاز **{device} سم**، والذراع الأخرى **{fore} سم**.",
+        },
+        "length_part": "**قطعة الساعد الجديدة:** من {low} إلى {high} سم بدل {part} سم. غيّر طولها فقط. إذا كبّرت القطعة كلها أو صغّرتها فستتغير الفتحات والمفاصل أيضًا.",
+        "length_part_odd": "**رقم 3 غير مناسب:** القطعة ستتغير كثيرًا. قِسها مرة أخرى.",
+        "length_elbow": {
+            "level": "**الكوع** في مستوى الكوع الآخر.",
+            "lower": "**الكوع أوطى بـ {off} سم** من الكوع الآخر. تغيير الساعد لا يصلح هذا. اسأل الأخصائي هل يمكن تقصير الجزء العلوي، قبل أن تطبع الساعد من جديد.",
+            "higher": "**الكوع أعلى بـ {off} سم** من الكوع الآخر. تغيير الساعد لا يصلح هذا. اطلب من الأخصائي أن ينزله، قبل أن تطبع الساعد من جديد.",
+        },
+        "length_note": "القاعدة من [دليل للصليب الأحمر](https://www.icrc.org/sites/default/files/external/doc/en/assets/files/other/eng-trans-humeral.pdf) للأذرع فوق الكوع: الساعد مع الخطاف يكون أقصر من الناحية الأخرى بـ 1 إلى 2 سم. وأستخدم القاعدة نفسها لليد وللأذرع تحت الكوع. "
+        "شريط القياس قد يخطئ 1 سم، فلا تهتم بالفروق الصغيرة. وإذا كان الشخص لا يصل إلى فمه أو إلى الطاولة بسهولة، فهذا أهم من الأرقام.",
         "what_ref": "ما الموجود بجانب اليد؟",
         "card": "بطاقة بنكية أو بطاقة هوية (85.6 × 54 مم)",
         "a4": "ورقة A4 (297 × 210 مم)",
