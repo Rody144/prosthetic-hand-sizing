@@ -79,10 +79,16 @@ def test_the_arm_page_fits(lang, monkeypatch):
 def test_the_language_has_every_arm_text(lang):
     keys = [k for k in app.TEXTS["en"] if k.startswith("arm_")]
     for key in keys:
+        if key == "arm_tips":
+            continue
         ours, english = app.TEXTS[lang][key], app.TEXTS["en"][key]
         assert type(ours) is type(english)
         if isinstance(english, dict):
             assert ours.keys() == english.keys()
             assert all(len(ours[k]) == len(english[k]) for k in english if isinstance(english[k], list))
+    # the titles are the keys here, so only the number of lines can be compared
+    tips, english = app.TEXTS[lang]["arm_tips"], app.TEXTS["en"]["arm_tips"]
+    assert [len(lines) for lines in tips.values()] == [len(lines) for lines in english.values()]
+    assert all(line in app.arm_tips(lang) for lines in tips.values() for line in lines)
     ask, shown = app.TEXTS[lang]["arm_ask"], app.arm_questions(lang)
     assert all(line in shown for line in [*ask["questions"], *ask["stop"], *ask["care"]])

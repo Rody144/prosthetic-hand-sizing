@@ -126,6 +126,39 @@ TEXTS = {
         "arm_ask_note": "After an amputation, Norway's national guideline suggests meeting a specialist team within a month and, if a device is needed, fitting it within 6 months. "
         "It also says not to use an ordinary elastic bandage for the swelling, so ask the doctor what to use. It's different for each person, and for children it depends on how they develop.\n\n"
         "From the [Norwegian guideline](https://files.magicapp.org/guideline/e910b12f-5921-4e26-ba8e-a7a18df60d0b/published_guideline_3491-2_1.pdf), and the Amputee Coalition's pages on [questions](https://amputee-coalition.org/resources/upper-limb-loss-questions/) and [skin](https://amputee-coalition.org/resources/skin-care-101/). A few questions are my own. It doesn't replace a doctor.",
+        "arm_tips_box": "Doing things with one hand",
+        "arm_tips": {
+            "Kitchen and food": [
+                "Put a non-slip mat under plates, bowls and jars. If you get only one thing, get this.",
+                "A chopping board with spikes holds the food while you cut it. Food that is already cut is fine too.",
+                "Cook in a wire basket inside the pan. Then you lift the food out, not a heavy pan of hot water. Fill the pan with a jug.",
+                "A deep bowl, or a plate with a high edge, makes it easier to pick up food.",
+                "If you wear a device, keep it away from the cooker: plastic can melt, and metal gets very hot.",
+            ],
+            "Clothes and shoes": [
+                "Put the shorter arm in first, and take it out last.",
+                "Elastic waists, clothes that close at the front, and a button hook save a lot of time.",
+                "Shoes without laces, with Velcro, or with elastic laces. You can also learn to tie laces with one hand.",
+            ],
+            "Washing": [
+                "Use pump bottles for soap and shampoo. Lay the toothbrush on something flat, then put the toothpaste on it.",
+                "A sponge with a long handle reaches the other arm and the back. A bathrobe dries you without a towel.",
+                "To squeeze a cloth, twist it around the tap.",
+                "Put a non-slip mat in the bath or shower, and a seat if your balance isn't good.",
+            ],
+            "Phone, paper and car": [
+                "Look for one-handed mode in the phone's settings.",
+                "Something heavy on the paper holds it while you write.",
+                "Don't drive until you've asked what the car needs and what the law says where you live.",
+            ],
+            "Looking after the other arm": [
+                "Keep the things you use most between your waist and your eyes, and use a trolley instead of carrying.",
+                "Do the important jobs first, sit when you can, and take your time.",
+                "Simple exercises for strength and stretching help the neck, the shoulders and the other arm. Ask a physiotherapist which ones, and tell them early if something starts to hurt.",
+            ],
+        },
+        "arm_tips_note": "An occupational therapist can show you these, and find what fits your home. Try things at home first, and buy only what you need.\n\n"
+        "From guides by [Guy's and St Thomas'](https://guysandstthomas.nhs.uk/health-information/daily-tasks-using-one-hand), [NHS Lanarkshire](https://www.nhslanarkshire.scot.nhs.uk/patient-information-leaflets/occupational-therapy/pil-onehnd-21-23275-l/) and [Cambridge University Hospitals](https://cuh.nhs.uk/patient-information/one-handed-living-tips), and the [Norwegian guideline](https://files.magicapp.org/guideline/e910b12f-5921-4e26-ba8e-a7a18df60d0b/published_guideline_3491-2_1.pdf). The hospital guides are for people with an injured hand, so I left out what doesn't fit here.",
         "what_ref": "What's next to the hand?",
         "card": "Bank / ID card (85.6 × 54 mm)",
         "a4": "A4 paper (297 × 210 mm)",
@@ -639,6 +672,39 @@ TEXTS = {
         "arm_ask_note": "بعد البتر، يقترح الدليل الوطني في النرويج مقابلة فريق متخصص خلال شهر، وتركيب الجهاز خلال 6 أشهر إذا كان الشخص يحتاجه. "
         "وينصح أيضًا بعدم استخدام الرباط الضاغط العادي للتورم، فاسأل الطبيب عما تستخدمه. ويختلف ذلك من شخص لآخر، وعند الأطفال حسب نموهم.\n\n"
         "من [الدليل النرويجي](https://files.magicapp.org/guideline/e910b12f-5921-4e26-ba8e-a7a18df60d0b/published_guideline_3491-2_1.pdf)، وصفحات <bdi>Amputee Coalition</bdi> عن [الأسئلة](https://amputee-coalition.org/resources/upper-limb-loss-questions/) و[الجلد](https://amputee-coalition.org/resources/skin-care-101/). وبعض الأسئلة من عندي. ولا يغني هذا عن الطبيب.",
+        "arm_tips_box": "أعمال اليوم بيد واحدة",
+        "arm_tips": {
+            "المطبخ والأكل": [
+                "ضع قطعة تمنع الانزلاق تحت الأطباق والأوعية. إذا كنت ستشتري شيئًا واحدًا فقط، فليكن هذه.",
+                "لوح تقطيع فيه مسامير يثبّت الطعام وأنت تقطعه. والطعام المقطّع الجاهز حل جيد أيضًا.",
+                "اطبخ في سلة سلك داخل القدر، فترفع الطعام وحده وليس قدرًا ثقيلًا فيه ماء ساخن. واملأ القدر بإبريق.",
+                "الطبق العميق، أو الذي حافته عالية، يسهّل عليك أخذ الطعام.",
+                "إذا كنت تلبس جهازًا فأبعده عن الموقد: البلاستيك قد يذوب، والمعدن يسخن جدًا.",
+            ],
+            "الملابس والأحذية": [
+                "أدخل الذراع الأقصر أولًا، وأخرجها آخر شيء.",
+                "الوسط المطاط، والملابس التي تُقفل من الأمام، وأداة تقفيل الأزرار توفر وقتًا كثيرًا.",
+                "حذاء من غير رباط، أو بلاصق، أو برباط مطاط. ويمكنك أيضًا أن تتعلم ربط الحذاء بيد واحدة.",
+            ],
+            "الاستحمام والنظافة": [
+                "استخدم الصابون والشامبو في عبوة بمضخة. وضع فرشاة الأسنان على سطح ثابت ثم ضع المعجون عليها.",
+                "إسفنجة بيد طويلة تصل إلى الذراع الأخرى والظهر. وروب الحمام يجففك من غير منشفة.",
+                "لعصر قطعة قماش، لفها حول الصنبور.",
+                "ضع قطعة تمنع الانزلاق في الحمام، وكرسيًا إذا كان توازنك غير جيد.",
+            ],
+            "الهاتف والورق والسيارة": [
+                "ابحث في إعدادات الهاتف عن وضع الاستخدام بيد واحدة.",
+                "شيء ثقيل فوق الورقة يثبتها وأنت تكتب.",
+                "لا تقد السيارة قبل أن تسأل عن التعديلات التي تحتاجها وعن القانون في بلدك.",
+            ],
+            "حماية الذراع الأخرى": [
+                "ضع الأشياء التي تستخدمها كثيرًا في مستوى بين الوسط والعينين، واستخدم عربة صغيرة بدل الحمل.",
+                "ابدأ بالأعمال المهمة، واجلس كلما أمكن، ولا تستعجل.",
+                "تمارين بسيطة للقوة والإطالة تفيد الرقبة والكتفين والذراع الأخرى. اسأل أخصائي العلاج الطبيعي عن المناسب لك، وأخبره مبكرًا إذا بدأ أي ألم.",
+            ],
+        },
+        "arm_tips_note": "أخصائي العلاج الوظيفي يمكنه أن يدربك على هذا، ويختار ما يناسب بيتك. جرّب في البيت أولًا، ولا تشترِ إلا ما تحتاجه.\n\n"
+        "من كتيبات مستشفيات [<bdi>Guy's and St Thomas'</bdi>](https://guysandstthomas.nhs.uk/health-information/daily-tasks-using-one-hand) و[<bdi>NHS Lanarkshire</bdi>](https://www.nhslanarkshire.scot.nhs.uk/patient-information-leaflets/occupational-therapy/pil-onehnd-21-23275-l/) و[<bdi>Cambridge</bdi>](https://cuh.nhs.uk/patient-information/one-handed-living-tips)، ومن [الدليل النرويجي](https://files.magicapp.org/guideline/e910b12f-5921-4e26-ba8e-a7a18df60d0b/published_guideline_3491-2_1.pdf). كتيبات المستشفيات مكتوبة لمن أصيبت يده، فتركت منها ما لا يناسب هذه الحالة.",
         "what_ref": "ما الموجود بجانب اليد؟",
         "card": "بطاقة بنكية أو بطاقة هوية (85.6 × 54 مم)",
         "a4": "ورقة A4 (297 × 210 مم)",

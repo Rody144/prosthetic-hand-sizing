@@ -66,6 +66,8 @@ The designs here are moved by the wrist or the elbow, so making one in the right
 
 There is also a list of questions to ask the prosthetist, and the skin signs that mean the device should come off. They are on the page and on the back of the PDF, and most of them come from [Norway's national guideline](https://files.magicapp.org/guideline/e910b12f-5921-4e26-ba8e-a7a18df60d0b/published_guideline_3491-2_1.pdf) for arm amputations and the Amputee Coalition's pages on [questions](https://amputee-coalition.org/resources/upper-limb-loss-questions/) and [skin care](https://amputee-coalition.org/resources/skin-care-101/).
 
+The last part is about doing daily things with one hand and looking after the other arm, from hospital guides by [Guy's and St Thomas'](https://guysandstthomas.nhs.uk/health-information/daily-tasks-using-one-hand), [NHS Lanarkshire](https://www.nhslanarkshire.scot.nhs.uk/patient-information-leaflets/occupational-therapy/pil-onehnd-21-23275-l/) and [Cambridge University Hospitals](https://cuh.nhs.uk/patient-information/one-handed-living-tips). They are written for people with an injured hand, so I only kept what works with one hand for good.
+
 It doesn't choose a device and it doesn't size the socket, a prosthetist has to do that. Nobody with an above-elbow amputation has tried this page yet, and no prosthetist has checked it.
 
 ## Sizing a Phoenix hand
