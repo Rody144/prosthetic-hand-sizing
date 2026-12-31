@@ -2,6 +2,7 @@
 # run locally:  python space/app.py
 
 import json
+import re
 import tempfile
 from datetime import date
 from pathlib import Path
@@ -21,7 +22,7 @@ from hand_sizing.measure import scaling_percent
 from hand_sizing.pipeline import MeasureError, flatten_photo, measure_photo
 from hand_sizing.truesize import PX_PER_MM, measure_points, save_true_size
 from hand_sizing.wrist import bend_angle, in_order, points_usable, wrist_enough
-from overlay import PADDING_MM, draw_palm, inside_length, limb_size, room, smallest_size, to_edge
+from overlay import PADDING_MM, axes, draw_palm, inside_length, limb_size, room, smallest_size, to_edge
 from sheet import save_follow_up, save_palm_page, save_sheet
 from texts import SIZING_RANGE, SPACE, TEXTS
 
@@ -51,6 +52,7 @@ STOP = ("skin", "pain", "broken")  # take the printed hand off first
 FIT_SIZES = (50, 200)  # %, to try on the photo
 WRIST_MM = 15  # nobody has a wrist this narrow, so it was a double click
 FAR_APART = 20  # %, more than this between the two hands needs someone to look at it. My own choice
+MUCH_BIGGER = 15  # %, one place that adds this much is worth a second look. My own choice
 LIMB_POINTS = 5  # to work out the smallest size
 PALM_MM = 10  # the same for a point right next to the wrist
 WHICH = ("age", "arm", "wrist", "elbow")  # the questions to choose a design
@@ -259,6 +261,22 @@ def smallest(limb):
     return smallest_size(limb, range(FIT_SIZES[0], FIT_SIZES[1] + 1, STEP))
 
 
+def why_so_big(limb):
+    # the place that makes the size bigger than the rest of the hand needs: (its name, the size without it)
+    size, found = smallest(limb) or FIT_SIZES[1] + STEP, None
+    middle, way = axes(limb)
+    for i in range(3, LIMB_POINTS):  # the two widest sides. The others are needed to place the palm
+        rest = smallest(limb[:i] + limb[i + 1 :])
+        if rest and size - rest >= MUCH_BIGGER and (not found or rest < found[1]):
+            found = "thumb" if (np.subtract(limb[i], middle) @ way[0]) > 0 else "other", rest
+    return found
+
+
+def reason(limb, lang):
+    t, why = TEXTS[lang], why_so_big(limb)
+    return [t["fit_why"][why[0]].format(size=why[1])] if why else []
+
+
 def final_size(limb, beside):
     # the bigger of the two sizes: it has to go in, and it should look like the other hand.
     # None when there is nothing to compare with, or when the two are too far apart
@@ -276,16 +294,21 @@ def size_message(limb, lang, beside):
     t = TEXTS[lang]
     size, final = smallest(limb), final_size(limb, beside)
     if not size:
-        return [t["fit_none"].format(most=FIT_SIZES[1])]
+        return [t["fit_none"].format(most=FIT_SIZES[1]), *reason(limb, lang)]
     if not beside:
         return [t["fit_smallest"].format(size=size, padding=PADDING_MM)]
     both = t["fit_both"].format(healthy=beside["percent"], by=t["sheet_by_ruler"] if beside["ruler"] else t["fit_by_photo"], size=size, padding=PADDING_MM)
     if not final:
-        return [t["fit_far"], both]
+        return [t["fit_far"], both, *reason(limb, lang), t["fit_far_why"]]
     lines = [t["fit_final"].format(size=final), both, t["fit_bigger"] if final > beside["percent"] else t["fit_matches"]]
     if too_big_for_the_site(final, beside["design"]):
         lines.append(t["out_of_range"])
     return lines
+
+
+def plain(text):
+    # the page has no markdown
+    return re.sub(r"\*\*|</?bdi>", "", text)
 
 
 def final_sheet(path, limb, lang, beside):
@@ -294,26 +317,30 @@ def final_sheet(path, limb, lang, beside):
     nothing = gr.update(value=None, visible=False)
     if not path or not beside or len(limb) < LIMB_POINTS or limb_size(limb)[1] < PALM_MM:
         return nothing
-    clean, size = cv2.imread(path, cv2.IMREAD_REDUCED_COLOR_2), final_size(limb, beside)
-    if clean is None or not size:
+    clean, size, least = cv2.imread(path, cv2.IMREAD_REDUCED_COLOR_2), final_size(limb, beside), smallest(limb)
+    if clean is None:
         return nothing
     wrist, palm = limb_size(limb)
+    # no size to print: the same page, as a question for a volunteer. The picture shows where it's too tight
+    ask, size = not size, size or beside["percent"]
     design = DESIGNS["phoenix-v3" if too_big_for_the_site(size, beside["design"]) else beside["design"]]
     lines = [
         f"{t['fit_sheet_healthy']}: {beside['palm']:.0f} {t['mm']} ({t['sheet_by_ruler'] if beside['ruler'] else t['fit_by_photo']}), {beside['percent']}%",
-        t["fit_sheet_other"].format(wrist=wrist, palm=palm, size=smallest(limb), padding=PADDING_MM),
+        t["fit_sheet_other"].format(wrist=wrist, palm=palm),
+        t["fit_sheet_from"].format(size=least, padding=PADDING_MM) if least else t["fit_sheet_never"].format(most=FIT_SIZES[1]),
+        *([plain(line) for line in reason(limb, lang)] if ask else []),
         t["sheet_design"].format(name=design.name),
         design.url,
         t["sheet_wrist"],
         t["sheet_side"],
     ]
     if not beside["ruler"]:
-        lines.insert(2, t["sheet_ruler"])
+        lines.insert(3, t["sheet_ruler"])
     shown = cv2.cvtColor(draw_palm(clean, limb, size, SHOWN_PX_PER_MM), cv2.COLOR_BGR2RGB)
     page = new_file("hand_final.pdf")
-    save_sheet(page, shown, t["scale"].format(percent=size), t["sheet_name"].format(date=date.today().isoformat()), lines,
+    save_sheet(page, shown, t["fit_ask_title"] if ask else t["scale"].format(percent=size), t["sheet_name"].format(date=date.today().isoformat()), lines,
                t["before"].format(inside=design.inside_mm * size / 100), [t["note"], SPACE], lang == "ar")
-    return gr.update(value=str(page), visible=True)
+    return gr.update(value=str(page), visible=True, label=t["fit_ask"] if ask else t["fit_sheet"])
 
 
 def start_palm(path, tool, design, lang, healthy=None):

@@ -477,9 +477,10 @@ def test_one_size_from_both_hands(tmp_path, lang, monkeypatch):
         assert text.startswith(t["fit_final"].format(size=final)) and t[why] in text
         assert page["visible"] and open(page["value"], "rb").read(4) == b"%PDF"
         assert pages[-1].y < PAGE[1] - 40
-    # too far apart: no size to print and no page
+    # too far apart: no size to print, and the page is a question for a volunteer
     text, page = last_click(size - 25)
-    assert text.startswith(t["fit_far"]) and not page["visible"]
+    assert text.startswith(t["fit_far"]) and t["fit_far_why"] in text and t["fit_final"].split("{")[0] not in text
+    assert page["visible"] and page["label"] == t["fit_ask"] and pages[-1].y < PAGE[1] - 40
     # the website of the UnLimbited one stops at 160%
     assert t["out_of_range"] in last_click(170)[0] and t["out_of_range"] not in last_click(170, "phoenix-v3")[0]
     assert t["sheet_by_ruler"] in last_click(size, ruler=True)[0]
@@ -544,3 +545,30 @@ def test_the_edge_can_be_turned_off(tmp_path):
     click = SimpleNamespace(index=[310, 250])
     on, off = (app.add_limb_point(path, [], 100, "en", None, snap, click)[1][0] for snap in (True, False))
     assert abs(on[0] - 60) < 0.5 and off == [62, 50]
+
+
+@pytest.mark.parametrize("lang", ["en", "ar"])
+def test_the_place_that_makes_it_bigger(tmp_path, lang, monkeypatch):
+    import cv2
+    import sheet
+
+    t = app.TEXTS[lang]
+    pages = []
+    make = sheet.Page
+    monkeypatch.setattr(sheet, "Page", lambda rtl: pages.append(make(rtl)) or pages[-1])
+    path = str(tmp_path / "flat.jpg")
+    cv2.imwrite(path, np.full((2700, 2400, 3), 200, np.uint8))
+    beside = {"percent": 100, "palm": 65, "ruler": False, "design": "phoenix"}
+    # a wide base of the thumb, on both hands, and then the same on the other side
+    for thumb, place in ((1, "thumb"), (-1, "thumb"), (1, "other"), (-1, "other")):
+        wide = -48 if place == "thumb" else 48
+        limb = [[85 - 22 * thumb, 180], [85 + 22 * thumb, 180], [85, 120], [85 + wide * thumb, 145], [85 - np.sign(wide) * 24 * thumb, 145]]
+        name, without = app.why_so_big(limb)
+        assert name == place and without + app.MUCH_BIGGER <= (app.smallest(limb) or 205)
+        assert t["fit_why"][place].format(size=without) in app.size_message(limb, lang, beside)
+    # nothing sticks out
+    assert app.why_so_big([[63, 180], [107, 180], [85, 120], [60, 145], [110, 145]]) is None
+    # doesn't go in at any size: still a page to ask with
+    limb[3:] = [[5, 145], [165, 145]]
+    assert app.smallest(limb) is None and app.size_message(limb, lang, beside)[0] == t["fit_none"].format(most=200)
+    assert app.final_sheet(path, limb, lang, beside)["label"] == t["fit_ask"] and pages[-1].y < PAGE[1] - 40

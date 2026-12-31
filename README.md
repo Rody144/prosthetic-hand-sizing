@@ -277,7 +277,9 @@ A percentage is hard to picture. So under the result, the demo can draw the prin
 
 Click on the two sides of the wrist (thumb side first), the end of the palm, and its two widest sides. Orange is the outside of the print and blue is the space inside. From these 5 points the demo works out the smallest size the hand goes into, here 120%. You can also move the size yourself and save the picture.
 
-If you measured the healthy hand first, you get one final size: the bigger of the two, so the hand goes in and still looks as close as it can to the other one. It comes with a PDF page for whoever prints it. When the two sizes are more than 20 points apart, the demo gives no final size and asks you to check with someone first.
+If you measured the healthy hand first, you get one final size: the bigger of the two, so the hand goes in and still looks as close as it can to the other one. It comes with a PDF page for whoever prints it. When the two sizes are more than 20 points apart, the demo gives no final size. It says which side of the palm makes the difference, and the PDF page becomes a question to send to a volunteer.
+
+That will happen often, because the print is as wide as the healthy hand on the outside, so a full palm doesn't fit inside. I tried it on 39 photos of whole hands (BHaM and Kent) with the fingers and thumb left out, all scaled to a palm 84 mm wide. The healthy size was 130%. At full size, and with the palm 15% smaller, every hand I counted was too far apart. At 30% smaller it was about 1 in 5. The base of the thumb is the main reason: without that point the middle size at 15% smaller goes from 175% to 130%. I don't know yet if the base of the thumb really has to go inside, so the demo doesn't guess.
 
 "Goes into" means at least 2 mm of room next to every point, for the padding. The 2 mm (in `space/overlay.py`) and the 20 points (in `space/app.py`) are my own choices, so change them if you use thicker foam.
 
